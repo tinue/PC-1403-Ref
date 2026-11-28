@@ -10,9 +10,11 @@ emulator (phase 4); **DOC** = read a source not yet checked.
 
 ### CPU cycle length
 How many crystal periods make one instruction cycle? Schulze states 3 (256 000 cycles/s at 768 kHz) [S:SCHULZE-1403-SPB p.179],
-and MAME assumes the same [R:report-cpu]; no Sharp document found states it.
-*Test:* HW. Time `WAIT 255` × N in a loop against a stopwatch on a 576 kHz and a 768 kHz machine. Or DOC: check
-SM-1350 and SM-1475 for a timing diagram.
+and MAME assumes the same [R:report-cpu]. Sharp's PC-1360 manual gives the BEEP period as T = (90 + 4n) × 3.9 µs
+[S:PC-1360-OPERATION-MANUAL-EN p.125]; 3.9 µs is 1/256 000 s, so the PC-1360 (768 kHz) also runs at crystal ÷ 3. An
+emulator that runs the real PC-1261 ROM cannot read its own tapes at 576 kHz but can at 768 kHz [S:GH-SC61BOX]
+(`sc61box/machine.py` 22-24). Open: the 576 kHz models (PC-1245/1255, PC-140x?).
+*Test:* HW. Time `WAIT 255` × N in a loop against a stopwatch on a 576 kHz machine.
 
 ### Instruction set
 | Op | Question | Sources | Test |
@@ -24,7 +26,8 @@ SM-1350 and SM-1475 for a timing diagram.
 | 7A, 69 | CASE1 cycles 8 or 9? (Length settled: CASE1 4 bytes + CASE2 1 + 3d + 2 default, from real ROM tables in the SC61 manual and the PC-1403 disassembly; Sharp's "4+3d" leaves out CASE2 and the default) | [S:SHARP-1350-MLRM p.117-118] [S:UTZ82-ISA] | ROM: measure real tables |
 | 7B | exact behaviour of "HALT" per mask revision | [S:UTZ82-ISA] | HW (careful: power draw) |
 | all undoc | do untraced ROM regions use other undocumented opcodes? (traced: `DATA` everywhere, `LDPC`/`MVMP` on PC-1360 only) | `disasm/` | ROM: raise coverage |
-| LOOP | does LOOP leave the counter on the stack after the last pass (so code must `POP`)? | [S:UTZ82-ISA] | ROM usage |
+| LOOP | does LOOP leave the counter on the stack after the last pass (so code must `POP`)? Two emulators that run real ROMs (sc61box, Pokecom GO Plus) pop it when the loop ends, MAME on every jump | [S:UTZ82-ISA] [S:GH-SC61BOX] [S:GH-POKECOM-GO-PLUS] | ROM usage; HW |
+| block ops | Pokecom GO Plus counts MVW/MVB 3+2I, EXW 3+3I, ADN/SBN 4+3I, MVWD 3+4I, EXWD 3+6I, SRW/SLW/FILM 4+I, DATA 7+4I, OUTA 2 — all lower than our table (5+2d, 6+3d, 7+3d …). Its values come from its predecessor, not from measurement | [S:GH-POKECOM-GO-PLUS] (`Sc61860Cpu.kt`) vs [S:SHARP-1350-MLRM p.133-136] | HW timing loop |
 
 ### TEST bit 6
 Is TEST mask 40 the RESET input? Only the research report says so [R:report-cpu]. ffxx68 comments `TEST 40` in the
@@ -38,10 +41,6 @@ Do the PC-14xx use control-port b4/b5 as "4 kHz/2 kHz" and "tone on" instead of 
 The tape writers of the PC-1350, PC-1401 and PC-1403 all write 20 (2 kHz) and 30 (4 kHz) to 5F [ROM:pc1350/cpu-1350.rom@094B]; both readings agree on those two values, so this narrows but does not settle it.
 *Test:* ROM, in the PC-1403 BEEP routine (other values).
 
-### BCD exponent width
-Sharp's text says "two decimal digits" for the exponent, but its examples (`99 70 …` = 10⁻³) show three nibbles.
-[S:SHARP-1350-MLRM p.23]. *Test:* ROM, in the number formatter; or POKE a variable and PRINT it.
-
 ## Family
 
 
@@ -52,12 +51,12 @@ CPU pin tables: IB8 (b7) = ACK, IB7 (b6) = Din [S:SM-1250 p.6] [S:SM-1260 p.3] [
 *Test:* ROM: trace the PC-1350 LPRINT path to the INB/TSIA 40 and TSIA 80 routines (which bit is polled, which is shifted in). HW: drive pin 9 and read `INB`.
 
 ### Device-select byte values (XOUT protocol)
-CE-126P, CE-129P and CE-140F select a device/action with an 8-bit code sent while XOUT is high [S:SM-CE126P p.2] [S:SM-CE140F p.4]; no source gives the values.
+CE-126P, CE-129P and CE-140F select a device/action with an 8-bit code sent while XOUT is high [S:SM-CE126P p.2] [S:SM-CE140F p.4]; no Sharp source gives the values. A replacement interface tested on a PC-1401/1403 answers 0F, 10, 41 and 45 and uses 10 = cassette, 41 = CE-140F [S:GH-SHARPMANAGER]; **0F and 45 are still unexplained** (printer? ACL? remote?).
 *Test:* ROM: the XOUT-high + BUSY loop in the PC-1401 CPU ROM (near 0B6A) and the PC-1403/1360 ROMs; record the bytes for LPRINT, remote CALLs (PC-1401 new ROM 43107/43108 [S:EDGAR-PUE-HWCE126P]) and disk commands.
 
-### Which printer protocol the PC-1350/1360/1403 use
-The CE-126P manual names only PC-1245/1250/1251 (SEL scheme) and PC-1401/EL-5500 (XOUT scheme) [S:SM-CE126P p.2]. The PC-1350 has no SEL lines [S:KAINKA-HW p.88], so presumably XOUT (inference).
-*Test:* ROM: PC-1350 LPRINT routine: is XOUT raised before sending?
+### Which printer protocol the PC-1360 uses
+The CE-126P manual names only PC-1245/1250/1251 (SEL scheme) and PC-1401/EL-5500 (XOUT scheme) [S:SM-CE126P p.2]. The PC-1403 prints with the XOUT scheme (a working replacement interface) [S:GH-SHARPMANAGER] and the PC-1350 ROM raises XOUT for command bytes (emulator running the ROM) [S:GH-SC61BOX]; the PC-1360/1475 are still an inference.
+*Test:* ROM: PC-1360 LPRINT routine: is XOUT raised before sending?
 
 ### Remote OFF in the SEL1/SEL2 scheme
 The SEL table has only Nop, PCU select, Remote ON, ACL [S:SM-CE126P p.2] [S:CE-125-SERVICE-MANUAL p.9], yet the CE-126P has a remote-OFF pulse output [S:SM-CE126P p.3]. How does a PC-1250 switch the relay off?
@@ -78,10 +77,6 @@ Lehmayr: 3800 b0 drives 15-pin pin 4 (RS) and 11-pin pin 4 [S:LEHMAYR-PC-1360-E-
 ### PC-1403/1460 11-pin ACK input address (PC-1403 settled: 3C00 b7 [ROM:pc1403/introm.bin@0A68])
 The PC-1460 service-manual scan reproduced by Schulze shows ACK on gate-array input IN1 and IB b4–b7 as read-back inputs [S:SCHULZE-1403-SPB p.279]; Kainka writes "iP8 + Schalt." for pin 9 [S:KAINKA-HW p.88]. The IN1 address and the PC-1460 SIO line bits (PAK/PRQ) are illegible or missing.
 *Test:* DOC: a better PC-1460/1403 service-manual scan; ROM: the ACK wait in the PC-1403 ROM.
-
-### CE-140F handshake prose vs. chart
-Computer→drive: prose says the drive drops ACK after BUSY goes low; the chart shows ACK high after BUSY↑ and low after BUSY↓. Drive→computer: prose "BUSY is set low" where the chart shows BUSY high [S:SM-CE140F p.4]. The page follows the chart.
-*Test:* ROM: PC-1403/1360 disk routines.
 
 ### CE-126P old-scheme timing values
 The select chart marks 1.6 ms, 22 ms, 1.5 ms and ~30 ms, the data chart 500 µs and 480 µs; the edges they refer to are unclear in the scan [S:CE-126P-SERVICE-MANUAL-PARTIAL-12P p.2].
@@ -114,7 +109,9 @@ Saretz: 47B0–47FF [S:FISCHEL-1401-SH p.80]; Gindhart: 47AF–47FE [S:FISCHEL-1
 *Test:* ROM: buffer length in the input routine; HW: fill the input line, PEEK 47AF/47FF.
 
 ### PC-1401 display RAM decoding and mirrors
-The ROM uses only 6000–60BF [ROM:pc1401/bas-1401.rom@8A8B]. Gindhart uses 703D/707C and lists 7000–719F [S:FISCHEL-1401-SH p.16] [S:FISCHEL-1401-SH p.22]; Saretz: 6000–61FF, repeating from 6200 [S:FISCHEL-1401-SH p.50]; research report: "6000–67FF, mirror 7000" [R:report-pc140x]. RAM mirrors in 2000–37FF and 4800–5FFF are unknown.
+The ROM uses only 6000–60BF [ROM:pc1401/bas-1401.rom@8A8B]. Gindhart uses 703D/707C and lists 7000–719F [S:FISCHEL-1401-SH p.16] [S:FISCHEL-1401-SH p.22]; Saretz: 6000–61FF, repeating from 6200 [S:FISCHEL-1401-SH p.50]; research report: "6000–67FF, mirror 7000" [R:report-pc140x]. Two tools write the PC-1401 display at **6400–6427 /
+6440–6467** instead of 6000/6040 (LittleC's pixel test, SharpTools' model converter) [S:GH-LITTLEC] [S:GH-SHARPTOOLS],
+which suggests a mirror at 6400 (not tested on hardware by either). RAM mirrors in 2000–37FF and 4800–5FFF are unknown.
 *Test:* HW: POKE 6000…, PEEK 6100/6200/6800/7000; PEEK 2000 and 4800 after POKEing 3800 and 4000.
 
 ### "PC-1404" and "PC-1422"
@@ -236,6 +233,13 @@ The PC-3 is a PC-1250 (MEM 1438, 48-byte reserve) [S:TRS-80-PC-3-OWNERS-MANUAL p
 ### Old-series RAM images below C000
 Early PCN: RAM 8000–87FF repeated every 2 KB up to C000 [S:PCN-ISSUE-24 p.2]; later map: RAM only C000–C7FF, image at D000, 8000–BFFF unused [S:PCN-ISSUE-26 p.2]. The RAM probe would mistake images for RAM [ROM:pc1250/bas-1250.rom@4604], favouring PCN-26.
 *Test:* HW: PC-1250 `POKE &C100,&5A`, `PEEK &B900`, `PEEK &8100`.
+
+### PC-126x display line layout
+Our table, checked in the ROM, has 2000 = line 1 positions 1–12, 2800 = line 1 positions 13–24, 2040 = line 2 1–12,
+2840 = line 2 13–24 ([PC-125x-126x/PC-1260-Memory-Map.md](PC-125x-126x/PC-1260-Memory-Map.md)). SharpTools' model
+converter (data "given by the user") maps 2040 to line 1 positions 13–24 and 2800/2840 to line 2 [S:GH-SHARPTOOLS]
+(`sharp_convert.py` 73-121). The ROM reading wins until a test says otherwise.
+*Test:* HW: `POKE &2040,&7F` on a PC-1260 and look which line shows the bar.
 
 ### PC-126x display images at 3000/3800
 Sharp's map and chip-enable table give images at 3000–30BF and 3800–38BF [S:SM-1260 p.5]; PCN lists 28C0–3FFF as "No memory" [S:PCN-ISSUE-39 p.4].

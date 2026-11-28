@@ -2,7 +2,7 @@
 
 Summary: Cassette encoding, headers, checksums and file types of CSAVE, CSAVE M and PRINT#.
 Scope: the CSAVE/CLOAD, CSAVE M and PRINT#/INPUT# cassette format of the SC61860 machines: old series (PC-1245, PC-1250/1250A/1251/1255, PC-1252/1253), new series (PC-1260/1261/1262, PC-1350, PC-2500, PC-1401/1402, PC-1421, PC-1403/1403H, PC-1425, PC-1450, PC-1460) and extended series (PC-1360, PC-1475, PC-1280). Not covered: PC-1211 (type code 80), PC-1500, PC-E500. What the bytes of a BASIC program mean: [BASIC-Program-Format.md](BASIC-Program-Format.md). The connector: [11-Pin-Port.md](11-Pin-Port.md).
-Sources: SHARP-1250A-TAPE, SHARP-1260-TAPE, SHARP-1350-MLRM, POCKETTOOLS-EN, ROM:pc1350/cpu-1350.rom, ROM:pc1350/bas-1350.rom, ROM:pc1401/cpu-1401.rom, ROM:pc1403/introm.bin, report-cpu
+Sources: SHARP-1250A-TAPE, SHARP-1260-TAPE, SHARP-1350-MLRM, POCKETTOOLS-EN, GH-POKECOM-GO-PLUS, GH-SC61BOX, ROM:pc1350/cpu-1350.rom, ROM:pc1350/bas-1350.rom, ROM:pc1401/cpu-1401.rom, ROM:pc1403/introm.bin, report-cpu
 Status: cited. The physical layer and the PC-1350 writer are ROM-verified; the extended-series type codes, the machine-code header layout and the data-label length field rest on PocketTools only.
 
 The two Sharp papers are internal, partly hand-corrected typescripts. SHARP-1250A-TAPE mixes in a PC-1211 example
@@ -58,8 +58,8 @@ The PC-1250 writer was not traced; `TEST 80` appears in its BASIC ROM at [ROM:pc
 | Where | Stop bits after 1st / 2nd nibble | Byte time (derived) | Source |
 |---|---|---|---|
 | old series, every byte | ≈4 / ≈5 ("about 8 ms" / "about 10 ms") | ≈38 ms | [S:SHARP-1250A-TAPE p.16]; PocketTools Mode B19 = 4/5 |
-| new series, program and data bytes | ≈1 / ≈2 ("about 2 ms" / "about 4 ms") | ≈26 ms | [S:SHARP-1260-TAPE p.15] [S:SHARP-1350-MLRM p.180]; PC-1350 "save one character" ends with one extra stop bit [ROM:pc1350/bas-1350.rom@CFB8] |
-| new series, ID byte and file name | 1 / 5 | ≈32 ms | PocketTools Mode B16 (unverified) |
+| new series, program and data bytes | ≈1 / ≈2 ("about 2 ms" / "about 4 ms") | ≈26 ms | [S:SHARP-1260-TAPE p.15] [S:SHARP-1350-MLRM p.180]; PC-1350 "save one character" ends with one extra stop bit [ROM:pc1350/bas-1350.rom@CFB8]; 1/2 (13 bit times) in real recordings [S:GH-POKECOM-GO-PLUS]; the PC-1261 ROM ends the last byte with 1/4 and starts with a leader of 4001 one-bits (≈8 s) [S:GH-SC61BOX] |
+| new series, ID byte and file name | 1 / 5 | ≈32 ms | PocketTools Mode B16; seen in real recordings from a PC-1401 and a PC-1360K (16 bit times per byte) [S:GH-POKECOM-GO-PLUS] (`docs/reference/WAV_S1_S2_FORMAT.md` §3); written so by the PC-1261 ROM (emulator running the ROM) [S:GH-SC61BOX] (`basic/pc1261/cassette.py` 37) |
 | new series, data-file body | 1 / 4 | ≈30 ms | PocketTools Mode B15 (unverified) |
 | PC-1401, first ROM version, program body | 1 / 1 | ≈24 ms | PocketTools Mode B12 and [S:POCKETTOOLS-EN p.46] (unverified) |
 
@@ -147,6 +147,7 @@ Reserve-program bytes are the stored key texts; SHIFT-key labels are one byte ea
 | Name | 8 bytes + [cs] | same |
 | Header | "start address and data length", one block + [cs] | [S:SHARP-1250A-TAPE p.4] [S:SHARP-1260-TAPE p.3] |
 | Header bytes (PocketTools) | 00 00 00 00, start hi, start lo, (length − 1) hi, (length − 1) lo; low nibble first | PocketTools `WriteHeadToBinWav` (unverified) |
+| Header bytes, real machines | PC-1251 ROM: 00 00 00 60, start hi, start lo, last address hi, lo (nibble-swapped on tape) [S:GH-SC61BOX] (`basic/pc1251/cassette.py` 42); a PC-1360K recording has EF C0 00 00 in the four bytes PocketTools writes as 00 [S:GH-POKECOM-GO-PLUS] (`test-data/wav/hardware/RESULTS_2026-10-31.md`). A reader must not insist on zeros there. | |
 | Body | data, [cs] every 8 (old) / 120 (new) | [S:SHARP-1250A-TAPE p.4] [S:SHARP-1260-TAPE p.3] |
 | End | old: F0; new: FF, FF, [cs] | same |
 
@@ -189,12 +190,17 @@ Reserve-program bytes are the stored key texts; SHIFT-key labels are one byte ea
   code. The 20-series codes are taken here.
 - **Data ID 24 vs 74 in the new-series papers.** Legend and §1-7 say 74, the data flowchart says 24
   [S:SHARP-1260-TAPE p.2, p.6, p.14] [S:SHARP-1350-MLRM p.171, p.173]. PocketTools uses 74 for the new series.
-- **Checksum before the end mark.** Sharp's flowchart writes [cs] whenever 120 bytes are done, before testing for the
-  end [S:SHARP-1260-TAPE p.4]. PocketTools never writes a block checksum directly before the FF FF end, stating this is
-  what the computers do.
+- **Checksum before the end mark (settled for machine code).** Sharp's flowchart writes [cs] whenever 120 bytes are
+  done, before testing for the end [S:SHARP-1260-TAPE p.4]. The machines do it the PocketTools way: the last 1–120
+  bytes get no block checksum of their own; they and the first FF are summed into the final [cs] after FF. Verified
+  for new-series machine code on real machines by the author of the `pcwav` codec and adopted by Pokecom GO Plus
+  [S:GH-POKECOM-GO-PLUS] (`docs/reference/WAV_S1_S2_FORMAT.md`, note of 2026-10-22). For BASIC files the same rule is
+  assumed.
 - **Reserve-program block size**, new series: 80 (legend) or 120 (flowchart) [S:SHARP-1350-MLRM p.171-172].
 - **Simple-variable label**: "DIM 1 and DIM 2 reversed" [S:SHARP-1350-MLRM p.181] vs. "put 0 in DIM 1, DIM 2"
   [S:SHARP-1260-TAPE p.17].
-- **Extended-series codes 72/73** and the machine-code header layout are PocketTools-only.
+- **Extended-series codes.** 72 (BASIC) is confirmed: a PC-1360K saved and loaded BASIC with it in a real round trip;
+  its machine code used 76, the same code as the new series [S:GH-POKECOM-GO-PLUS]
+  (`test-data/wav/hardware/RESULTS_2026-10-31.md`). 73 (password) is still PocketTools-only.
 - The research summary's "checksum every 80 (old) / 120 (new) bytes" [R:report-cpu] is refined above: the old series
   writes a checksum every 8 bytes and resets the sum every 80.

@@ -2,7 +2,7 @@
 
 Summary: The undocumented opcodes (DATA, LDPC, MVMP, LIIH …) and which of them Sharp's ROMs use.
 Scope: opcodes missing from Sharp's instruction list [S:SHARP-1350-MLRM p.133-136].
-Sources: UTZ82-ISA, YT2FSG-ISA, MAME scdasm.cpp
+Sources: UTZ82-ISA, YT2FSG-ISA, MAME scdasm.cpp, GH-POKECOM-GO-PLUS, GH-SC61BOX
 Status: cited (secondary sources), plus ROM usage counts from the pass-1 disassemblies of 14 machines.
 
 The data, including byte counts, cycles and aliases, is in [`data/sc61860-opcodes.csv`](data/sc61860-opcodes.csv) with `status=undoc`
@@ -34,6 +34,13 @@ count with `disasm/tools/sc61860.py <TARGET> --report`):
 
 So `LDPC`/`MVMP` work on the A23 mask (PC-1360); the PC-1360K uses them to read its kanji ROM [R:report-pc1350].
 Untraced regions may still hide other uses.
+
+They also work on the **A08 mask (PC-1401)**: a probe program run on a real PC-1401 (2026-11-11) showed both
+opcodes reading the byte that follows the opcode, independent of DP, and the following byte then still executes as an
+instruction (the opcode itself is one byte long) [S:GH-POKECOM-GO-PLUS] (`docs/analysis/pc1401/README.md`, probe
+`ldpc-mvmp-probe.asm`/`.bas`). On the PC-1360K the same opcodes read the kanji ROM at DP instead, with a selector byte
+at 3600 (same source, `docs/reference/machines/PC-1360K_KANJI_RUNTIME.md`). The LC-3 compiler for the PC-1261 relies on
+the one-byte form too [S:GH-SC61BOX] (`sc61box/sc61860.py` 4-6).
 
 ## Alternate NOPs
 

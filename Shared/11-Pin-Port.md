@@ -2,7 +2,7 @@
 
 Summary: The 11-pin peripheral port: pinout, per-model port bits, CE-126P and CE-140F protocols.
 Scope: the 11-pin connector on the left side of the SC61860 pocket computers (PC-125x, PC-126x, PC-1350, PC-1360/1475/1280, PC-140x/1425/1460) and the protocols spoken over it by CE-125, CE-126P, CE-129P and CE-140F. The 15-pin serial port is in [15-Pin-Serial.md](15-Pin-Serial.md); peripheral hardware in [Peripherals.md](Peripherals.md); the CPU ports themselves in [../CPU/SC61860-IO-and-Timers.md](../CPU/SC61860-IO-and-Timers.md).
-Sources: SM-1250, SM-1260, SM-1350, SM-1360, SM-1475, SHARP-1350-MLRM, SM-CE126P, CE-126P-SERVICE-MANUAL-PARTIAL-12P, SM-CE129P, SM-CE140F, CE-125-SERVICE-MANUAL, KAINKA-HW, SCHULZE-1403-SPB, PC14XX-INTERNALS, LEHMAYR-PC-1360-E-INTERFACES, EDGAR-PUE-HWCE126P, ROM:pc1250/bas-1250.rom, ROM:pc1350/cpu-1350.rom, ROM:pc1401/cpu-1401.rom
+Sources: SM-1250, SM-1260, SM-1350, SM-1360, SM-1475, SHARP-1350-MLRM, GH-SHARPMANAGER, GH-SC61BOX, SM-CE126P, CE-126P-SERVICE-MANUAL-PARTIAL-12P, SM-CE129P, SM-CE140F, CE-125-SERVICE-MANUAL, KAINKA-HW, SCHULZE-1403-SPB, PC14XX-INTERNALS, LEHMAYR-PC-1360-E-INTERFACES, EDGAR-PUE-HWCE126P, ROM:pc1250/bas-1250.rom, ROM:pc1350/cpu-1350.rom, ROM:pc1401/cpu-1401.rom
 Status: cited. PC-140x port addresses and the PC-1350 printer protocol rest on books/web pages or inference; device-select byte values are unknown.
 
 Bit numbers are **0-based** (b0 = LSB). Sharp's service manuals name port lines 1-based: `IB8` = IB b7, `FO2` = FO b1.
@@ -150,19 +150,28 @@ devices on the bus, with DOUT also held high so a device can tell it from a beep
    this final ACK pulse only for the responding device [S:SM-CE140F p.4].
 
 What the CE-126P does with the byte: ACL, remote ON, or printer select, "depending on the contents of data"
-[S:SM-CE126P p.2]. The byte values are not given in any source read; see Open Questions.
+[S:SM-CE126P p.2]. No Sharp source read gives the byte values. A working CE-126P/CE-140F replacement tested on a
+PC-1401 and a PC-1403 answers the codes **0F, 10, 41 and 45** by holding ACK high for 9 ms after the byte; it treats
+**10** as the cassette (CSAVE/CLOAD) and **41** as the CE-140F disk drive, and leaves 0F and 45 unexplained
+[S:GH-SHARPMANAGER] (`Arduino/Arduino.ino` 59-66, `Arduino/Tape.ino` 279). Its select read follows step 3 exactly:
+ACK = H, wait for BUSY = H (50 ms timeout), wait 50 µs, read DOUT, ACK = L, wait for BUSY = L, 150 µs
+(`Arduino/Sharp.ino` 47-62). See Open Questions for 0F and 45.
 
 **Print data** (CE-126P/CE-129P): XOUT = L, then the same bit-serial BUSY/ACK cycle as protocol 1 ("identical to the
-PC-1250") [S:SM-CE126P p.2] [S:SM-CE129P p.2]. After the last bit ACK stays high while the line is printed (chart
+PC-1250") [S:SM-CE126P p.2] [S:SM-CE129P p.2]. On a PC-1401/1403 the bits come LSB first: wait for BUSY = H, 50 µs,
+read DOUT, ACK = H, wait for BUSY = L, 50 µs, ACK = L; the printer character code for the digit 0 is F0 and code 30 is
+the letter O; CR (0D) ends a line [S:GH-SHARPMANAGER] (`Arduino/Sharp.ino` 69-88, `Desktop/SharpManager.Common/Arduino.cs`
+516-520). The PC-1350 sends the same F0/30 codes [S:GH-SC61BOX] (`sc61box/machine.py`). After the last bit ACK stays high while the line is printed (chart
 label 印字処理, "print processing") [S:CE-126P-SERVICE-MANUAL-PARTIAL-12P p.2].
 
 **DIN as error line**: the CE-126P and CE-129P drive DIN high on a printer error, low when normal
 [S:SM-CE126P p.3] [S:SM-CE129P p.3]. The PC-1350 manual calls the same input "Error" [S:SHARP-1350-MLRM p.72].
 
 Which hosts use protocol 2 with the CE-126P: PC-1401/EL-5500 per Sharp [S:SM-CE126P p.2]; the CE-129P lists EL-5500,
-PC-1401/1402, PC-1421, PC-1430 [S:SM-CE129P p.1]. That the PC-1350, PC-1360/1475 and PC-1403/1460 use it too is an
-inference from their lack of SEL outputs (PC-1350) and from the CE-140F's description of the select phase as
-universal (unverified).
+PC-1401/1402, PC-1421, PC-1430 [S:SM-CE129P p.1]. The PC-1403 uses it too: the replacement interface above prints
+from a PC-1403 with this scheme [S:GH-SHARPMANAGER]. For the PC-1350 an emulator that runs the real ROM sees command
+bytes sent while 5F b4 (XOUT) is set [S:GH-SC61BOX] (`sc61box/machine.py`). For the PC-1360/1475 and PC-1460 it is
+still an inference (unverified).
 
 ## Protocol 3: CE-140F nibble transfer
 
@@ -198,6 +207,42 @@ the ACK-high step shown in the chart [S:SM-CE140F p.4].
 [S:SM-CE140F p.4]. On the drive side, XOUT is PA7, BUSY PA6, ACK PA5; nibble outputs PB0–PB3 (IO1, IO2, DOUT, DIN),
 inputs PD1–PD4 [S:SM-CE140F p.5]. Above the byte level the drive expects a "protocol" of command code, checksum and
 data [S:SM-CE140F p.4]; the frame format is not in the service manual.
+
+**Which reading is right:** a working drive emulation (tested on a PC-1401 and a PC-1403) follows the chart in both
+directions [S:GH-SHARPMANAGER] (`Arduino/Sharp.ino` 94-188). Computer → drive: wait for BUSY = H, ACK = H, read the
+nibble, wait for BUSY = L, 100 µs, ACK = L. Drive → computer: put the nibble on the lines, ACK = H, wait for BUSY = H
+(the computer raises it), ACK = L, 50 µs, wait for BUSY = L. It holds ACK low for only about 10 µs before sending, not
+the >10 ms of the manual, and the PC-1403 accepts that. A frame ends when BUSY stays low for 50 ms (no length field).
+
+### CE-140F frames (command level)
+
+Not in any Sharp document read; from the drive emulation above [S:GH-SHARPMANAGER]
+(`Desktop/SharpManager.Common/CE140F.cs` 164-197, `ByteListExtensions.cs` 37-89). Its CE-140F code credits Fabio
+Fumi's Sharp_ce140f_emul. Rank 4: a reading of what the PC-1401/1403 ROM sends and accepts, not a specification.
+
+- **Computer → drive:** after select code 41, byte 0 is the command, the file name is the 12 bytes at offsets 3-14
+  (space-padded); byte 1 is the drive number for DSKF and the file number for CLOSE, PRINT# and INPUT#. The last byte
+  is taken to be a checksum (the emulation never checks it).
+- **Drive → computer:** `00`, payload, checksum = 8-bit sum of all bytes including the leading 00. A status-only answer
+  is `00` (OK) or `FF 00` (error). LOAD binary: `00`, then 256-byte blocks each followed by its own 8-bit sum, then
+  `00`. Text lines end with 0D, end of file is 1A.
+- After SAVE binary, SAVE text and PRINT# the drive takes the next frame without a new device select.
+
+| Code | Command | Notes |
+|---|---|---|
+| 03 | OPEN | mode at byte 15 (1 INPUT, 2 OUTPUT, 3 APPEND), file number at byte 16 (2–7) |
+| 04 | CLOSE | file number FF = close all |
+| 05 / 06 / 07 | FILES: count / next / previous entry | entry text `X:NNNNNNNN.EEE ` (8.3, space-padded) |
+| 0A | KILL | |
+| 0E / 0F | LOAD: open (answer `" "` + 24-bit little-endian size) / binary data | |
+| 10 / 11 / 16 | SAVE: open / binary (size 24-bit LE in bytes 2-4) / text | |
+| 12 / 17 | read one text line / one byte | |
+| 13 / 14 / 1F / 20 | INPUT#: string / number / string array / number array | |
+| 15 | PRINT# | |
+| 1D | DSKF (free space) | |
+| 08/09, 0B, 0C, 0D, 1A, 1C | INIT, NAME, SET, COPY, EOF, LOC | named in a comment only, not implemented |
+
+The on-disk format (sectors, directory, FAT) is not covered: the emulation maps the "disk" to a host folder.
 
 ## Remote relay
 

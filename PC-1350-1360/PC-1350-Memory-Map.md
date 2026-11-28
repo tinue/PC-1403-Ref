@@ -2,7 +2,7 @@
 
 Summary: Memory map of the PC-1350 and PC-2500: LCD 7000, system RAM, ML system subroutines.
 Scope: PC-1350 (both ROM versions); PC-2500 differences at the end. Not the PC-1360: see [PC-1360-Memory-Map.md](PC-1360-Memory-Map.md). Hardware overview: [PC-1350-1360-Machine-Overview.md](PC-1350-1360-Machine-Overview.md).
-Sources: SHARP-1350-MLRM (memory-map appendix p.139–150, system subroutines p.151–169), SM-1350, SM-2500, SARETZ-1350-SPB-B, GYMFAN-SHARP-PC1350-PC1360-E, ROM:pc1350/cpu-1350.rom, ROM:pc1350/bas-1350.rom, ROM:pc2500/cpu-2500.bin
+Sources: SHARP-1350-MLRM (memory-map appendix p.139–150, system subroutines p.151–169), SM-1350, SM-2500, SARETZ-1350-SPB-B, GYMFAN-SHARP-PC1350-PC1360-E, ROM:pc1350/cpu-1350.rom, ROM:pc1350/bas-1350.rom, ROM:pc2500/cpu-2500.bin, GH-SC61BOX
 Status: cited from Sharp's machine-language manual and service manual; decoder, key port, pointer use and subroutine entry points spot-checked in the ROM; PC-2500 part partly from Saretz only.
 
 ## 64 KB map
@@ -170,6 +170,30 @@ Number format in the operation registers: [S:SHARP-1350-MLRM p.151]. Generic CPU
 
 `OUTF` must always write bit 0 of port F as 0 [S:SHARP-1350-MLRM p.72]. There are no other gate-array registers: the
 SC60220 has only the address decoder, the key latch and SIO buffers [S:SM-1350 p.11].
+
+### Key matrix
+
+From an emulator whose keyboard the real ROM scans correctly [S:GH-SC61BOX] (`sc61box/machine.py` 1049-1113); not
+checked against the schematic. KOn = bit n of the strobe written to 7E00–7FFF; the second group is a key between IA
+bit n (driven as output) and another IA line. Rows: the strobe; columns: the IA bit read.
+
+| Strobe | IA b0 | IA b1 | IA b2 | IA b3 | IA b4 | IA b5 | IA b6 |
+|---|---|---|---|---|---|---|---|
+| KO bit 0 | ) | : | ; | , | KANA | DEF | SHIFT |
+| KO bit 1 | ( | / | * | − | Z | A | Q |
+| KO bit 2 | 9 | 6 | 3 | + | X | S | W |
+| KO bit 3 | 8 | 5 | 2 | . | C | D | E |
+| KO bit 4 | 7 | 4 | 1 | 0 | V | F | R |
+| KO bit 5 | ↑ | ↓ | ← | → | B | G | T |
+| IA b0 | | | INS | DEL | N | H | Y |
+| IA b1 | | | | MODE | M | J | U |
+| IA b2 | | | | CLS | SPC | K | I |
+| IA b3 | | | | | ENTER | L | O |
+| IA b4 | | | | | | = | P |
+
+Both SHIFT keys are taken to be on the same line. ENTER on IA b3/b4 agrees with the MLRM. The emulator reads the
+export jumper with KO bit 6 → IA b7 (set = export model: lower case, `\`), and the ROM keeps the result in 6F16 b7
+[S:GH-SC61BOX] (`sc61box/machine.py` 1150), which fits Gymfan's "export bridge" on 7E00 b6 above.
 
 ## Machine-code area
 

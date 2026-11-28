@@ -2,7 +2,7 @@
 
 Summary: PC-140x ROM routines callable from machine code, with entry conditions, and PC-1403 far calls between banks.
 Scope: PC-1401 (new ROM = the dump; old-ROM addresses only where a book gives them), PC-1402 and EL-5500II (same ROM as the new PC-1401), PC-1403, PC-1403H, EL-5500III. PC-1421 not covered (own ROM). Memory maps: [PC-1401-Memory-Map.md](PC-1401-Memory-Map.md), [PC-1403-Memory-Map.md](PC-1403-Memory-Map.md); system variables: [PC-140x-System-RAM.md](PC-140x-System-RAM.md).
-Sources: SCHULZE-1403-SPB, FISCHEL-1401-SH, LAUE-1403-SH, LEHMAYR-1401-ROM, HRAST-1403-NOTES, PC14XX-INTERNALS, FFXX68-INTROM, FFXX68-EXTROM08, FFXX68-EXTROM09, EDGAR-PUE-HWCE126P, OM-1403-EN, ROM:pc1401/cpu-1401.rom, ROM:pc1401/bas-1401.rom, ROM:pc1403/introm.bin, ROM:pc1403/extrom08.bin, ROM:pc1403/extrom09.bin, ROM:pc1403/extrom0a.bin, ROM:pc1403/extrom0b.bin
+Sources: SCHULZE-1403-SPB, FISCHEL-1401-SH, LAUE-1403-SH, LEHMAYR-1401-ROM, HRAST-1403-NOTES, PC14XX-INTERNALS, FFXX68-INTROM, FFXX68-EXTROM08, FFXX68-EXTROM09, EDGAR-PUE-HWCE126P, OM-1403-EN, ROM:pc1401/cpu-1401.rom, ROM:pc1401/bas-1401.rom, ROM:pc1403/introm.bin, ROM:pc1403/extrom08.bin, ROM:pc1403/extrom09.bin, ROM:pc1403/extrom0a.bin, ROM:pc1403/extrom0b.bin, GH-LITTLEC, GH-SHARPTOOLS
 Status: cited; most entries ROM-checked (code starts at the address and touches the named registers/addresses). No entry is emulator-verified yet.
 
 **Evidence column (Ev.)**: **B** = book or notes only; **B+R** = book, and the ROM dump confirms that an
@@ -129,6 +129,7 @@ calls 0035 just "power off (all Sharp PCs)" [S:SCHULZE-1403-SPB p.181-182].
 | PC-1403 | 45AD, bank 09 (vector 4075) | 17837 | write 24 characters from internal RAM 10–27 to the LCD (character → 5 columns, the LCD's block order is handled) | in: M (0A) is compared with each character's address (cursor handling, unverified): set it outside 10–27, the ROM's own path sets F9; clobbers A, B, K, L, X, Y, P | R | [ROM:pc1403/extrom09.bin@45AD] [S:FFXX68-EXTROM09] |
 | PC-1403 | 45B1, bank 09 (vector 406F) | 17841 | same, first character at the internal-RAM address in K; Hrast: "prints text on the screen" | K, M as above | B+R | [S:HRAST-1403-NOTES p.11] [ROM:pc1403/extrom09.bin@45B1] |
 | PC-1403 | 4587, bank 09 | 17799 | display a 00-terminated string of up to 24 characters at internal RAM 10 (no length check). ROM: tests flags in FF55 first and may skip to 45AD | | B+R | [S:PC14XX-INTERNALS] [ROM:pc1403/extrom09.bin@4587] |
+| PC-1403 | 1D58 | 7512 | show the text in internal RAM 10–27 (24 characters): `LIJ 06`, then the bank-09 far call 1D5E to vector 4006 = `JP 457A` | | B+R | [S:GH-SHARPTOOLS] [ROM:pc1403/introm.bin@1D58] [ROM:pc1403/extrom09.bin@4006] |
 | PC-1403 | 60EB, bank 0B | 24811 | like 45B1 but the text starts at internal RAM 18, with a short pause afterwards | | B+R | [S:HRAST-1403-NOTES p.11] [ROM:pc1403/extrom0b.bin@60EB] |
 | PC-1403 | 612A, bank 0B | 24874 | as 60EB without the pause | | B+R | [S:HRAST-1403-NOTES p.9] [S:HRAST-1403-NOTES p.11] [ROM:pc1403/extrom0b.bin@612A] |
 | PC-1403 | 6111, bank 0B | 24849 | fill 18–2F with spaces (20) | | B+R | [S:HRAST-1403-NOTES p.9] [ROM:pc1403/extrom0b.bin@6111] |
@@ -155,6 +156,7 @@ of BASIC routines [ROM:pc1401/bas-1401.rom@AE6D] [ROM:pc1401/bas-1401.rom@90ED] 
 | PC-1403 | 0E68 | 3688 | get key, no wait: A = key code, C = 1 key pressed, C = 0 none. Starts like 048F (`LIA 54; TEST 08`) | | B+R | [S:HRAST-1403-NOTES p.4] [S:HRAST-1403-NOTES p.9] [ROM:pc1403/introm.bin@0E68] |
 | PC-1403 | 0F2A | 3882 | raw key-matrix strobe (writes 40 to IA, clears the strobe latch 3E00, reads IA) | | R | [ROM:pc1403/introm.bin@0F2A] [S:FFXX68-INTROM] |
 | PC-1403 | 149A | 5274 | wait for a key, display on, key code to FF5E (65374) | | B+R | [S:SCHULZE-1403-SPB p.182] [S:SCHULZE-1403-SPB p.214] [S:HRAST-1403-NOTES p.4] [ROM:pc1403/introm.bin@149A] |
+| PC-1403 | 1494 | 5268 | wait for a key with the display on: control port := 03 (`LIA 03; CAL 04BA`), then the 149A wait; key code in FF5E. LittleC's `key_wait` and SharpTools' compiler use it (the latter citing Kuhlmann's *PC-1403 Maschinensprache Handbuch*, ch. 8) | | B+R | [S:GH-LITTLEC] [S:GH-SHARPTOOLS] [ROM:pc1403/introm.bin@1494] |
 | PC-1403 | 14BF | 5311 | Schulze: same as 149A. ROM: 14BF is a later entry into the same routine (it stores the code to FF5E and calls 1710), not a copy | | B+R | [S:SCHULZE-1403-SPB p.182] [S:SCHULZE-1403-SPB p.214] [ROM:pc1403/introm.bin@14BF] |
 
 Schulze's BASIC idiom: `WAIT 0: PRINT "…": CALL 5311: WAIT: K=PEEK 65374`; reset WAIT afterwards or PRINT stops
@@ -223,6 +225,7 @@ Conversions:
 | PC-1403 | 15FA | 5626 | same with mode 0C (Lehmayr's one-byte variant on the PC-1401) (unverified) | R | [ROM:pc1403/introm.bin@15FA] |
 | PC-1403 | 160F | 5647 | Hrast: BCD → signed binary −32768…32767 (entry after the mode byte is set; mode in 32 must be set by the caller) | B+R | [S:HRAST-1403-NOTES p.8] [ROM:pc1403/introm.bin@160F] |
 | PC-1403 | 144D | 5197 | signed binary in 18/19 → BCD X | B+R | [S:HRAST-1403-NOTES p.8-9] [S:FFXX68-INTROM] [ROM:pc1403/introm.bin@144D] |
+| PC-1403 | 1446 | 5190 | unsigned binary (0–65535) in 18/19 → BCD X; 144D is the signed entry | B+R | [S:FFXX68-INTROM] [S:GH-LITTLEC] [ROM:pc1403/introm.bin@1446] |
 | PC-1401 | 1664 | 5732 | BCD at 10 → 2 bytes L/H in 18/19 (same code as PC-1403 1609); also 165D (line numbers only), 1649 | B+R | [S:LEHMAYR-1401-ROM p.3] [ROM:pc1401/cpu-1401.rom@1664] |
 | PC-1401 | 1655 | 5717 | BCD at 10 → one byte in 18 | B+R | [S:LEHMAYR-1401-ROM p.3] [ROM:pc1401/cpu-1401.rom@1655] |
 | PC-1401 | 13CC | 5068 | signed binary 18/19 → BCD at 10 (same code as PC-1403 144D); Lehmayr's nearby entry 13C5 sets a flag first | R | [ROM:pc1401/cpu-1401.rom@13CC] [S:LEHMAYR-1401-ROM p.3] |
@@ -258,6 +261,7 @@ Hrast's list; X, Y, M are the matrix variables of the PC-1403 matrix mode, n is 
 | PC-1401 | 804E | 32846 | LPRINT: ASCII characters 10–27 to the printer, with 0D (vector → A944) | A, B, K, L, Q, P | B+R | [S:LEHMAYR-1401-ROM p.2] [ROM:pc1401/bas-1401.rom@804E] |
 | PC-1401 | A984 (old ROM A920) | 43396 | Pühringer: "prints a line". ROM: sends 0D and 0E through A7FA and returns | | B+R | [S:EDGAR-PUE-HWCE126P] [ROM:pc1401/bas-1401.rom@A984] |
 | PC-1403 | 4A13, bank 09 | 18963 | send A to the printer: same structure as PC-1401 A7FA (`LIDP FF52; STD; …; LIP 5F; ANIM 01; OUTC`); no bank vector | | R | [ROM:pc1403/extrom09.bin@4A13] |
+| PC-1403 | 1D5E with J = 78 | 7518 | far call to bank-09 vector 4078 = `JP 4C63`: print the 24 characters of internal RAM 10–27 on the CE-126P (used so by SharpTools' compiler) | | B+R | [S:GH-SHARPTOOLS] [ROM:pc1403/extrom09.bin@4078] |
 | PC-1401 | 803F | 32831 | tape (remote) on; C = 1 on error (vector → A863) | A, B, DP, P | B+R | [S:LEHMAYR-1401-ROM p.2] [ROM:pc1401/bas-1401.rom@803F] |
 | PC-1401 | 8042 | 32834 | tape (remote) off (vector → A867) | A, B, DP, P | B+R | [S:LEHMAYR-1401-ROM p.2] [ROM:pc1401/bas-1401.rom@8042] |
 | PC-1401 | A863 / A864 (old ROM 43007 / 43008) | 43107 / 43108 | CE-126P remote relay on / off. A863 = target of 803F. A864 is the operand byte of `LIA 10`: it executes as a 3-byte `LIDP` and falls into A867 (relay off), a 1-byte-skip trick | | B+R | [S:EDGAR-PUE-HWCE126P] [ROM:pc1401/bas-1401.rom@A863] [ROM:pc1401/bas-1401.rom@A867] |

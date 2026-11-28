@@ -2,7 +2,7 @@
 
 Summary: Registers, internal RAM 00-5F, stack, byte order and the BCD number format of the SC61860.
 Scope: the CPU as seen by machine code on every SC61860 machine; machine-specific RAM use of 30–3F and of external memory is in the per-family folders.
-Sources: SHARP-1350-MLRM, UTZ82-ISA, YAGSHI-SC61860-BASICS, TOLIAS-ISA
+Sources: SHARP-1350-MLRM, UTZ82-ISA, YAGSHI-SC61860-BASICS, TOLIAS-ISA, GH-SC61BOX
 Status: cited (hidden registers H, S, d: secondary sources only).
 
 ## Architecture in one paragraph
@@ -85,5 +85,13 @@ address the sources name [S:TOLIAS-ISA p.1] [S:UTZ82-ISA].
 | `99 70 12 34 56 78 90 00` | 0.00123456789 |
 | `00 88 12 34 00 00 00 00` | −1.234 × 10⁸ |
 
-[S:SHARP-1350-MLRM p.23]. The digits are worked on by the block BCD instructions `ADN`/`SBN`/`ADW`/`SBW`, which run
+[S:SHARP-1350-MLRM p.23]. An emulator that re-implements the PC-1251/1261/1350 number routines against the real ROMs
+uses the same layout: a 3-digit ten's-complement exponent (999 = −1) and the mantissa [S:GH-SC61BOX] (`doc/norom.md`).
+The digits are worked on by the block BCD instructions `ADN`/`SBN`/`ADW`/`SBW`, which run
 from the highest address downward (`P−I−1 → P`) [S:UTZ82-ISA].
+
+**Non-decimal digits (A–F).** `ADN`/`SBN` add or subtract binary and then correct like a Z80 `DAA`; when the −6
+correction of a subtraction borrows, the carry is *not* set. Examples (byte before, A, result, carry):
+SBN F0−10 = 80 c1, 10−0F = FB c0, 00−0F = 8B c1; ADN F0+10 = 60 c1, 9F+01 = 06 c1, AA+00 = 10 c1. The vectors are
+given as matching a real machine [S:GH-SC61BOX] (`tests/test_cpu.py` 117-146); the PC-1350 BASIC depends on this when
+it reads `&0` (it runs `SBN` on an exponent holding an F digit).

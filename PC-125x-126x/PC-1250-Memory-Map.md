@@ -2,7 +2,7 @@
 
 Summary: Memory map of the PC-1245/1250/1251/1255: ROM, RAM, display F800, system RAM, ML area.
 Scope: the old series — PC-1245, PC-1250, PC-1250A, PC-1251, PC-1251H, PC-1255, Tandy PC-3; the PC-1252/1253 share the layout of system RAM and display but have their own ROMs (only spot-checked). Not PC-1260/1261/1262: see [PC-1260-Memory-Map.md](PC-1260-Memory-Map.md). Model differences: [PC-125x-126x-Machine-Overview.md](PC-125x-126x-Machine-Overview.md).
-Sources: SM-1250, PCN-ISSUE-24, PCN-ISSUE-26, PCN-ISSUE-40, PCN-ISSUE-42, ANWENDUNGSHANDBUCH-SHARP-PC1245-1251-1260-1261-I, PC-1251H-PC-1252H-TECHNICAL-MANUAL-JP, TRS-80-PC-3-OWNERS-MANUAL, POCKETTOOLS-EN, POCKEMUL-PC-1251-ROM-INSTRUCTION-DETAIL-FR, YAGSHI-POCKETCOM-JP, ROM:pc1250/cpu-1250.rom, ROM:pc1250/bas-1250.rom, ROM:pc1245/bas-1245.rom
+Sources: SM-1250, PCN-ISSUE-24, PCN-ISSUE-26, PCN-ISSUE-40, PCN-ISSUE-42, ANWENDUNGSHANDBUCH-SHARP-PC1245-1251-1260-1261-I, PC-1251H-PC-1252H-TECHNICAL-MANUAL-JP, TRS-80-PC-3-OWNERS-MANUAL, POCKETTOOLS-EN, POCKEMUL-PC-1251-ROM-INSTRUCTION-DETAIL-FR, YAGSHI-POCKETCOM-JP, ROM:pc1250/cpu-1250.rom, ROM:pc1250/bas-1250.rom, ROM:pc1245/bas-1245.rom, GH-SC61BOX
 Status: cited; RAM probing, BASIC start pointer, display clear and cold-start values ROM-verified; mirror images rest on PCN only.
 
 ## 64 KB map
@@ -51,10 +51,15 @@ PCN's ROM map, spot-checked against the dump [S:PCN-ISSUE-26 p.3]:
 | 4064 | 4129 | keyword addresses by token | |
 | 412A | 43DF | keyword table: length/type byte, name, token, handler high/low | [ROM:pc1250/bas-1250.rom@412A] |
 | 43E0 | 4414 | codes for shifted keys | |
-| 4415 | 446B | key row/column → code table | |
-| 446C | 4503 | `JP` table; 44E9 is the cold-start entry the CPU ROM jumps to | [ROM:pc1250/cpu-1250.rom@000F] [ROM:pc1250/bas-1250.rom@44E9] |
-| 4504 | 45DA | 5×7 character patterns, 5 bytes per character (PCN: to 45E2; the dump has a `JP` at 45DB) | [ROM:pc1250/bas-1250.rom@4504] [ROM:pc1250/bas-1250.rom@45DB] |
-| 45DB | 7FFF | code | |
+| 4415 | 4468 | key row/column → code table | |
+| 4469 | 44E5 | 5×7 character patterns of codes 11–1F and 30–39 (glyph of code c at 4414 + 5c for 11–1F, 43C4 + 5c from 30) | [ROM:pc1250/bas-1250.rom@4469] [S:GH-SC61BOX] (`doc/norom.md`, GLYPH 1FBC) |
+| 44E6 | 4503 | `JP` table, 10 entries; 44E9 (`JP 45DE`) is the cold-start entry the CPU ROM jumps to; codes 3A–3F would fall here and have no glyphs | [ROM:pc1250/cpu-1250.rom@000F] [ROM:pc1250/bas-1250.rom@44E6] |
+| 4504 | 45DA | 5×7 character patterns of codes 40–6A, 5 bytes per character (4504 = digit 0) | [ROM:pc1250/bas-1250.rom@4504] [ROM:pc1250/bas-1250.rom@45DB] |
+| 45DB | 7FFE | code (a `JP` at 45DB) | |
+| 7FFF | 7FFF | BASIC ROM version byte: F0 in the PC-1250/1251/1255 dump, 01 in the PC-1245 (and PC-1253) dump; 00 and 03 are other PC-1250/1251/1255 revisions. Some entries move with it (PRINTBUF 56C4 in F0, 567C in 00, 5673 in 03) | [ROM:pc1250/bas-1250.rom@7FFF] [ROM:pc1245/bas-1245.rom@7FFF] [S:GH-SC61BOX] (`sc61box/romsyms.py` 236-257) |
+
+PCN's table put a `JP` table at 446C–4503 and the font at 4504–45DA; the dump has character patterns in 4469–44E5
+and the `JP` table only at 44E6–4503 [ROM:pc1250/bas-1250.rom@4469].
 
 Token list: [../Shared/data/tokens-pc125x.csv](../Shared/data/tokens-pc125x.csv) and
 [../Shared/BASIC-Program-Format.md](../Shared/BASIC-Program-Format.md#old-tokens).
@@ -146,8 +151,44 @@ digits 1–12 and H8–H14 for digits 13–24 [S:SM-1250 p.8].
 - PC-1245 (16 characters): the ROM clears F800–F83B and F868–F87B, i.e. characters 1–12 and, reversed, 13–16
   [ROM:pc1245/bas-1245.rom@737A] (inference from the clear ranges). Laue's dot count for the PC-1245 is 560 = 16 × 35
   [S:ANWENDUNGSHANDBUCH-SHARP-PC1245-1251-1260-1261-I p.28].
-- LCD symbols on the glass: BUSY, P, DEF, DE, G, RAD, SHIFT, E [S:SM-1250 p.11]; their bit positions apart from the
-  angle modes are not documented here.
+- LCD symbols on the glass: BUSY, P, DEF, DE, G, RAD, SHIFT, E [S:SM-1250 p.11]. Bit positions on the PC-1251, as
+  an emulator that runs the real ROM maps them [S:GH-SC61BOX] (`sc61box/machine.py` 105-117); they agree with the
+  cold-start values above and with PCN's angle and mode bits:
+
+  | Byte | b0 | b1 | b2 | b3 |
+  |---|---|---|---|---|
+  | F83C | DEF | P | G | DE |
+  | F83D | BUSY | SHIFT | RAD | E |
+  | F83E | PRO | RUN | RSV | |
+
+  The PC-1245 uses the F83C/F83D subset; it has no mode symbols (positions other than DEG estimated by the source).
+
+## Keyboard matrix (PC-1251)
+
+Keys are read on port IA; the strobe is either an IB bit or an IA bit (the IA-strobed keys pair two IA lines).
+From an emulator whose keyboard the real ROM scans correctly [S:GH-SC61BOX] (`sc61box/machine.py` 48-101); not checked
+against a schematic.
+
+| Strobe | IA b0 | IA b1 | IA b2 | IA b3 | IA b4 | IA b5 | IA b6 | IA b7 |
+|---|---|---|---|---|---|---|---|---|
+| IB b0 | − | CL | * | / | ↓ | E | D | C |
+| IB b1 | + | 9 | 3 | 6 | SHIFT | W | S | X |
+| IB b2 | . | 8 | 2 | 5 | DEF | Q | A | Z |
+| IA b0 | | 7 | 1 | 4 | ↑ | R | F | V |
+| IA b1 | | | = | P | ← | T | G | B |
+| IA b2 | | | | O | → | Y | H | N |
+| IA b3 | | | | | | U | J | M |
+| IA b4 | | | | | | I | K | SPC |
+| IA b5 | | | | | | | L | ENTER |
+| IA b6 | | | | | | | | 0 |
+
+The key scan 1F44 returns the machine's own character code, not a key number; codes from the same source: ENTER 00,
+CL 02, SHIFT 09, DEF 0A, ↑ 0C, ↓ 0D, → 0E, ← 0F, SPC 11.
+
+## Power-off mark (PC-1251)
+
+At power-off the ROM leaves internal RAM 30–37 = 50 51 52 53 54 55 56 57; at power-on it keeps the program only if
+that mark is present, otherwise it cold-starts and clears memory [S:GH-SC61BOX] (`sc61box/machine.py` 437-442).
 
 ## CPU-ROM routines useful from machine code
 
@@ -162,6 +203,20 @@ digits 1–12 and H8–H14 for digits 13–24 [S:SM-1250 p.8].
 | 1F44 | key scan ("KSCAN"); starts by testing ON/BRK; returns the key code in the internal code | [S:PCN-ISSUE-42 p.3] [ROM:pc1250/cpu-1250.rom@1F44] |
 | 1FB1 | write A to the control port (5F) and `OUTC` | [ROM:pc1250/cpu-1250.rom@1FB1] |
 | 1705 | raise error 1 | [ROM:pc1250/cpu-1250.rom@1705] |
+
+More CPU-ROM entries, the same on the PC-1250/1251/1255 (every BASIC version) and the PC-1245, from an emulator that
+called each in the real ROM [S:GH-SC61BOX] (`sc61box/romsyms.py` 1-140; contracts in `doc/norom.md`). On these models the
+operation registers are **X = internal RAM 20–27, Y = 28–2F** (8-byte BASIC numbers). Arithmetic returns with carry = 1
+and internal RAM 14 (error number) = 2 on an error. Routines marked J need J = 1 (true after a BASIC `CALL`).
+
+| Group | Entries |
+|---|---|
+| Y op X → X | FADD 0B50, FSUB **0B67** (calling 0B69 gives wrong results for negative numbers), FMUL 0B76, FDIV 0B7F, FPOW 0B88 |
+| X → X | FSQR 0B8F, FSIN 0B96, FCOS 0B9C, FTAN 0BA2, FASN 0BAF, FACS 0BB5, FATN 0BBB, FEXP 0BC1, FLN 0BC7, FLOG 0BCD, FABS 0B26, FSGN 0B2B, FINT 0CDE, FROUND 0D01, FDMS 0A3A; BASIC ROM: FDEG 44E6, FRND 4018 |
+| compare Y with X → X = 1 or 0 | FEQ 0C9F, FNE 0CCC, FLT 0CAD, FGT 0CA9, FLE 0CB9, FGE 0CDA |
+| strings (descriptor D0/address/length in 24–27 and 2C–2F) | SEQ 0BE0 (J), SNE 0BD7 (J), SLT 0C54, SGT 0C56, SLE 0C46, SGE 0C3D; ASC 0F6A, VAL 0F1C, CHR$ 0F8C (J), STR$ 0EBE |
+| integers | signed 16-bit → X 0D42, unsigned 0D3B; 10E0 only range-checks X, then 1737 (J) puts X into 28/29 as 16 bits |
+| keys, display, time | key scan 1F44 (J), key wait 1D17 / 1D23 / 1D0D (J), display on 11E0 (11ED does not switch it on), off 11E5, waits 2 / 4 / 6 ms 1113 / 110F / 110B, glyph of a character 1FBC (J) |
 
 ## Machine code: where it can live and how to CALL it
 

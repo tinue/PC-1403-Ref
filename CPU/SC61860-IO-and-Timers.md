@@ -2,7 +2,7 @@
 
 Summary: The CPU's own ports IA/IB/FO, control port 5F, TEST bits and timers.
 Scope: the CPU's own ports (IA, IB, FO, control port, TEST inputs). What each model wires to them (keyboard, 11-pin port, buzzer) is in the per-family folders and [../Shared/11-Pin-Port.md](../Shared/11-Pin-Port.md).
-Sources: SHARP-1350-MLRM, UTZ82-ISA, report-cpu
+Sources: SHARP-1350-MLRM, UTZ82-ISA, report-cpu, GH-POKECOM-GO-PLUS
 Status: cited. TEST bit 6 (RESET) and the PC-14xx buzzer variant come from the research report only.
 
 Bit numbers here are **0-based** (b0 = least significant). Sharp's manual numbers bits 1–8, so its "bit 1" is b0.
@@ -27,7 +27,7 @@ strobed on IA4 and read on IA5 [S:SHARP-1350-MLRM p.63].
 |---|---|---|---|
 | b0 | DIS | 1 = LCD on, 0 = LCD off. Preserve the other bits when changing it | [S:SHARP-1350-MLRM p.62, p.124] |
 | b1 | CL | counter reset (the 2 ms / 512 ms timer) | [S:SHARP-1350-MLRM p.124] |
-| b2 | HLT | clock stop (halt until a key or timer wakes the CPU) | [S:SHARP-1350-MLRM p.124] |
+| b2 | HLT | clock stop (halt until a key or timer wakes the CPU). Observed on a real PC-1261: a tone loop whose `OUTC` kept b2 set sounded for ≈0.516 s and fell silent for ≈0.508 s, over and over; clearing b2 (mask 8B instead of 8F) fixed it, which fits a halt woken by the ≈512 ms timer | [S:SHARP-1350-MLRM p.124] [S:GH-POKECOM-GO-PLUS] (`docs/reference/knowledge/SC61860_BUZZER.md`) |
 | b3 | OFF | power off | [S:SHARP-1350-MLRM p.124] |
 | b4–b6 | BZ1–BZ3 | Xout (buzzer/tape out) and Xin control, see below | [S:SHARP-1350-MLRM p.124] |
 

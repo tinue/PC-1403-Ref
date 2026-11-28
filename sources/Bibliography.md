@@ -245,3 +245,13 @@ Text: `good` = searchable cache, `partial` = some pages unreadable, `none` = loo
 | `WIKIPEDIA-EN-SHARP-POCKET-COMPUTER-CHARACTER-SET` | wikipedia en Sharp pocket computer character sets | eng | 1 | good | `SC61860/PC-140x/web/wikipedia_en_Sharp_pocket_computer_character_sets.md` |
 | `YAGSHI-ISA` | yagshi sc61860op | eng | 1 | good | `SC61860/PC-140x/web/yagshi_sc61860op.html` |
 | `YT2FSG-AS61860-POCKET-ASM` | yt2fsg AS61860 pocket asm | eng | 1 | good | `SC61860/PC-140x/web/yt2fsg_AS61860_pocket_asm.html` |
+
+## external
+
+| ID | Title | Lang | Pages | Text | Path |
+|---|---|---|---|---|---|
+| `GH-LITTLEC` | LittleC compiler (Simon Lehmayr; ffxx68 fork Sharp_LittleC_Compiler), snapshot 24a9840 2026-11-26 | eng | 1 | none | `` |
+| `GH-POKECOM-GO-PLUS` | Pokecom GO Plus (Pokecom SC61 Studio / Player) emulator core (digihori, MIT), snapshot e085ae5 2026-11-25 | eng | 1 | none | `` |
+| `GH-SC61BOX` | sc61box: SHARP PC-1251/PC-1245/PC-1261/PC-1350 emulator (woriguchi, MIT), snapshot de7539d 2026-11-27 | eng | 1 | none | `` |
+| `GH-SHARPMANAGER` | Sharp Manager: CE-126P/CE-140F emulation on an Arduino (codaris, Apache 2.0), snapshot e389291 2026-10-28 | eng | 1 | none | `` |
+| `GH-SHARPTOOLS` | SharpTools 0.7.2 (paz71, GPLv3) | eng | 1 | none | `` |

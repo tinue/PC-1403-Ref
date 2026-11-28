@@ -411,6 +411,61 @@ FLATLIB-POKECOMGO-AND-SC61860-JP:
   pages: 1
   text: good
   method: html
+GH-LITTLEC:
+  path: ''
+  title: "LittleC compiler (Simon Lehmayr; ffxx68 fork Sharp_LittleC_Compiler), snapshot 24a9840 2026-11-26"
+  folder: external
+  kind: repo
+  lang: eng
+  origin: "https://github.com/ffxx68/Sharp_LittleC_Compiler"
+  pages: 1
+  text: none
+  method: none
+  notes: "C cross-compiler and pasm assembler for the SC61860 with per-model runtimes (PC-1350/1401/1403); Docs/littleC manual.txt. No license file. Snapshot in PC-1403-Material/external/Sharp_LittleC_Compiler."
+GH-POKECOM-GO-PLUS:
+  path: ''
+  title: "Pokecom GO Plus (Pokecom SC61 Studio / Player) emulator core (digihori, MIT), snapshot e085ae5 2026-11-25"
+  folder: external
+  kind: repo
+  lang: eng
+  origin: "https://github.com/digihori/pokecom-go-plus"
+  pages: 1
+  text: none
+  method: none
+  notes: "Kotlin emulator of 14 SC61860 models; docs/analysis has real-hardware probe results (PC-1401, PC-1261, PC-1360K), test-data/wav/hardware real tape round trips. Cycle counts are inherited from Pokecom GO, not measured. Snapshot in PC-1403-Material/external/pokecom-go-plus."
+GH-SC61BOX:
+  path: ''
+  title: "sc61box: SHARP PC-1251/PC-1245/PC-1261/PC-1350 emulator (woriguchi, MIT), snapshot de7539d 2026-11-27"
+  folder: external
+  kind: repo
+  lang: eng
+  origin: "https://github.com/woriguchi/sc61box"
+  pages: 1
+  text: none
+  method: none
+  notes: "Python emulator; ROM behaviour measured by running real ROMs in it (EMU-level evidence, rank 4). doc/norom.md lists ROM entry points with I/O contracts; machine.py has keyboard matrices and LCD maps. Snapshot in PC-1403-Material/external/sc61box."
+GH-SHARPMANAGER:
+  path: ''
+  title: "Sharp Manager: CE-126P/CE-140F emulation on an Arduino (codaris, Apache 2.0), snapshot e389291 2026-10-28"
+  folder: external
+  kind: repo
+  lang: eng
+  origin: "https://github.com/codaris/SharpManager"
+  pages: 1
+  text: none
+  method: none
+  notes: "Working implementation of the 11-pin protocols, tested on a PC-1401 and a PC-1403 (rank 4). Arduino/Sharp.ino, Tape.ino; Desktop/SharpManager.Common/CE140F.cs. Snapshot in PC-1403-Material/external/SharpManager."
+GH-SHARPTOOLS:
+  path: ''
+  title: "SharpTools 0.7.2 (paz71, GPLv3)"
+  folder: external
+  kind: repo
+  lang: eng
+  origin: "https://github.com/paz71/SharpTools"
+  pages: 1
+  text: none
+  method: none
+  notes: "Python BASIC tokenizer, .tap tool, model converter, PC-1403 BASIC compiler (sharp_b2ml.py, cites Kuhlmann's PC-1403 Maschinensprache Handbuch ch. 8). Snapshot in PC-1403-Material/external/SharpTools."
 GLLM-FR:
   path: SC61860/CPU-and-General/Le_Grand_Livre_du_Langage_Machine_SHARP_PC_1245-1475_FR.pdf
   title: Le Grand Livre du Langage Machine SHARP PC 1245-1475 FR
