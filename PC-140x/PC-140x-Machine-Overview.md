@@ -25,7 +25,7 @@ Two hardware generations share the case and most of the keyboard:
 | EL-5500II | A08 | — | 40 KB system ROM | 3534 bytes | = PC-1401 | PC-1401 under the "Scientific Computer" name | [S:EL-5500II-PC-1401-INSTRUCTION-MANUAL-EN-OCR p.98] [S:EDGAR-PUE-ARTROMVERS] |
 | PC-1421 = EL-5510 | A12 | 768 kHz | 8 K + 32 K (own ROM) | 3454 bytes | 16 × 5×7 | financial functions; 80 bytes of financial registers move the variable area down | [S:EL-5510-PC-1421-INSTRUCTION-MANUAL-EN p.208] [S:EDGAR-PUE-ARTROMVERS] [S:WIKIPEDIA-EN-SHARP-PC-1401] |
 | PC-1403 | A31 | 768 kHz | 8 K + 4 × 16 K | 6878 bytes (8 KB RAM) | 24 × 5×7 | matrix functions, `SML` key, 77 keys | [S:OM-1403-EN p.217] [S:SCHULZE-1403-SPB p.179] [S:SCHULZE-1403-SPB p.277] |
-| PC-1403H | A31 | 768 kHz | = PC-1403 | 31454 bytes (32 KB RAM) | = PC-1403 | same ROM, RAM from 8000 | [S:EDGAR-PUE-PC1403] [S:EDGAR-PUE-ARTROMVERS] [S:POCKETTOOLS-EN p.38] |
+| PC-1403H | A31 | 768 kHz | = PC-1403 | 31454 bytes (32 KB RAM) | = PC-1403 | same ROM (own dump: all five parts identical), RAM from 8000 | [S:EDGAR-PUE-PC1403] [S:EDGAR-PUE-ARTROMVERS] [S:POCKETTOOLS-EN p.38] [HW:2026-11-28 PC-1403H] |
 | EL-5500III | A31 | — | 72 KB system ROM | 6878 bytes | = PC-1403 | PC-1403 under the "Scientific Computer" name | [S:EL-5500III-OPERATION-MANUAL-EN p.217] [S:EDGAR-PUE-ARTROMVERS] |
 
 - 31454 bytes is what MEM shows on a PC-1403 rebuilt with a 32 KB RAM [S:CT-1987-10 p.1]; it equals FB10 − 8030 − 2,

@@ -51,7 +51,10 @@ internal RAM, execute `DATA`, and copy the buffer to external RAM with `EXWD` or
 
 ## Dumps still missing
 
-PC-1401 old ROM, PC-1403H (to prove it equals the PC-1403), PC-1425 CPU ROM, PC-1440/1445/1460, PC-1404G,
+PC-1401 old ROM, PC-1425 CPU ROM, PC-1440/1445/1460, PC-1404G,
 PC-1350 ROM v0, PC-1360 ROM v1/v3, PC-1360K (system and kanji ROM), PC-1365, the old PC-1260 ROM, separate
 PC-1261/1262 dumps, Tandy PC-3 [R:report-pc140x] [R:report-pc1350] [R:report-pc125x]. The hashes of every dump we have
 are in `roms/README.md`.
+
+The PC-1403H was dumped from a real machine on 2026-11-28 through the CE-126P (`CSAVE M` of each part, copied to RAM
+with `MVWP`): the internal ROM and all four banks are byte-identical to the PC-1403 set [HW:2026-11-28 PC-1403H].

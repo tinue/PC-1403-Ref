@@ -58,7 +58,7 @@ The PC-1250 writer was not traced; `TEST 80` appears in its BASIC ROM at [ROM:pc
 | Where | Stop bits after 1st / 2nd nibble | Byte time (derived) | Source |
 |---|---|---|---|
 | old series, every byte | ≈4 / ≈5 ("about 8 ms" / "about 10 ms") | ≈38 ms | [S:SHARP-1250A-TAPE p.16]; PocketTools Mode B19 = 4/5 |
-| new series, program and data bytes | ≈1 / ≈2 ("about 2 ms" / "about 4 ms") | ≈26 ms | [S:SHARP-1260-TAPE p.15] [S:SHARP-1350-MLRM p.180]; PC-1350 "save one character" ends with one extra stop bit [ROM:pc1350/bas-1350.rom@CFB8]; 1/2 (13 bit times) in real recordings [S:GH-POKECOM-GO-PLUS]; the PC-1261 ROM ends the last byte with 1/4 and starts with a leader of 4001 one-bits (≈8 s) [S:GH-SC61BOX] |
+| new series, program and data bytes | ≈1 / ≈2 ("about 2 ms" / "about 4 ms") | ≈26 ms | [S:SHARP-1260-TAPE p.15] [S:SHARP-1350-MLRM p.180]; PC-1350 "save one character" ends with one extra stop bit [ROM:pc1350/bas-1350.rom@CFB8]; 1/2 (13 bit times) in real recordings [S:GH-POKECOM-GO-PLUS]; the PC-1261 ROM ends the last byte with 1/4 and starts with a leader of 4001 one-bits (≈8 s) [S:GH-SC61BOX]; a PC-1403H `CSAVE M` of 16 KB takes 7 min 18 s, ≈26 ms per byte with checksums [HW:2026-11-28 PC-1403H] |
 | new series, ID byte and file name | 1 / 5 | ≈32 ms | PocketTools Mode B16; seen in real recordings from a PC-1401 and a PC-1360K (16 bit times per byte) [S:GH-POKECOM-GO-PLUS] (`docs/reference/WAV_S1_S2_FORMAT.md` §3); written so by the PC-1261 ROM (emulator running the ROM) [S:GH-SC61BOX] (`basic/pc1261/cassette.py` 37) |
 | new series, data-file body | 1 / 4 | ≈30 ms | PocketTools Mode B15 (unverified) |
 | PC-1401, first ROM version, program body | 1 / 1 | ≈24 ms | PocketTools Mode B12 and [S:POCKETTOOLS-EN p.46] (unverified) |
@@ -147,9 +147,9 @@ Reserve-program bytes are the stored key texts; SHIFT-key labels are one byte ea
 | Name | 8 bytes + [cs] | same |
 | Header | "start address and data length", one block + [cs] | [S:SHARP-1250A-TAPE p.4] [S:SHARP-1260-TAPE p.3] |
 | Header bytes (PocketTools) | 00 00 00 00, start hi, start lo, (length − 1) hi, (length − 1) lo; low nibble first | PocketTools `WriteHeadToBinWav` (unverified) |
-| Header bytes, real machines | PC-1251 ROM: 00 00 00 60, start hi, start lo, last address hi, lo (nibble-swapped on tape) [S:GH-SC61BOX] (`basic/pc1251/cassette.py` 42); a PC-1360K recording has EF C0 00 00 in the four bytes PocketTools writes as 00 [S:GH-POKECOM-GO-PLUS] (`test-data/wav/hardware/RESULTS_2026-10-31.md`). A reader must not insist on zeros there. | |
-| Body | data, [cs] every 8 (old) / 120 (new) | [S:SHARP-1250A-TAPE p.4] [S:SHARP-1260-TAPE p.3] |
-| End | old: F0; new: FF, FF, [cs] | same |
+| Header bytes, real machines | PC-1251 ROM: 00 00 00 60, start hi, start lo, last address hi, lo (nibble-swapped on tape) [S:GH-SC61BOX] (`basic/pc1251/cassette.py` 42); a PC-1360K recording has EF C0 00 00 in the four bytes PocketTools writes as 00 [S:GH-POKECOM-GO-PLUS] (`test-data/wav/hardware/RESULTS_2026-10-31.md`). A reader must not insist on zeros there. A PC-1403H wrote 33 32 32 34 in one save and 33 34 30 35 in four others (all 8500, {8192, 16384} bytes) [HW:2026-11-28 PC-1403H]. | |
+| Body | data, [cs] every 8 (old) / 120 (new) | [S:SHARP-1250A-TAPE p.4] [S:SHARP-1260-TAPE p.3]; new: confirmed on 72 KB from a PC-1403H, every 120-byte block checked [HW:2026-11-28 PC-1403H] |
+| End | old: F0; new: FF, FF, [cs] (the first FF is in the sum) | same; new: confirmed on a PC-1403H [HW:2026-11-28 PC-1403H] |
 
 ### Data (PRINT#)
 
