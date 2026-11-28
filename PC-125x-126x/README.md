@@ -1,0 +1,17 @@
+# PC-125x and PC-126x
+
+PC-1245, PC-1250/1250A, PC-1251 (Tandy PC-3), PC-1252/1253, PC-1255, PC-1260, PC-1261, PC-1262.
+
+- Model differences, chips, clocks, ROM versions → `PC-125x-126x-Machine-Overview.md`
+- Memory map of the PC-1245/1250/1251/1255 → `PC-1250-Memory-Map.md`
+- Memory map of the PC-1260/1261/1262 → `PC-1260-Memory-Map.md`
+
+## Documents
+
+<!-- files:begin -->
+| File | Family | Status | KB | What it answers |
+|---|---|---|---|---|
+| [PC-1250-Memory-Map.md](PC-1250-Memory-Map.md) | 125x/126x | cited | 15 | Memory map of the PC-1245/1250/1251/1255: ROM, RAM, display F800, system RAM, ML area. |
+| [PC-125x-126x-Machine-Overview.md](PC-125x-126x-Machine-Overview.md) | 125x/126x | cited | 18 | Model differences, chips, clocks and ROM versions of the PC-125x and PC-126x families. |
+| [PC-1260-Memory-Map.md](PC-1260-Memory-Map.md) | 125x/126x | cited | 17 | Memory map of the PC-1260/1261/1262: display 2000/2800, system RAM, ML area. |
+<!-- files:end -->

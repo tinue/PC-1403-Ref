@@ -1,0 +1,241 @@
+# PC-140x display: LCD, display RAM, status symbols, character generator
+
+Summary: PC-140x LCD: RAM-to-dot mapping, status symbols, character generator, display routines.
+Scope: PC-1403, PC-1403H (= EL-5500III) and PC-1401 (new ROM, = EL-5500II), PC-1402. The PC-1421 shares the PC-1401 layout but its ROM tables sit at other addresses (not covered). Keyboard: [PC-140x-Keyboard.md](PC-140x-Keyboard.md). Memory maps: [PC-1401-Memory-Map.md](PC-1401-Memory-Map.md), [PC-1403-Memory-Map.md](PC-1403-Memory-Map.md).
+Sources: SCHULZE-1403-SPB (incl. the reprinted Sharp service manual p.273–277), LAUE-1403-SH, FISCHEL-1401-SH, PC14XX-INTERNALS, FFXX68-LCD-OUTPUT, FFXX68-EXTROM09, OM-1401-EN, OM-1403-EN, SHARP-1350-MLRM, ROM:pc1403/introm.bin, ROM:pc1403/extrom08.bin, ROM:pc1403/extrom09.bin, ROM:pc1401/cpu-1401.rom, ROM:pc1401/bas-1401.rom
+Status: cited; dot addressing, status bits, character generator and the LCD routines ROM-verified; the general segment/common rule and the PC-1401 wiring are derived.
+
+## Hardware
+
+| Item | PC-1403/1403H | PC-1401/1402 | Source |
+|---|---|---|---|
+| Panel | 24 characters of 5×7 dots plus status symbols (LCD LF7259E) | 16 characters of 5×7 dots plus status symbols | [S:SCHULZE-1403-SPB p.276] [S:LAUE-1403-SH p.27] [S:FISCHEL-1401-SH p.70] |
+| Segment driver | SC43536 ("DISP"): segment lines S1–S62 and its own RAM, chip-selected by gate-array CS4N | SC43536 (part name from a web source) | [S:SCHULZE-1403-SPB p.277] [S:WIKIPEDIA-EN-SHARP-PC-1401] |
+| Common (backplate) lines | H1–H14, driven by the CPU itself (pins 32–45; "4-level pulse during displaying", high impedance in standby) | — (no service manual) | [S:SCHULZE-1403-SPB p.277] |
+| Display control | CPU pin 11 DIS ("LCD driver control signal") = control-port bit b0; CPU pin 12 HA = LCD driver clock, 2 kHz while displaying | same routines exist (see below) | [S:SCHULZE-1403-SPB p.277] [S:SHARP-1350-MLRM p.124] |
+| Display RAM window | 3000–30BF (image at 3100–31BF) | 6000–60BF (images in 6000–7FFF) | [S:SCHULZE-1403-SPB p.212] [S:LAUE-1403-SH p.17] [S:FISCHEL-1401-SH p.22] |
+
+## SC43536 RAM: the general rule
+
+The service manual's segment/common table [S:SCHULZE-1403-SPB p.277] and the column addresses measured by Laue
+[S:LAUE-1403-SH p.28] and Saretz [S:FISCHEL-1401-SH p.71-72] fit one rule (derived; every status bit below checks it):
+
+| RAM offset | Drives | Bit k (k = 0–6) | Bit 7 |
+|---|---|---|---|
+| 00–3B | segment line S(offset + 1) | common H(k + 1), i.e. H1–H7 | no dot |
+| 3C | S61 | H(k + 1) | no dot |
+| 3D | S62 | H(k + 1) | no dot |
+| 40–7B | segment line S(offset − 40 + 1) | common H(k + 8), i.e. H8–H14 | no dot |
+| 7C | S61 | H(k + 8) | no dot |
+| 3E–3F, 7D–7F, 80–BF | nothing visible (ROM scratch, see the memory maps) | — | — |
+
+Within a character, bit k is dot row k + 1 counted from the top; bit 7 is unused [S:LAUE-1403-SH p.27]
+[S:FISCHEL-1401-SH p.70]. Panel wiring: characters 1–12 use H1–H7, characters 13–24 use H8–H14 with their segment lines
+in reverse order [S:SCHULZE-1403-SPB p.277]. Hence the "reversed" blocks in RAM.
+
+## Dot addressing: PC-1403 / PC-1403H
+
+Position p = 1…24 from the left, column c = 0 (left) … 4 (right), row r = 0 (top) … 6 (bottom). The dot is on when
+bit r of the byte at A(p, c) is 1.
+
+| Positions | Segment lines (from left) | Commons | A(p, c) | Direction |
+|---|---|---|---|---|
+| 1–6 | S1–S30 | H1–H7 | 3000 + 5(p − 1) + c | ascending |
+| 7–9 | S46–S60 | H1–H7 | 302D + 5(p − 7) + c | ascending |
+| 10–12 | S31–S45 | H1–H7 | 301E + 5(p − 10) + c | ascending |
+| 13–15 | S45…S31 | H8–H14 | 306C − 5(p − 13) − c | descending |
+| 16–18 | S60…S46 | H8–H14 | 307B − 5(p − 16) − c | descending |
+| 19–24 | S30…S1 | H8–H14 | 305D − 5(p − 19) − c | descending |
+
+[S:SCHULZE-1403-SPB p.277] [S:LAUE-1403-SH p.28] [S:PC14XX-INTERNALS]. The ROM's string writer fills the RAM in exactly
+these six blocks (6 + 3 + 3 + 3 + 3 + 6 characters, the last three with a decrementing pointer)
+[ROM:pc1403/extrom09.bin@45B1] [S:FFXX68-LCD-OUTPUT].
+
+| Pos | Left col | Right col | Pos | Left col | Right col |
+|---|---|---|---|---|---|
+| 1 | 3000 | 3004 | 13 | 306C | 3068 |
+| 2 | 3005 | 3009 | 14 | 3067 | 3063 |
+| 3 | 300A | 300E | 15 | 3062 | 305E |
+| 4 | 300F | 3013 | 16 | 307B | 3077 |
+| 5 | 3014 | 3018 | 17 | 3076 | 3072 |
+| 6 | 3019 | 301D | 18 | 3071 | 306D |
+| 7 | 302D | 3031 | 19 | 305D | 3059 |
+| 8 | 3032 | 3036 | 20 | 3058 | 3054 |
+| 9 | 3037 | 303B | 21 | 3053 | 304F |
+| 10 | 301E | 3022 | 22 | 304E | 304A |
+| 11 | 3023 | 3027 | 23 | 3049 | 3045 |
+| 12 | 3028 | 302C | 24 | 3044 | 3040 |
+
+[S:LAUE-1403-SH p.28]. Laue observes that calculations disturb the 24th character (3040–3044), so programs that
+draw there see stray dots [S:LAUE-1403-SH p.31]; which routine writes there is not traced.
+
+## Dot addressing: PC-1401 / PC-1402
+
+| Positions | A(p, c) | Direction | Source |
+|---|---|---|---|
+| 1–8 | 6000 + 5(p − 1) + c | ascending | [S:FISCHEL-1401-SH p.71] [ROM:pc1401/bas-1401.rom@89BC] |
+| 9–16 | 6067 − 5(p − 9) − c | descending (position 9 left column 6067, position 16 right column 6040) | [S:FISCHEL-1401-SH p.72] [ROM:pc1401/bas-1401.rom@899E] |
+
+Bit r = row r from the top, as on the PC-1403 [S:FISCHEL-1401-SH p.70]. The ROM writer fills 6040 upward from the
+right column of position 16, then 6027 downward from the right column of position 8 [ROM:pc1401/bas-1401.rom@899E].
+This is the PC-1403 rule restricted to S1–S40: 6028–603B and 6068–607B carry no dots, and the ROM keeps the GOSUB
+stack at 6068–607B (see [PC-140x-System-RAM.md](PC-140x-System-RAM.md)). Laue: on the PC-1401 calculations disturb
+the whole left half of the display [S:LAUE-1403-SH p.31].
+
+## Status symbols
+
+Same offsets on both generations: PC-1403 303C/303D/307C, PC-1401 603C/603D/607C. Bits not listed show nothing.
+
+| Byte (offset: PC-1403 30xx, PC-1401 60xx) | Bit | Segment, common | Symbol | `pc1403h-layout.json` name | Meaning when set | Source |
+|---|---|---|---|---|---|---|
+| 3C | 0 | S61 H1 | カナ (katakana) | KANA | Japanese character mode | [S:LAUE-1403-SH p.32] [S:PC14XX-INTERNALS] |
+| 3C | 1 | S61 H2 | 小 ("small") | SMALL | — | [S:LAUE-1403-SH p.32] [S:PC14XX-INTERNALS] |
+| 3C | 2 | S61 H3 | SML | SML | lower-case mode (PC-1403 only) | [S:SCHULZE-1403-SPB p.277] [ROM:pc1403/extrom08.bin@4F5E] |
+| 3C | 3 | S61 H4 | bar over STAT | STAT | statistics mode | [S:SCHULZE-1403-SPB p.277] [ROM:pc1401/bas-1401.rom@89D5] |
+| 3C | 4 | S61 H5 | bar over MATRIX | MATRIX | matrix mode (PC-1403 only) | [S:SCHULZE-1403-SPB p.277] [S:LAUE-1403-SH p.32] |
+| 3C | 5 | S61 H6 | unlabelled bar right of PRO | BAR5 | — | [S:PC14XX-INTERNALS] [S:LAUE-1403-SH p.32] |
+| 3C | 6 | S61 H7 | unlabelled bar left of CAL | BAR1 | — | [S:PC14XX-INTERNALS] [S:LAUE-1403-SH p.32] |
+| 3D | 0 | S62 H1 | BUSY | BUSY | program running | [S:SCHULZE-1403-SPB p.277] [ROM:pc1403/extrom0b.bin@6105] |
+| 3D | 1 | S62 H2 | DEF | DEF | DEF key active | [S:SCHULZE-1403-SPB p.277] [S:FISCHEL-1401-SH p.49] |
+| 3D | 2 | S62 H3 | SHIFT | SHIFT | shift state; the key routines test this bit | [S:SCHULZE-1403-SPB p.277] [ROM:pc1403/extrom08.bin@4F58] [ROM:pc1401/cpu-1401.rom@144C] |
+| 3D | 3 | S62 H4 | HYP | HYP | hyperbolic prefix | [S:SCHULZE-1403-SPB p.277] [ROM:pc1401/bas-1401.rom@8A0C] |
+| 3D | 4 | S62 H5 | bar over PRO | PRO | PRO mode | [S:SCHULZE-1403-SPB p.277] [S:LAUE-1403-SH p.32] |
+| 3D | 5 | S62 H6 | bar over RUN | RUN | RUN mode | [S:SCHULZE-1403-SPB p.277] [S:LAUE-1403-SH p.32] |
+| 3D | 6 | S62 H7 | bar over CAL | CAL | CAL mode; cold start writes 40 | [S:SCHULZE-1403-SPB p.277] [ROM:pc1401/bas-1401.rom@8A99] |
+| 7C | 0 | S61 H8 | E | E | error | [S:SCHULZE-1403-SPB p.277] [ROM:pc1403/extrom0b.bin@6147] |
+| 7C | 1 | S61 H9 | M | M | memory M not zero | [S:SCHULZE-1403-SPB p.277] [ROM:pc1401/bas-1401.rom@89ED] |
+| 7C | 2 | S61 H10 | ( ) | `(` and `)` | open parentheses in CAL mode | [S:SCHULZE-1403-SPB p.277] [ROM:pc1401/bas-1401.rom@89FE] |
+| 7C | 3 | S61 H11 | RAD | RAD | angle unit, see below | [S:SCHULZE-1403-SPB p.277] |
+| 7C | 4 | S61 H12 | G | (inside DEG) | angle unit | [S:SCHULZE-1403-SPB p.277] |
+| 7C | 5 | S61 H13 | DE | (inside DEG) | angle unit | [S:SCHULZE-1403-SPB p.277] |
+| 7C | 6 | S61 H14 | bar over PRINT | PRINT | PRINT = LPRINT | [S:SCHULZE-1403-SPB p.277] [S:FISCHEL-1401-SH p.48] |
+
+- The bits are the machine state, not just a picture: setting SML, SHIFT, HYP, PRO, RUN, PRINT, RAD or katakana by
+  `POKE` also switches the mode [S:LAUE-1403-SH p.32]. Saretz warns that poking the RUN/PRO/CAL bits can crash the
+  machine [S:FISCHEL-1401-SH p.48].
+- Angle unit = bits 3–5 of 7C: DEG = 30 (DE + G), RAD = 08, GRAD = 18 (G + RAD). `DEGREE`, `RADIAN` and `GRAD` write
+  exactly these values [ROM:pc1401/bas-1401.rom@C293] [ROM:pc1403/extrom08.bin@747F]; the DRG key cycles
+  DEG → RAD → GRAD [ROM:pc1403/extrom08.bin@4FDF] [ROM:pc1401/cpu-1401.rom@149D]. Laue tested the odd combinations
+  (DE + RAD acts as RAD) [S:LAUE-1403-SH p.32]. An emulator must draw DE, G and RAD as three separate segments.
+- Katakana: with FF16 bit 7 set and 303C bit 0, codes A0–DF show katakana [S:SCHULZE-1403-SPB p.208]; Laue says
+  the Japanese characters are not displayed on his machine, only printed [S:LAUE-1403-SH p.32]. The PC-1403 ROM does
+  hold katakana glyphs (see the character generator).
+- PC-1401: the ROM writes 603C (STAT, b3), 603D (CAL/HYP/SHIFT) and 607C (E, M, ( ), angle) when it redraws the CAL
+  display [ROM:pc1401/bas-1401.rom@89D5] [ROM:pc1401/bas-1401.rom@8A12]; BUSY is bit 0 of 603D
+  [ROM:pc1401/bas-1401.rom@A1C7]. Which of the 603C bits other than b3 have a segment on the PC-1401 glass is not
+  documented (unverified). The manuals list the symbols per model [S:OM-1401-EN p.27] [S:OM-1403-EN p.27-28].
+- Cold start writes 603D = 40 (CAL) and 607C = 30 (DEG) on the PC-1401 [ROM:pc1401/bas-1401.rom@8A99].
+
+### Wiring an emulator to the faceplate layouts (`<model>-layout.json`)
+
+The layout files written by the Calc-U-1403 faceplate generator (Calc-U `products/calc-u-1403/faceplate/`;
+geometry measured from photos, not addresses) name these status segments: PC-1403H `BUSY DEF SHIFT
+HYP KANA SMALL SML DEG RAD ( ) M E BAR1 CAL RUN PRO BAR5 MATRIX STAT PRINT`; PC-1401/1402 the same without `SML` and
+`MATRIX`. Map them with the table above. Two gaps: the layout has one `DEG` box where the glass has DE and G (bits 5
+and 4), so GRAD (G + RAD) cannot be shown correctly; `(` and `)` are one bit. All three layout files declare
+`"chars": 24`; the real PC-1401/1402 panel has 16 characters [S:FISCHEL-1401-SH p.70].
+
+## Turning the display on and off
+
+Control-port bit b0 (DIS) switches the LCD; the RAM keeps its contents [S:SHARP-1350-MLRM p.124] [S:LAUE-1403-SH p.29].
+
+| Routine | PC-1403 | PC-1401 | Effect | Source |
+|---|---|---|---|---|
+| LCD off | 04B4 | 059E | A = 00 → control port (clears **all** control bits, not only b0) | [ROM:pc1403/introm.bin@04B4] [ROM:pc1401/cpu-1401.rom@059E] [S:SCHULZE-1403-SPB p.181] |
+| LCD on | 04B8 | 05A2 | A = 01 → control port | [ROM:pc1403/introm.bin@04B8] [ROM:pc1401/cpu-1401.rom@05A2] [S:SCHULZE-1403-SPB p.181] |
+| write control port | 04BA | 05A4 | `LIP 5F / EXAM / OUTC / RTN`: A → (5F) and port, old value returned in A | [ROM:pc1403/introm.bin@04BA] [ROM:pc1401/cpu-1401.rom@05A4] |
+
+- Keeping the other bits: `LIP 5F / ORIM 01 / OUTC / RTN` (on) and `LIP 5F / ANIM FE / OUTC / RTN` (off), i.e.
+  `POKE &FB00,18,95,97,1,223,55` and `POKE &FB06,18,95,96,254,223,55` on the PC-1403 [S:LAUE-1403-SH p.29].
+- PC-1401: `POKE 21000,2,1,229,164,55: CALL 21000` (= `LIA 01 / CAL 05A4 / RTN`) or `POKE 21000,2,1,18,95,219,223,55`
+  turns the display on after `POKE`s [S:FISCHEL-1401-SH p.71] [ROM:pc1401/cpu-1401.rom@05A4].
+- Saretz also lists BASIC-ROM entry points that switch to "graphics" (display on without redraw): old ROM 44552,
+  44562, 45253; new ROM 44654, 44665, 45365; both 37102 [S:FISCHEL-1401-SH p.71]. In the dump (new ROM) 44654 = AE6E
+  and 37102 = 90EE fall inside instructions [ROM:pc1401/bas-1401.rom@AE6E] [ROM:pc1401/bas-1401.rom@90ED]; these are
+  unverified.
+- Waiting for a key with the clock stopped writes 05 (DIS + HLT) to the control port, so the display stays on
+  [ROM:pc1403/introm.bin@04A7] [ROM:pc1401/cpu-1401.rom@0590]. Power-off writes 08 (OFF) and so blanks it
+  [ROM:pc1403/introm.bin@04D8] [ROM:pc1401/cpu-1401.rom@05B6].
+
+## Character generator
+
+| Item | PC-1403 (bank 09) | PC-1401 (BASIC ROM) | Source |
+|---|---|---|---|
+| Glyph of code c | 5 bytes at 4100 + 5·(c − 20) | 5 bytes at 807F + 5·(c − 20) (= 8066 + 5·(c − 1B)) | [ROM:pc1403/extrom09.bin@4489] [ROM:pc1401/cpu-1401.rom@05F2] |
+| Byte order | byte 0 = **rightmost** column … byte 4 = leftmost | same | [ROM:pc1403/extrom09.bin@45BB] [ROM:pc1401/bas-1401.rom@89A6] |
+| Bit order | bit 0 = top row … bit 6 = bottom row, bit 7 = 0 | same | [S:LAUE-1403-SH p.27] |
+| Example | `A` (41) at 41A5: 7C 12 11 12 7C | `A` at 8124, identical | [ROM:pc1403/extrom09.bin@41A5] [ROM:pc1401/bas-1401.rom@8124] [S:SCHULZE-1403-SPB p.198-199] |
+
+The writers read a glyph backwards (`DXL` from the end on the PC-1403; `IXL` into a descending column order on the
+PC-1401), so the leftmost column is written first; copying glyph bytes in ROM order into ascending RAM mirrors the
+character. Schulze locates the table by searching for `!` = 0, 0, 95, 0, 0 at 4105 and gives 4105–4460 plus matrix
+symbols 4461–4488 [S:SCHULZE-1403-SPB p.198-199]. The codes 20–5F are byte-identical in both ROMs (comparison of the
+dumps).
+
+### Which codes have glyphs (PC-1403)
+
+The mapping routine at 4489 [ROM:pc1403/extrom09.bin@4489]; "Japanese mode" = FF16 bit 7 (see the keyboard page for
+how it is set):
+
+| Code | Shown as | Glyph address | Source |
+|---|---|---|---|
+| 00–1F | blank | 4100 | [ROM:pc1403/extrom09.bin@4493] |
+| 20–7F | ASCII incl. lower case; 7F blank | 4100–42DF | [ROM:pc1403/extrom09.bin@44B5] |
+| 5C, 7E outside Japanese mode | backslash (glyph at 4484) and tilde (447F) instead of ¥ (422C) and overline (42D6) | [ROM:pc1403/extrom09.bin@44D7] |
+| 80–87, CAL mode only (303D bit 6) | matrix-mode symbols at 4461: 80 M, 81 X, 82 Y, 83 Z, 84 ←, 85 →, 86 ~, 87 \ ; blank outside CAL mode; 88–9F would read past the table | [ROM:pc1403/extrom09.bin@44F3] [S:SCHULZE-1403-SPB p.198] |
+| A0–DF, Japanese mode only | katakana (42E0–441F); blank otherwise | [ROM:pc1403/extrom09.bin@44C7] |
+| E0–EF | blank | [ROM:pc1403/extrom09.bin@44A5] |
+| F0–F4, Japanese mode only | Ø, 年, 月, 日, 円 (4420–4438) | [ROM:pc1403/extrom09.bin@44AB] |
+| F5–FC | ♠ ♥ ♦ ♣ ■ □ π √ (4439–445C; read from the bitmaps) | [ROM:pc1403/extrom09.bin@44AF] |
+| FD–FF | blank | [ROM:pc1403/extrom09.bin@44B3] |
+
+Laue's code chart of the PC-1403 [S:LAUE-1403-SH p.106] lists the same printable set; 80–FE there are the BASIC tokens.
+
+### PC-1401
+
+Only codes 1B–5F have glyphs (8066–81BE); the next bytes are the key tables, so codes 60 and up show garbage
+[ROM:pc1401/bas-1401.rom@81C4]. 1B–1F are special glyphs: 1C π, 1D √, 1E a hollow frame, 1F a full block, 1B a
+wavy mark (shapes read from the dump; their use is not traced). The PC-1401 has no lower case and no `SML` key
+[S:OM-1401-EN p.12].
+
+## ROM routines that write text
+
+PC-1403 (bank 09 must be selected; see [PC-1403-Memory-Map.md](PC-1403-Memory-Map.md#rom-banks-4000-7fff)):
+
+| Address | Does | Source |
+|---|---|---|
+| FD60–FD77 | display buffer: the 24 character codes that `PRINT` builds; FF6C points to the end of the string | [S:SCHULZE-1403-SPB p.205] [S:FFXX68-LCD-OUTPUT] [ROM:pc1403/extrom09.bin@4CED] |
+| 4CED | pads the buffer with spaces after (FF6C), then copies FD60–FD77 to internal RAM 10–27 | [ROM:pc1403/extrom09.bin@4CED] |
+| 4587 | renders the 24 codes in internal RAM 10–27 into 3000–307B (checks flags at FF54/FF55 first; the cursor character, `_` 5F or `■` F9, is substituted at the position in FF3E; details not traced) | [ROM:pc1403/extrom09.bin@4587] [S:PC14XX-INTERNALS] |
+| 45B1 | the bare renderer: K = first internal-RAM address, writes 6 + 3 + 3 + 3 + 3 + 6 characters; jump vector 406F | [ROM:pc1403/extrom09.bin@45B1] [ROM:pc1403/extrom09.bin@406F] |
+| 4489 | X = end + 1 of the glyph of the code in A | [ROM:pc1403/extrom09.bin@4489] |
+| 453F | writes 24 codes from internal RAM 10 in RAM order (3000–303B ascending, 307B–3040 descending), not in display order; use unknown; vector 4072 | [ROM:pc1403/extrom09.bin@453F] |
+| 450E | draws one character (code in FF3D, or F9) at the column offset (FF3E) + 1; vector 4000 (probably the cursor, unverified) | [ROM:pc1403/extrom09.bin@450E] |
+
+`4587` always draws 24 positions; codes below 20 come out blank [ROM:pc1403/extrom09.bin@45B1]
+[ROM:pc1403/extrom09.bin@4493]. PC14XX-INTERNALS instead describes the input as a 0-terminated string whose
+missing terminator could crash the machine [S:PC14XX-INTERNALS] (conflict, see the report).
+
+PC-1401:
+
+| Address | Does | Source |
+|---|---|---|
+| 899E (vector 8030) | renders the 16 codes in internal RAM 20–2F (position p = 1F + p) into 6000–6067, turns the LCD on, then rewrites 603C, 607C, 603D for the CAL display | [ROM:pc1401/bas-1401.rom@899E] [ROM:pc1401/bas-1401.rom@8030] |
+| 05F2 (CPU ROM) | X = glyph address − 1 for the code at internal RAM (A) | [ROM:pc1401/cpu-1401.rom@05F2] |
+| 8C2E | clears 6000–603B, 603E–607B and 607D–6097, keeping the status bytes | [ROM:pc1401/bas-1401.rom@8C2E] |
+
+The BASIC `PRINT` path of the PC-1401 is not traced.
+
+## Dot graphics from BASIC
+
+Neither ROM has `GPRINT`, `POINT` or `GCURSOR` (keyword tables [ROM:pc1401/bas-1401.rom@AA91]
+[ROM:pc1403/extrom08.bin@446E]). Graphics means `POKE`ing column bytes into the display RAM:
+
+1. `WAIT 0: PRINT ""` to clear the line and let the program continue [S:LAUE-1403-SH p.30].
+2. `POKE` the column bytes (bit 0 = top dot) at the addresses above.
+3. Turn the display on with one of the control-port routines; the interpreter's next `PRINT` or the end of the program
+   redraws the line [S:LAUE-1403-SH p.30] [S:FISCHEL-1401-SH p.71-72].
+
+Example (PC-1403, draws three characters at positions 1–3): `POKE &3000,&79,&14,&12,&14,&79` etc.
+[S:LAUE-1403-SH p.30]. Saretz's PC-1401 examples poke 24640… (6040…) and 24576… (6000…) in the same way
+[S:FISCHEL-1401-SH p.72].

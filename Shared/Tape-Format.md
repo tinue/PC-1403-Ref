@@ -1,0 +1,200 @@
+# Cassette tape format
+
+Summary: Cassette encoding, headers, checksums and file types of CSAVE, CSAVE M and PRINT#.
+Scope: the CSAVE/CLOAD, CSAVE M and PRINT#/INPUT# cassette format of the SC61860 machines: old series (PC-1245, PC-1250/1250A/1251/1255, PC-1252/1253), new series (PC-1260/1261/1262, PC-1350, PC-2500, PC-1401/1402, PC-1421, PC-1403/1403H, PC-1425, PC-1450, PC-1460) and extended series (PC-1360, PC-1475, PC-1280). Not covered: PC-1211 (type code 80), PC-1500, PC-E500. What the bytes of a BASIC program mean: [BASIC-Program-Format.md](BASIC-Program-Format.md). The connector: [11-Pin-Port.md](11-Pin-Port.md).
+Sources: SHARP-1250A-TAPE, SHARP-1260-TAPE, SHARP-1350-MLRM, POCKETTOOLS-EN, ROM:pc1350/cpu-1350.rom, ROM:pc1350/bas-1350.rom, ROM:pc1401/cpu-1401.rom, ROM:pc1403/introm.bin, report-cpu
+Status: cited. The physical layer and the PC-1350 writer are ROM-verified; the extended-series type codes, the machine-code header layout and the data-label length field rest on PocketTools only.
+
+The two Sharp papers are internal, partly hand-corrected typescripts. SHARP-1250A-TAPE mixes in a PC-1211 example
+(see [Conflicts](#conflicts-and-unknowns)). The PC-1350 manual's appendix repeats SHARP-1260-TAPE nearly word for word
+[S:SHARP-1350-MLRM p.170-182]. "PocketTools" below means the C sources of PocketTools 2.1 (`bin2wav.c`, `wav2bin.c`),
+a secondary source that was checked against real recordings by its author.
+
+## Families
+
+| Family | Models | BASIC | BASIC + password | Data | Machine code | Source |
+|---|---|---|---|---|---|---|
+| old | PC-1245, PC-1250/1250A, PC-1251, PC-1255 | 20 | 21 | 24 | 26 | [S:SHARP-1250A-TAPE p.3-4] |
+| new | PC-1260/61/62, PC-1350, PC-140x, PC-1421, PC-1425, PC-1450, PC-1460 | 70 | 71 | 74 | 76 | [S:SHARP-1260-TAPE p.2-3] [S:SHARP-1350-MLRM p.171] |
+| extended | PC-1360, PC-1475, PC-1280 | 72 | 73 | 74 | 76 | PocketTools `bin2wav.c` (IDENT_EXT_BAS/PAS) only (unverified) |
+
+The model-to-family assignment is PocketTools' (`bin2wav.c` pc-number switch; manual [S:POCKETTOOLS-EN p.27]); the
+Sharp papers name only the PC-1250A and the PC-1260/1261. The PC-2500 is not in PocketTools' list; it uses the PC-1350
+ROM layout and is assumed "new" (unverified). A "reserve program" (key assignments) is saved with the BASIC code of its
+family; the ID does not tell the two apart [S:SHARP-1250A-TAPE p.3] [S:SHARP-1260-TAPE p.2].
+
+## Physical layer
+
+| Item | Value | Source |
+|---|---|---|
+| Bit cell | 2 ms | [S:SHARP-1260-TAPE p.15-16] [S:SHARP-1350-MLRM p.180] |
+| Bit 0 (and start bit) | 4 cycles of 2 kHz | [S:SHARP-1250A-TAPE p.17] [S:SHARP-1260-TAPE p.16] [S:SHARP-1350-MLRM p.181] |
+| Bit 1 (and stop bits, leader) | 8 cycles of 4 kHz | same |
+| Leader before a file | 1-bits for about 8 s | [S:SHARP-1250A-TAPE p.3] [S:SHARP-1260-TAPE p.2] |
+| Gap between data blocks | 1-bits for about 2 s | [S:SHARP-1260-TAPE p.2] [S:SHARP-1350-MLRM p.171] |
+| Bits per nibble | 1 start (0), 4 data bits LSB first, n stop bits (1) | [S:SHARP-1250A-TAPE p.16-17] [S:SHARP-1260-TAPE p.15-16] |
+
+A WAV generator therefore needs whole cycles: multiples of 8 cycles at 4 kHz and of 4 cycles at 2 kHz
+[S:POCKETTOOLS-EN p.8].
+
+### How the CPU makes and reads it
+
+| Function | Mechanism | Source |
+|---|---|---|
+| Tone out | control port 5F bits b4–b6 (BZ1–BZ3) drive Xout: `ORIM 20` gives 2 kHz (bit 0), `ORIM 30` gives 4 kHz (bit 1); the new value is latched with `OUTC` on the next 2 ms counter tick (`TEST 02` loop), so each OUTC starts one bit cell | [ROM:pc1350/cpu-1350.rom@094B] [S:SHARP-1350-MLRM p.124] |
+| Same routine on the PC-140x | identical code | [ROM:pc1401/cpu-1401.rom@0AC3] [ROM:pc1403/introm.bin@09D9] |
+| Nibble writer | `RC` + call (start bit), 4 × `SR` + call (bits LSB first), `SC` + call (stop bit), twice per byte | [ROM:pc1350/cpu-1350.rom@0960] |
+| Byte, high nibble first | entry 095D loads the byte and `SWP`s it before the nibble writer | [ROM:pc1350/cpu-1350.rom@095D] |
+| Leader / gap | 4 kHz on, then count 250 × 2 ms ticks, B+1 times: B = 0F → 8 s, B = 03 → 2 s; ON/BRK (`TEST 08`) aborts | [ROM:pc1350/cpu-1350.rom@0981] |
+| Tape in | Xin read with `TEST 80` in a counted polling loop | [ROM:pc1350/bas-1350.rom@9CA6] [S:SHARP-1350-MLRM p.127] |
+| Connector | Xin = pin 6, Xout = pin 7 of the 11-pin port, Xout shared with the buzzer | [11-Pin-Port.md](11-Pin-Port.md) [S:SHARP-1350-MLRM p.185] |
+
+A stop bit has no end of its own: the 4 kHz tone stays on until the next `OUTC`. Extra stop bits are simply the time
+the ROM spends between nibbles, which is why the counts below are "about" values (inference from the code above).
+The PC-1250 writer was not traced; `TEST 80` appears in its BASIC ROM at [ROM:pc1250/bas-1250.rom@7400].
+
+### Stop bits
+
+| Where | Stop bits after 1st / 2nd nibble | Byte time (derived) | Source |
+|---|---|---|---|
+| old series, every byte | ≈4 / ≈5 ("about 8 ms" / "about 10 ms") | ≈38 ms | [S:SHARP-1250A-TAPE p.16]; PocketTools Mode B19 = 4/5 |
+| new series, program and data bytes | ≈1 / ≈2 ("about 2 ms" / "about 4 ms") | ≈26 ms | [S:SHARP-1260-TAPE p.15] [S:SHARP-1350-MLRM p.180]; PC-1350 "save one character" ends with one extra stop bit [ROM:pc1350/bas-1350.rom@CFB8] |
+| new series, ID byte and file name | 1 / 5 | ≈32 ms | PocketTools Mode B16 (unverified) |
+| new series, data-file body | 1 / 4 | ≈30 ms | PocketTools Mode B15 (unverified) |
+| PC-1401, first ROM version, program body | 1 / 1 | ≈24 ms | PocketTools Mode B12 and [S:POCKETTOOLS-EN p.46] (unverified) |
+
+A decoder should accept any number of stop bits ≥ 1 and resynchronise on each start bit.
+
+## Byte framing
+
+Each byte is two nibbles. Which nibble goes first depends on the field:
+
+| Order | Fields | Source |
+|---|---|---|
+| high nibble first | ID code, program and reserve-program bytes, checksums, end codes | [S:SHARP-1250A-TAPE p.15-16] [S:SHARP-1260-TAPE p.14-15] [S:SHARP-1350-MLRM p.180] |
+| low nibble first | file name, password, data-memory bytes, variable labels | [S:SHARP-1260-TAPE p.15, p.17] [S:SHARP-1350-MLRM p.180-182] |
+| low nibble first | machine-code header (start address, length) | PocketTools `WriteHeadToBinWav` (unverified) |
+| high nibble first | machine-code data bytes | PocketTools (unverified) |
+
+The Sharp papers draw the low-nibble-first fields with the arrow "direction of recording ←"; their examples list the
+nibbles in recording order, e.g. "PROGRAM" is sent as D 4, 1 4, 2 5 … for the bytes 4D 41 52 [S:SHARP-1260-TAPE p.10].
+
+## Checksum
+
+One byte. Sharp's definition [S:SHARP-1250A-TAPE p.8-9] [S:SHARP-1260-TAPE p.8-9] [S:SHARP-1350-MLRM p.174]:
+
+1. carry := 0
+2. sum := sum + first nibble sent + carry; carry := carry out of bit 7
+3. sum := sum + second nibble sent + carry; the carry out is dropped
+
+"First nibble sent" is the high nibble for program bytes and the low nibble for names and data. The PC-1350 ROM routine
+adds the low nibble of A with `ADM`, then the high nibble with `ADCM` [ROM:pc1350/cpu-1350.rom@0974]; presumably the
+callers pass a nibble-swapped byte where the high nibble goes first (inferred, callers not traced). PocketTools
+(`CheckSumB1`) computes the same value as `sum += first; if (sum > 0xFF) sum = (sum + 1) & 0xFF; sum = (sum + second) & 0xFF`,
+where first/second are the nibbles in sending order.
+
+| | Old series | New / extended series | Source |
+|---|---|---|---|
+| Sum reset to 0 | before the file name, before each data item, and before each 80-byte program block | before the file name, before each data item, and before each 120-byte program block | [S:SHARP-1250A-TAPE p.8] [S:SHARP-1260-TAPE p.8] [S:SHARP-1350-MLRM p.174] |
+| Checksum written | after every 8 bytes; the running sum continues across these within an 80-byte block | after every 120 program bytes, then reset | [S:SHARP-1250A-TAPE p.2, p.5-6] [S:SHARP-1260-TAPE p.4] |
+| Last, short group | no checksum if the last group has fewer than 8 bytes | see end codes | [S:SHARP-1250A-TAPE p.2, p.4] |
+
+The ID byte is written before the first reset and is not summed [S:SHARP-1250A-TAPE p.5] [S:SHARP-1260-TAPE p.4].
+
+## File name and password
+
+| Item | Rule | Source |
+|---|---|---|
+| Length | 8 bytes: up to 7 characters plus the marker F5 | [S:SHARP-1260-TAPE p.10] [S:SHARP-1350-MLRM p.175] |
+| In RAM (header buffer) | F5, then the characters, then 00 padding: "ABC12" = F5 41 42 43 31 32 00 00 | [S:SHARP-1350-MLRM p.168] |
+| On tape | the 8 bytes in reverse: padding 00s first, then the characters last-to-first, F5 last; each byte low nibble first | [S:SHARP-1260-TAPE p.10, p.14] [S:SHARP-1350-MLRM p.179] |
+| No name | F5 + seven 00 | [S:SHARP-1260-TAPE p.10] |
+| Character codes | old series: the old character set ("PROGRAM" → 60 62 5F 57 62 51 5D); new series: ASCII | [S:SHARP-1250A-TAPE p.10] [S:SHARP-1260-TAPE p.10] |
+| Password | same 8-byte format as a file name, sent after the name block | [S:SHARP-1250A-TAPE p.19] [S:SHARP-1260-TAPE p.18] |
+
+Example, new series, name "PROGRAM", nibbles in recording order: `D4 14 25 74 F4 25 05 5F`.
+
+## File layouts
+
+`[cs]` = checksum byte. Nibble order per [Byte framing](#byte-framing).
+
+### BASIC or reserve program
+
+| Part | Old series | New / extended series | Source |
+|---|---|---|---|
+| Leader | 1-bits ≈ 8 s | same | [S:SHARP-1250A-TAPE p.3] [S:SHARP-1260-TAPE p.2] |
+| ID | 20 (21 with password) | 70 (71 with password); extended 72/73 | [S:SHARP-1250A-TAPE p.3] [S:SHARP-1260-TAPE p.2]; PocketTools |
+| Name | 8 bytes + [cs] | 8 bytes + [cs] | [S:SHARP-1250A-TAPE p.5] [S:SHARP-1260-TAPE p.4] |
+| Password (71/21 only) | 8 bytes + [cs] | same | [S:SHARP-1250A-TAPE p.2] [S:SHARP-1260-TAPE p.1] |
+| Body | program bytes, [cs] after every 8 | program bytes, [cs] after every 120 | [S:SHARP-1250A-TAPE p.2] [S:SHARP-1260-TAPE p.4] |
+| End | F0, not summed, no checksum after it | FF (summed), FF (not summed), [cs] | [S:SHARP-1250A-TAPE p.3, p.6] [S:SHARP-1260-TAPE p.1-2, p.5] [S:SHARP-1350-MLRM p.172] |
+
+The body is the program as stored in RAM without the start marker (line formats:
+[BASIC-Program-Format.md](BASIC-Program-Format.md)). The new-series legend gives the block size as 120 bytes for a
+program and 80 bytes for a reserve program, while the flowchart uses 120 for both
+[S:SHARP-1350-MLRM p.171-172] [S:SHARP-1260-TAPE p.2, p.4].
+
+Reserve-program bytes are the stored key texts; SHIFT-key labels are one byte each: old series E1–EE = SHIFT A … N
+(no E5, E9), F1 = SHIFT SPC, F3 = SHIFT S, F4 = SHIFT =, F6 = SHIFT V, F8 = SHIFT X, FA = SHIFT Z
+[S:SHARP-1250A-TAPE p.14]; new series the same with 81–8E in place of E1–EE [S:SHARP-1260-TAPE p.13]
+[S:SHARP-1350-MLRM p.178].
+
+### Machine code (CSAVE M)
+
+| Part | Content | Source |
+|---|---|---|
+| Leader, ID | ≈ 8 s of 1, then 26 (old) / 76 (new) | [S:SHARP-1250A-TAPE p.4] [S:SHARP-1260-TAPE p.3] [S:SHARP-1350-MLRM p.171] |
+| Name | 8 bytes + [cs] | same |
+| Header | "start address and data length", one block + [cs] | [S:SHARP-1250A-TAPE p.4] [S:SHARP-1260-TAPE p.3] |
+| Header bytes (PocketTools) | 00 00 00 00, start hi, start lo, (length − 1) hi, (length − 1) lo; low nibble first | PocketTools `WriteHeadToBinWav` (unverified) |
+| Body | data, [cs] every 8 (old) / 120 (new) | [S:SHARP-1250A-TAPE p.4] [S:SHARP-1260-TAPE p.3] |
+| End | old: F0; new: FF, FF, [cs] | same |
+
+### Data (PRINT#)
+
+| Part | Content | Source |
+|---|---|---|
+| Leader, ID | ≈ 8 s of 1, then 24 (old) / 74 (new) | [S:SHARP-1250A-TAPE p.3] [S:SHARP-1260-TAPE p.2] |
+| Name | 8 bytes + [cs] | [S:SHARP-1260-TAPE p.6] |
+| Each block | 5-byte label + [cs], then the variables | [S:SHARP-1260-TAPE p.1-2, p.17] [S:SHARP-1350-MLRM p.171, p.181] |
+| Fixed variables (A–Z, A(n)) | label FE 00 00 00 00 (nibbles E F 0 0 …); then each 8-byte variable + [cs], the sum reset before each | [S:SHARP-1260-TAPE p.6-7, p.17] [S:SHARP-1350-MLRM p.181] |
+| Array or simple variable | label: total length hi, total length lo, DIM 1, DIM 2, item length; then the data with [cs] after every 8 bytes | [S:SHARP-1260-TAPE p.6, p.17] [S:SHARP-1350-MLRM p.181-182] |
+| Between blocks | ≈ 2 s of 1-bits | [S:SHARP-1260-TAPE p.2] |
+| End | F0 | [S:SHARP-1250A-TAPE p.7] [S:SHARP-1260-TAPE p.7] [S:SHARP-1350-MLRM p.173] |
+
+- Total length counts DIM 1, DIM 2, item length and the data: (DIM1 + 1) × (DIM2 + 1) × item length + 3
+  (PocketTools `WriteHeadToDataWav`, unverified). A simple variable has DIM 1 = DIM 2 = 0
+  [S:SHARP-1260-TAPE p.17].
+- Byte order inside an item: a fixed variable is sent last byte first (like a file name); array data are sent first byte
+  first. "BOOK" in A–Z: nibbles `00 00 00 B4 F4 F4 24 5F`; "BOOK" in an array: `24 F4 F4 B4` …
+  [S:SHARP-1260-TAPE p.11, p.17] [S:SHARP-1350-MLRM p.176, p.182].
+- Numbers are 8-byte BCD: 10-digit mantissa, mantissa sign (0 = +, 8 = −), 2-digit exponent with its own sign; an
+  exponent below 0 is stored as 1000 − |exp| [S:SHARP-1260-TAPE p.11] [S:SHARP-1350-MLRM p.176]. π in A–Z, recording
+  order: `00 45 62 95 14 13 00 00`.
+
+## Decoding checklist
+
+1. Detect the leader (≥ several hundred 4 kHz bits), then the first start bit.
+2. Read the ID byte high nibble first. 20/21/24/26 → old rules; 70–76 → new rules.
+3. Reset sum; read 8 name bytes low nibble first; compare [cs].
+4. For 21/71/73: one more 8-byte password block + [cs].
+5. For 26/76: 8-byte address/length header + [cs].
+6. Body per type, with the block checksums above; stop at F0 (old, data) or at FF FF [cs] (new program/machine code).
+7. Tolerate any stop-bit count and the extra 1-bits between data blocks.
+
+## Conflicts and unknowns
+
+- **PC-1211 example in the PC-1250A paper.** Its text and flowcharts give 20/21/24/26, but its worked example and
+  §1.7 use 80 (program) and 8F (data) [S:SHARP-1250A-TAPE p.3-4, p.13, p.15]. PocketTools treats 80 as the PC-1211
+  code. The 20-series codes are taken here.
+- **Data ID 24 vs 74 in the new-series papers.** Legend and §1-7 say 74, the data flowchart says 24
+  [S:SHARP-1260-TAPE p.2, p.6, p.14] [S:SHARP-1350-MLRM p.171, p.173]. PocketTools uses 74 for the new series.
+- **Checksum before the end mark.** Sharp's flowchart writes [cs] whenever 120 bytes are done, before testing for the
+  end [S:SHARP-1260-TAPE p.4]. PocketTools never writes a block checksum directly before the FF FF end, stating this is
+  what the computers do.
+- **Reserve-program block size**, new series: 80 (legend) or 120 (flowchart) [S:SHARP-1350-MLRM p.171-172].
+- **Simple-variable label**: "DIM 1 and DIM 2 reversed" [S:SHARP-1350-MLRM p.181] vs. "put 0 in DIM 1, DIM 2"
+  [S:SHARP-1260-TAPE p.17].
+- **Extended-series codes 72/73** and the machine-code header layout are PocketTools-only.
+- The research summary's "checksum every 80 (old) / 120 (new) bytes" [R:report-cpu] is refined above: the old series
+  writes a checksum every 8 bytes and resets the sum every 80.

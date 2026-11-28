@@ -1,0 +1,122 @@
+# PC-1421 (EL-5510) single-byte BASIC tokens. Same as the PC-1401 for 81-B7 and C0-E4; financial keywords elsewhere.
+# source: keyword table in [ROM:pc1421/bas-1421.rom@C0CF-C44F]; cross-checked against PocketTools wav2bin.c table CodeNew1421.
+# ROM table entry layout: [flags<<4 | name length] [ASCII name] [token] [handler address hi lo].
+token_hex,keyword,notes
+81,REC,
+82,POL,
+83,ROT,
+84,DECI,
+85,HEX,
+86,TEN,
+87,RCP,
+88,SQU,
+89,CUR,
+8A,HSN,
+8B,HCS,
+8C,HTN,
+8D,AHS,
+8E,AHC,
+8F,AHT,
+90,FACT,
+91,LN,
+92,LOG,
+93,EXP,
+94,SQR,
+95,SIN,
+96,COS,
+97,TAN,
+98,INT,
+99,ABS,
+9A,SGN,
+9B,DEG,
+9C,DMS,
+9D,ASN,
+9E,ACS,
+9F,ATN,
+A0,RND,
+A1,AND,
+A2,OR,
+A3,NOT,
+A4,ASC,
+A5,VAL,
+A6,LEN,
+A7,PEEK,
+A8,CHR$,
+A9,STR$,
+AA,MID$,
+AB,LEFT$,
+AC,RIGHT$,
+AD,INKEY$,
+AE,PI,
+AF,MEM,
+B0,RUN,
+B1,NEW,
+B2,CONT,
+B3,PASS,
+B4,LIST,
+B5,LLIST,
+B6,CSAVE,
+B7,CLOAD,
+B8,ACC,not in the PC-1401 ROM
+B9,AMRT,PocketTools wav2bin.c CodeNew1421 spells ARMT; the ROM spells AMRT; not in the PC-1401 ROM
+BA,COMP,not in the PC-1401 ROM
+BB,MDF,not in the PC-1401 ROM
+BC,EFF,not in the PC-1401 ROM
+BD,APR,not in the PC-1401 ROM
+BE,DAYSI,ROM name bytes 44 41 59 53 7B; PocketTools spells DAYSI (Roman numeral I); not in the PC-1401 ROM
+BF,DAYSII,ROM name bytes 44 41 59 53 7C; PocketTools spells DAYSII (Roman numeral II); not in the PC-1401 ROM
+C0,RANDOM,
+C1,DEGREE,
+C2,RADIAN,
+C3,GRAD,
+C4,BEEP,
+C5,WAIT,
+C6,GOTO,
+C7,TRON,
+C8,TROFF,
+C9,CLEAR,
+CA,USING,
+CB,DIM,
+CC,CALL,
+CD,POKE,
+CE,BGNON,not in the PC-1401 ROM
+CF,BGNOFF,not in the PC-1401 ROM
+D0,TO,
+D1,STEP,
+D2,THEN,
+D3,ON,
+D4,IF,
+D5,FOR,
+D6,LET,
+D7,REM,
+D8,END,
+D9,NEXT,
+DA,STOP,
+DB,READ,
+DC,DATA,
+DD,PAUSE,
+DE,PRINT,
+DF,INPUT,
+E0,GOSUB,
+E1,AREAD,
+E2,LPRINT,
+E3,RETURN,
+E4,RESTORE,
+E5,ERASE,not in the PC-1401 ROM
+E6,FIN,not in the PC-1401 ROM
+EA,CST,not in the PC-1401 ROM
+EB,SEL,not in the PC-1401 ROM
+EC,MAR,not in the PC-1401 ROM
+ED,MU,not in the PC-1401 ROM
+EE,PV,not in the PC-1401 ROM
+EF,FV,not in the PC-1401 ROM
+F0,PMT,not in the PC-1401 ROM
+F1,NPV,not in the PC-1401 ROM
+F2,IRR,not in the PC-1401 ROM
+F3,PRN,not in the PC-1401 ROM
+F4,INTE,not in the PC-1401 ROM
+F5,BAL,not in the PC-1401 ROM
+F6,SPRN,not in the PC-1401 ROM
+F7,SINTE,not in the PC-1401 ROM
+F8,NI,not in the PC-1401 ROM
+F9,CFI,not in the PC-1401 ROM

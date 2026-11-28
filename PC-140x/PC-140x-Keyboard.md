@@ -1,0 +1,359 @@
+# PC-140x keyboard: key matrix, scan routines, key codes
+
+Summary: PC-140x keyboard: key matrix, scan routines, key codes, power switch.
+Scope: PC-1403, PC-1403H (= EL-5500III) and PC-1401 (new ROM, = EL-5500II), PC-1402. The PC-1421 has the PC-1401 scan structure but its tables sit at other addresses (not covered). Port basics: [../CPU/SC61860-IO-and-Timers.md](../CPU/SC61860-IO-and-Timers.md). Display: [PC-140x-Display.md](PC-140x-Display.md).
+Sources: SCHULZE-1403-SPB (incl. the reprinted Sharp service manual p.273–277), LAUE-1403-SH, FISCHEL-1401-SH, OM-1401-EN, OM-1403-EN, SHARP-1350-MLRM, ROM:pc1403/introm.bin, ROM:pc1403/extrom08.bin, ROM:pc1403/extrom0b.bin, ROM:pc1401/cpu-1401.rom, ROM:pc1401/bas-1401.rom
+Status: cited; PC-1403 matrix from the service manual and ROM-verified; PC-1401 matrix derived from the ROM scan routine and key tables only (no schematic in the catalog).
+
+## Lines
+
+| Function | PC-1403/1403H | PC-1401/1402 | Source |
+|---|---|---|---|
+| Strobes, phase 1 | IA1–IA7 driven one at a time by the CPU (`OUTA`) | same | [ROM:pc1403/introm.bin@0E7A] [ROM:pc1401/cpu-1401.rom@04A1] |
+| Strobes, phase 2 | KO1–KO7 = gate-array latch 3E00, data bits 0–6 (P-channel open drain) | IB1–IB6 = CPU port IB bits 0–5 (`OUTB`; IB7/IB8 kept) | [S:SCHULZE-1403-SPB p.277] [ROM:pc1403/introm.bin@0EAB] [ROM:pc1401/cpu-1401.rom@04D1] |
+| Sense | IA1–IA8 (`INA`), high = key closed | same | [S:SCHULZE-1403-SPB p.275] [S:SCHULZE-1403-SPB p.277] |
+| ON/BRK | CPU pin KON → `TEST 08` (Z = 0 while pressed); not in the matrix | same | [S:SCHULZE-1403-SPB p.275] [S:SHARP-1350-MLRM p.127] [ROM:pc1401/cpu-1401.rom@0491] |
+| Power switch | OFF connects IA7 to IA8: the ROM drives IA7 and reads IA8 | the ROM reads IB1 with all strobes off; high = OFF | [S:SCHULZE-1403-SPB p.275] [ROM:pc1403/introm.bin@0F2A] [ROM:pc1401/cpu-1401.rom@05CA] |
+| Keys | 77 (76 in the matrix + BRK) | 76 (75 + BRK) | [S:OM-1403-EN p.12] [S:OM-1401-EN p.12] |
+
+Bit numbering: IA1 = bit 0 … IA8 = bit 7 of port IA; KO1 = bit 0 of 3E00; IB1 = bit 0 of port IB.
+
+## The scan routine (both machines)
+
+PC-1403: 0E68 in the CPU ROM; PC-1401: 048F. The two are the same code apart from the phase-2 port and the end codes
+[ROM:pc1403/introm.bin@0E68] [ROM:pc1401/cpu-1401.rom@048F].
+
+1. If `TEST 08` (BRK) is set: return A = BRK code, C = 1.
+2. Phase 1, IA × IA: all phase-2 strobes off; for s = IA1…IA7, drive IA s high (latch 5C = only that bit), wait,
+   read IA, keep only the bits **above** s. A key between IA s and IA m (m > s) is found here; the lower-line pass
+   catches it, so each pair is scanned once.
+3. Phase 2: IA all inputs; for each strobe line n (KO1–KO7 or IB1–IB6), drive it, wait, read all eight IA bits.
+4. Code of the first key found: phase 1 `base(s) + (8 − m)` with base = 0, 7, 13, 18, 22, 25, 27 for s = 1…7
+   (codes 00–1B); phase 2 `1C + 8·(n − 1) + (8 − m)` (m = IA line number 1–8). Within one strobe the highest IA line
+   wins; keys on two different strobes give the "several keys" code.
+5. Return: C = 1 and A = code if a key (or several) was found; C = 0 and A = FF if none (the routine compares with
+   56 / 4E).
+
+| Result | PC-1403 | PC-1401 |
+|---|---|---|
+| matrix codes | 00–53 | 00–4B |
+| BRK | 54 | 4C |
+| several keys | 55 | 4D |
+| no key (C = 0) | FF | FF |
+
+PC-1401 only: when control input `TEST 40` is low and the CAL bit (603D bit 6) is set, 048F translates the code
+through the CAL table at 81C4 before returning [ROM:pc1401/cpu-1401.rom@04EF]. Settle delays: `WAIT 25` per strobe on
+the PC-1403, `WAIT 17` on the PC-1401 [ROM:pc1403/introm.bin@0E85] [ROM:pc1401/cpu-1401.rom@04AC].
+
+## PC-1403 / PC-1403H matrix
+
+From the service-manual schematic [S:SCHULZE-1403-SPB p.275], the same grid in Laue [S:LAUE-1403-SH p.107], codes from
+the scan formula [ROM:pc1403/introm.bin@0E68]. Schulze measured the decimal values by `CALL &14BF` + `PEEK &FF5E`; every
+value he lists agrees [S:SCHULZE-1403-SPB p.215-216].
+
+| Strobe \ sense | IA1 | IA2 | IA3 | IA4 | IA5 | IA6 | IA7 | IA8 |
+|---|---|---|---|---|---|---|---|---|
+| KO1 | 7 | 8 | 9 | ÷ | x→M | — | — | — |
+| KO2 | 4 | 5 | 6 | × | RM | SHIFT | DEF | SML |
+| KO3 | 1 | 2 | 3 | − | M+ | Q | A | Z |
+| KO4 | 0 | +/− | · | + | = | W | S | X |
+| KO5 | hyp | sin | cos | tan | — | E | D | C |
+| KO6 | →HEX | →DEG | ln | log | — | R | F | V |
+| KO7 | EXP | y^x | √ | x² | — | T | G | B |
+| IA1 | (strobe) | C·CE | ↕ | F↔E | ↓ | Y | H | N |
+| IA2 | | (strobe) | ) | 1/x | ↑ | U | J | M |
+| IA3 | | | (strobe) | ( | ◀ | I | K | SPC |
+| IA4 | | | | (strobe) | ▶ | O | L | ENTER |
+| IA5 | | | | | (strobe) | P | , | BASIC |
+| IA6 | | | | | | (strobe) | — | CAL |
+| IA7 | | | | | | | (strobe) | power switch OFF |
+
+The schematic draws the `,` key as a dot; Laue writes `,` [S:LAUE-1403-SH p.107]. The `↕` key is the one Schulze calls
+`STAT` [S:SCHULZE-1403-SPB p.215]. The schematic shows a transistor (C2812) in the IA7 line
+[S:SCHULZE-1403-SPB p.275].
+
+### PC-1403 codes
+
+Hex code = what 0E68 returns and 149A stores at FF5E; Dec = Schulze's `PEEK` value; Layout = key name in
+`pc1403h-layout.json` (Calc-U `products/calc-u-1403/faceplate/build_svg.py`); Char = unshifted code from the table at 4240 (bank 08)
+[ROM:pc1403/extrom08.bin@4240]; CAL = value from the CAL-mode table at 4508 (bank 0B) [ROM:pc1403/extrom0b.bin@4508].
+
+| Code | Dec | Strobe | Sense | Key | Layout | Char | CAL |
+|---|---|---|---|---|---|---|---|
+| 00 | 0 | IA1 | IA8 | N | n | 4E | 55 |
+| 01 | 1 | IA1 | IA7 | H | h | 48 | 55 |
+| 02 | 2 | IA1 | IA6 | Y | y | 59 | 55 |
+| 03 | 3 | IA1 | IA5 | ↓ | down | 05 | 33 |
+| 04 | 4 | IA1 | IA4 | F↔E | fse | 01 | 20 |
+| 05 | 5 | IA1 | IA3 | ↕ (STAT) | stat | 01 | 18 |
+| 06 | 6 | IA1 | IA2 | C·CE | cce | 02 | 21 |
+| 07 | 7 | IA2 | IA8 | M | m | 4D | 55 |
+| 08 | 8 | IA2 | IA7 | J | j | 4A | 55 |
+| 09 | 9 | IA2 | IA6 | U | u | 55 | 55 |
+| 0A | 10 | IA2 | IA5 | ↑ | up | 04 | 32 |
+| 0B | 11 | IA2 | IA4 | 1/x | recip | 87 | 17 |
+| 0C | 12 | IA2 | IA3 | ) | rpar | 29 | 11 |
+| 0D | 13 | IA3 | IA8 | SPC | spc | 20 | 55 |
+| 0E | 14 | IA3 | IA7 | K | k | 4B | 55 |
+| 0F | 15 | IA3 | IA6 | I | i | 49 | 55 |
+| 10 | 16 | IA3 | IA5 | ◀ | left | 0F | 30 |
+| 11 | 17 | IA3 | IA4 | ( | lpar | 28 | 10 |
+| 12 | 18 | IA4 | IA8 | ENTER | enter | 0D | 40 |
+| 13 | 19 | IA4 | IA7 | L | l | 4C | 55 |
+| 14 | 20 | IA4 | IA6 | O | o | 4F | 55 |
+| 15 | 21 | IA4 | IA5 | ▶ | right | 0E | 31 |
+| 16 | 22 | IA5 | IA8 | BASIC | basic | 08 | 24 |
+| 17 | 23 | IA5 | IA7 | , | comma | 2C | 55 |
+| 18 | 24 | IA5 | IA6 | P | p | 50 | 55 |
+| 19 | 25 | IA6 | IA8 | CAL | cal | 09 | 22 |
+| 1A | 26 | IA6 | IA7 | (no key) | — | 16 | 2B |
+| 1B | 27 | IA7 | IA8 | (power switch OFF) | — | 01 | 55 |
+| 1C–1E | 28–30 | KO1 | IA8–IA6 | (no key) | — | 01 | 55 |
+| 1F | 31 | KO1 | IA5 | x→M | xm | 1B | 0C |
+| 20 | 32 | KO1 | IA4 | ÷ | div | 2F | 3A |
+| 21 | 33 | KO1 | IA3 | 9 | 9 | 39 | 09 |
+| 22 | 34 | KO1 | IA2 | 8 | 8 | 38 | 08 |
+| 23 | 35 | KO1 | IA1 | 7 | 7 | 37 | 07 |
+| 24 | 36 | KO2 | IA8 | SML | sml | 15 | 55 |
+| 25 | 37 | KO2 | IA7 | DEF | def | 12 | 55 |
+| 26 | 38 | KO2 | IA6 | SHIFT | shift | 10 | 1B |
+| 27 | 39 | KO2 | IA5 | RM | rm | 1C | 19 |
+| 28 | 40 | KO2 | IA4 | × | mul | 2A | 2A |
+| 29 | 41 | KO2 | IA3 | 6 | 6 | 36 | 06 |
+| 2A | 42 | KO2 | IA2 | 5 | 5 | 35 | 05 |
+| 2B | 43 | KO2 | IA1 | 4 | 4 | 34 | 04 |
+| 2C | 44 | KO3 | IA8 | Z | z | 5A | 55 |
+| 2D | 45 | KO3 | IA7 | A | a | 41 | 55 |
+| 2E | 46 | KO3 | IA6 | Q | q | 51 | 55 |
+| 2F | 47 | KO3 | IA5 | M+ | mplus | 1D | 12 |
+| 30 | 48 | KO3 | IA4 | − | minus | 2D | 1A |
+| 31 | 49 | KO3 | IA3 | 3 | 3 | 33 | 03 |
+| 32 | 50 | KO3 | IA2 | 2 | 2 | 32 | 02 |
+| 33 | 51 | KO3 | IA1 | 1 | 1 | 31 | 01 |
+| 34 | 52 | KO4 | IA8 | X | x | 58 | 55 |
+| 35 | 53 | KO4 | IA7 | S | s | 53 | 55 |
+| 36 | 54 | KO4 | IA6 | W | w | 57 | 55 |
+| 37 | 55 | KO4 | IA5 | = | eq | 3D | 0B |
+| 38 | 56 | KO4 | IA4 | + | plus | 2B | 0A |
+| 39 | 57 | KO4 | IA3 | · | dot | 2E | A0 |
+| 3A | 58 | KO4 | IA2 | +/− | sign | 1A | 23 |
+| 3B | 59 | KO4 | IA1 | 0 | 0 | 30 | 00 |
+| 3C | 60 | KO5 | IA8 | C | c | 43 | 55 |
+| 3D | 61 | KO5 | IA7 | D | d | 44 | 44 |
+| 3E | 62 | KO5 | IA6 | E | e | 45 | 55 |
+| 3F | 63 | KO5 | IA5 | (no key) | — | 14 | 55 |
+| 40 | 64 | KO5 | IA4 | tan | tan | 97 | 1F |
+| 41 | 65 | KO5 | IA3 | cos | cos | 96 | 1E |
+| 42 | 66 | KO5 | IA2 | sin | sin | 95 | 1D |
+| 43 | 67 | KO5 | IA1 | hyp | hyp | 11 | 1C |
+| 44 | 68 | KO6 | IA8 | V | v | 56 | 55 |
+| 45 | 69 | KO6 | IA7 | F | f | 46 | 55 |
+| 46 | 70 | KO6 | IA6 | R | r | 52 | 55 |
+| 47 | 71 | KO6 | IA5 | (no key) | — | 18 | 55 |
+| 48 | 72 | KO6 | IA4 | log | log | 92 | 16 |
+| 49 | 73 | KO6 | IA3 | ln | ln | 91 | 15 |
+| 4A | 74 | KO6 | IA2 | →DEG | deg | 9B | 14 |
+| 4B | 75 | KO6 | IA1 | →HEX | hex | 85 | 13 |
+| 4C | 76 | KO7 | IA8 | B | b | 42 | 55 |
+| 4D | 77 | KO7 | IA7 | G | g | 47 | 55 |
+| 4E | 78 | KO7 | IA6 | T | t | 54 | 54 |
+| 4F | 79 | KO7 | IA5 | (no key) | — | 19 | 55 |
+| 50 | 80 | KO7 | IA4 | x² | sq | 88 | 0F |
+| 51 | 81 | KO7 | IA3 | √ | sqrt | FC | 0E |
+| 52 | 82 | KO7 | IA2 | y^x | pow | 5E | 4A |
+| 53 | 83 | KO7 | IA1 | EXP | exp | 1F | 0D |
+| 54 | 84 | — | — | BRK (`TEST 08`) | brk | 07 | — |
+| 55 | 85 | — | — | several keys | — | 01 | — |
+
+The positions without a key still have table entries (16, 14, 18, 19), so the ROM was laid out for keys this panel
+lacks (unverified). The layout file lists 76 keys plus `brk`, matching the matrix.
+
+## PC-1401 / PC-1402 matrix
+
+No schematic is in the catalog. The matrix below is reconstructed from the scan routine (strobe and sense of each code)
+[ROM:pc1401/cpu-1401.rom@048F] and from the unshifted key table at 8220 [ROM:pc1401/bas-1401.rom@8220]. The four
+calculator keys that the BASIC tables map to 01 (no function) are identified through the CAL-mode table at 81C4
+[ROM:pc1401/bas-1401.rom@81C4], whose values match the PC-1403's CAL table for x→M (0C), RM (19), M+ (12), +/− (23),
+STAT (18) and F↔E (20) [ROM:pc1403/extrom0b.bin@4508]. Derived; check it on a real machine.
+
+| Strobe \ sense | IA1 | IA2 | IA3 | IA4 | IA5 | IA6 | IA7 | IA8 |
+|---|---|---|---|---|---|---|---|---|
+| IB1 | +/− | 8 | 2 | 5 | CAL | Q | A | Z |
+| IB2 | · | 9 | 3 | 6 | BASIC | W | S | X |
+| IB3 | + | ÷ | − | × | DEF | E | D | C |
+| IB4 | ) | ( | x² | √ | y^x | EXP | x→M | = |
+| IB5 | ↕ (STAT) | 1/x | log | ln | →DEG | →HEX | — | M+ |
+| IB6 | C·CE | F↔E | tan | cos | sin | hyp | SHIFT | RM |
+| IA1 | (strobe) | 7 | 1 | 4 | ↓ | R | F | V |
+| IA2 | | (strobe) | , | P | ↑ | T | G | B |
+| IA3 | | | (strobe) | O | ◀ | Y | H | N |
+| IA4 | | | | (strobe) | ▶ | U | J | M |
+| IA5 | | | | | (strobe) | I | K | SPC |
+| IA6 | | | | | | (strobe) | L | ENTER |
+| IA7 | | | | | | | (strobe) | 0 |
+
+### PC-1401 codes
+
+Code = what 048F returns outside CAL mode; Char = unshifted table 8220; CAL = table 81C4 (4D = ignored).
+
+| Code | Strobe | Sense | Key | Layout | Char | CAL |
+|---|---|---|---|---|---|---|
+| 00 | IA1 | IA8 | V | v | 56 | 4D |
+| 01 | IA1 | IA7 | F | f | 46 | 4D |
+| 02 | IA1 | IA6 | R | r | 52 | 4D |
+| 03 | IA1 | IA5 | ↓ | down | 05 | 4D |
+| 04 | IA1 | IA4 | 4 | 4 | 34 | 04 |
+| 05 | IA1 | IA3 | 1 | 1 | 31 | 01 |
+| 06 | IA1 | IA2 | 7 | 7 | 37 | 07 |
+| 07 | IA2 | IA8 | B | b | 42 | 4D |
+| 08 | IA2 | IA7 | G | g | 47 | 4D |
+| 09 | IA2 | IA6 | T | t | 54 | 4D |
+| 0A | IA2 | IA5 | ↑ | up | 04 | 4D |
+| 0B | IA2 | IA4 | P | p | 50 | 4D |
+| 0C | IA2 | IA3 | , | comma | 2C | 4D |
+| 0D | IA3 | IA8 | N | n | 4E | 4D |
+| 0E | IA3 | IA7 | H | h | 48 | 4D |
+| 0F | IA3 | IA6 | Y | y | 59 | 4D |
+| 10 | IA3 | IA5 | ◀ | left | 0F | 4D |
+| 11 | IA3 | IA4 | O | o | 4F | 4D |
+| 12 | IA4 | IA8 | M | m | 4D | 4D |
+| 13 | IA4 | IA7 | J | j | 4A | 4D |
+| 14 | IA4 | IA6 | U | u | 55 | 4D |
+| 15 | IA4 | IA5 | ▶ | right | 0E | 4D |
+| 16 | IA5 | IA8 | SPC | spc | 20 | 4D |
+| 17 | IA5 | IA7 | K | k | 4B | 4D |
+| 18 | IA5 | IA6 | I | i | 49 | 4D |
+| 19 | IA6 | IA8 | ENTER | enter | 0D | 0B |
+| 1A | IA6 | IA7 | L | l | 4C | 4D |
+| 1B | IA7 | IA8 | 0 | 0 | 30 | 00 |
+| 1C | IB1 | IA8 | Z | z | 5A | 4D |
+| 1D | IB1 | IA7 | A | a | 41 | 4D |
+| 1E | IB1 | IA6 | Q | q | 51 | 4D |
+| 1F | IB1 | IA5 | CAL | cal | 09 | 22 |
+| 20 | IB1 | IA4 | 5 | 5 | 35 | 05 |
+| 21 | IB1 | IA3 | 2 | 2 | 32 | 02 |
+| 22 | IB1 | IA2 | 8 | 8 | 38 | 08 |
+| 23 | IB1 | IA1 | +/− | sign | 01 | 23 |
+| 24 | IB2 | IA8 | X | x | 58 | 4D |
+| 25 | IB2 | IA7 | S | s | 53 | 4D |
+| 26 | IB2 | IA6 | W | w | 57 | 4D |
+| 27 | IB2 | IA5 | BASIC | basic | 08 | 24 |
+| 28 | IB2 | IA4 | 6 | 6 | 36 | 06 |
+| 29 | IB2 | IA3 | 3 | 3 | 33 | 03 |
+| 2A | IB2 | IA2 | 9 | 9 | 39 | 09 |
+| 2B | IB2 | IA1 | · | dot | 2E | A0 |
+| 2C | IB3 | IA8 | C | c | 43 | 4D |
+| 2D | IB3 | IA7 | D | d | 44 | 4D |
+| 2E | IB3 | IA6 | E | e | 45 | 4D |
+| 2F | IB3 | IA5 | DEF | def | 12 | 4D |
+| 30 | IB3 | IA4 | × | mul | 2A | 2A |
+| 31 | IB3 | IA3 | − | minus | 2D | 1A |
+| 32 | IB3 | IA2 | ÷ | div | 2F | 3A |
+| 33 | IB3 | IA1 | + | plus | 2B | 0A |
+| 34 | IB4 | IA8 | = | eq | 3D | 0B |
+| 35 | IB4 | IA7 | x→M | xm | 01 | 0C |
+| 36 | IB4 | IA6 | EXP | exp | 45 | 0D |
+| 37 | IB4 | IA5 | y^x | pow | 5E | 4A |
+| 38 | IB4 | IA4 | √ | sqrt | FC | 0E |
+| 39 | IB4 | IA3 | x² | sq | 88 | 0F |
+| 3A | IB4 | IA2 | ( | lpar | 28 | 10 |
+| 3B | IB4 | IA1 | ) | rpar | 29 | 11 |
+| 3C | IB5 | IA8 | M+ | mplus | 01 | 12 |
+| 3D | IB5 | IA7 | (no key) | — | 01 | 4D |
+| 3E | IB5 | IA6 | →HEX | hex | 85 | 13 |
+| 3F | IB5 | IA5 | →DEG | deg | 9B | 14 |
+| 40 | IB5 | IA4 | ln | ln | 91 | 15 |
+| 41 | IB5 | IA3 | log | log | 92 | 16 |
+| 42 | IB5 | IA2 | 1/x | recip | 87 | 17 |
+| 43 | IB5 | IA1 | ↕ (STAT) | stat | 01 | 18 |
+| 44 | IB6 | IA8 | RM | rm | 01 | 19 |
+| 45 | IB6 | IA7 | SHIFT | shift | 10 | 1B |
+| 46 | IB6 | IA6 | hyp | hyp | 11 | 1C |
+| 47 | IB6 | IA5 | sin | sin | 95 | 1D |
+| 48 | IB6 | IA4 | cos | cos | 96 | 1E |
+| 49 | IB6 | IA3 | tan | tan | 97 | 1F |
+| 4A | IB6 | IA2 | F↔E | fse | 01 | 20 |
+| 4B | IB6 | IA1 | C·CE | cce | 02 | 21 |
+| 4C | — | — | BRK (`TEST 08`) | brk | 07 | — |
+| 4D | — | — | several keys | — | 01 | — |
+
+The EXP key yields `E` (45) in BASIC on the PC-1401 and code 1F on the PC-1403 (tables above). The PC-1401/1402 panel
+has no `SML` key [S:OM-1401-EN p.12]; `pc1401-layout.json` and `pc1402-layout.json` list the 75 keys plus `brk`.
+
+## Key codes in the BASIC tables
+
+The matrix code indexes a 1-byte-per-key table; the interpreter acts on the result.
+
+| Table | PC-1403 (bank 08) | PC-1401 | Selected when | Source |
+|---|---|---|---|---|
+| unshifted | 4240 | 8220 | default | [ROM:pc1403/extrom08.bin@4F64] [ROM:pc1401/cpu-1401.rom@147F] |
+| lower case | 4296 | — | SML bit (303C bit 2) | [ROM:pc1403/extrom08.bin@4F8F] |
+| shifted | 42EC | 826E | SHIFT bit (303D / 603D bit 2) | [ROM:pc1403/extrom08.bin@4F95] [ROM:pc1401/cpu-1401.rom@1452] |
+| CAL mode | 4508 (bank 0B) | 81C4 | CAL mode | [ROM:pc1403/extrom0b.bin@480F] [ROM:pc1401/cpu-1401.rom@04FA] |
+
+Values below 20 in the unshifted tables are control functions (from the PC-1403 matrix, ROM tables above):
+
+| Value | Key | Value | Key |
+|---|---|---|---|
+| 01 | no function | 10 | SHIFT |
+| 02 | C·CE | 11 | hyp |
+| 04 | ↑ | 12 | DEF |
+| 05 | ↓ | 15 | SML |
+| 07 | BRK | 1A | +/− |
+| 08 | BASIC | 1B | x→M |
+| 09 | CAL | 1C | RM |
+| 0D | ENTER | 1D | M+ |
+| 0E | ▶ | 1F | EXP |
+| 0F | ◀ | | |
+
+Values 80 and up are BASIC function tokens (e.g. 95 `SIN`, FC `√`) [S:LAUE-1403-SH p.106]. `INKEY$` scans once and
+looks the code up in the unshifted table [ROM:pc1403/extrom08.bin@6007] [ROM:pc1401/cpu-1401.rom@0D3B]; on the
+PC-1401 it returns an empty string unless the value is 20–5F [ROM:pc1401/cpu-1401.rom@0D55].
+
+## Key wait, debounce and repeat
+
+| Item | PC-1403 | PC-1401 | Source |
+|---|---|---|---|
+| Wait for a key | 149A | 1425 | [ROM:pc1403/introm.bin@149A] [ROM:pc1401/cpu-1401.rom@1425] |
+| Power switch checked in the loop (OFF → power down) | 0F2A → 04C6 | 05CA → 0596 | [ROM:pc1403/introm.bin@14A8] [ROM:pc1401/cpu-1401.rom@052D] |
+| Debounce | scan twice (0E68, 0E68), accept only if both codes are equal | same (048F twice) | [ROM:pc1403/introm.bin@14B0] [ROM:pc1401/cpu-1401.rom@143A] |
+| Result stored | raw matrix code at FF5E | translated code at 603A | [ROM:pc1403/introm.bin@14C9] [ROM:pc1401/cpu-1401.rom@1464] |
+| Key flags | FF54 (bit 0 = key held) | 6039 | [ROM:pc1403/introm.bin@14BF] [ROM:pc1401/cpu-1401.rom@145C] |
+| Auto-repeat counter (16 bit, counts up to 0000) | 303E–303F: FFCE after a new key, FFFE between repeats | 603E–603F | [ROM:pc1403/introm.bin@1710] [ROM:pc1403/introm.bin@14E4] [ROM:pc1401/cpu-1401.rom@1558] |
+
+The repeat values are read off the code (50 scans before the first repeat, then every second scan; derived, not timed).
+
+## Reading the keyboard from machine code and BASIC
+
+- PC-1403, BASIC: `WAIT 0: PRINT "...": CALL &14BF: WAIT: K=PEEK &FF5E` returns the decimal code of the table above;
+  `CALL &149A` works the same [S:SCHULZE-1403-SPB p.214]. The routine also turns the display on
+  [S:SCHULZE-1403-SPB p.182]. After the call the code is also in A [S:SCHULZE-1403-SPB p.216]. 14BF is a second entry
+  inside 149A that stores A when no key is being held (FF54 bit 0 clear), otherwise it rejoins the wait loop
+  [ROM:pc1403/introm.bin@14BF].
+- PC-1403, machine code: `CAL 0E68` (in the CPU ROM, no bank switch) returns C = 1 and A = code, or C = 0. It leaves
+  3E00 = 00 and IA as inputs [ROM:pc1403/introm.bin@0E68]. `CAL 149A` waits and debounces.
+- PC-1401: `CAL 048F` (C = 1, A = code; in CAL mode the CAL table value) [ROM:pc1401/cpu-1401.rom@048F]. Schulze notes that
+  on the PC-1401/1402 a key routine can also return the shifted functions [S:SCHULZE-1403-SPB p.216]; the address is not
+  given there.
+- Single key by hand (PC-1403): write the KO bit to 3E00, `LIP 5C / ANIM 00 / OUTA`, short `WAIT`, `INA`, test the IA
+  bit; for an IA × IA key put the lower line's bit in 5C and `OUTA` instead [ROM:pc1403/introm.bin@0E68]. Clear 3E00
+  afterwards.
+- Sleep until a key: PC-1403 writes 7F to 3E00 (all KO high) and 05 (DIS + HLT) to the control port
+  [ROM:pc1403/introm.bin@04A7]; PC-1401 sets IB1–IB6 and writes 05 [ROM:pc1401/cpu-1401.rom@0589]. Only keys on the
+  phase-2 strobes are driven during the halt.
+- Power off that only BRK can undo: `CALL &04E3` on the PC-1403 (other keys while off lose the program)
+  [S:SCHULZE-1403-SPB p.181-182] [ROM:pc1403/introm.bin@04E3].
+
+## Other inputs on the key lines
+
+| Signal | Effect | Source |
+|---|---|---|
+| OUT5 (gate array, 3E00 bit 7) "Japan/Export version selection" | the ROM writes 80 to 3E00, reads IA8, and sets FF16 bit 7 (Japanese mode) when IA8 is high: a factory link from OUT5 to IA8 marks the Japanese model (interpretation unverified) | [S:SCHULZE-1403-SPB p.277] [ROM:pc1403/introm.bin@0F3B] |
+| Reset button | CPU pin RES; with a key held keeps the program, alone leads to `MEMORY ALL CLEAR O.K.?` | [S:SCHULZE-1403-SPB p.275] [S:LAUE-1403-SH p.108] |
+
+## Emulator model
+
+Per `INA`: start from the IA output latch (5C) bits that are outputs; add IA m for every pressed key whose strobe line
+is driven high (KO n from the last value written to 3E00 / IB n from the IB latch 5D), and for an IA × IA key add the
+other line when one of its two IA lines is driven. On the PC-1403 the power switch in OFF is an IA7–IA8 key; on the
+PC-1401 OFF makes IB1 read high. BRK is `TEST 08`, independent of the matrix.

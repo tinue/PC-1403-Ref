@@ -1,0 +1,190 @@
+# PC-1245 / PC-1250 / PC-1251 / PC-1255 memory map
+
+Summary: Memory map of the PC-1245/1250/1251/1255: ROM, RAM, display F800, system RAM, ML area.
+Scope: the old series — PC-1245, PC-1250, PC-1250A, PC-1251, PC-1251H, PC-1255, Tandy PC-3; the PC-1252/1253 share the layout of system RAM and display but have their own ROMs (only spot-checked). Not PC-1260/1261/1262: see [PC-1260-Memory-Map.md](PC-1260-Memory-Map.md). Model differences: [PC-125x-126x-Machine-Overview.md](PC-125x-126x-Machine-Overview.md).
+Sources: SM-1250, PCN-ISSUE-24, PCN-ISSUE-26, PCN-ISSUE-40, PCN-ISSUE-42, ANWENDUNGSHANDBUCH-SHARP-PC1245-1251-1260-1261-I, PC-1251H-PC-1252H-TECHNICAL-MANUAL-JP, TRS-80-PC-3-OWNERS-MANUAL, POCKETTOOLS-EN, POCKEMUL-PC-1251-ROM-INSTRUCTION-DETAIL-FR, YAGSHI-POCKETCOM-JP, ROM:pc1250/cpu-1250.rom, ROM:pc1250/bas-1250.rom, ROM:pc1245/bas-1245.rom
+Status: cited; RAM probing, BASIC start pointer, display clear and cold-start values ROM-verified; mirror images rest on PCN only.
+
+## 64 KB map
+
+The CPU outputs A0–A14 and makes the chip enables itself: FO5 = BASIC ROM, FO3 = "basic RAM", FO4 = "expansion
+RAM" (PC-1251), BO8 = LCD driver [S:SM-1250 p.7] [S:SM-1250 p.11].
+
+| From | To | Use | Notes | Source |
+|---|---|---|---|---|
+| 0000 | 1FFF | CPU mask ROM (SC61860A02) | not readable with PEEK | [S:SM-1250 p.5] [S:PCN-ISSUE-26 p.2] |
+| 2000 | 200B | optional module header, tested by the BASIC ROM | if 2000–2003 = 50 51 52 53, the ROM reads 2004–2006 (flag + address), 2007–2009 (flag + address) and 200A–200B; nothing in the sources names such a module (unverified) | [ROM:pc1250/bas-1250.rom@6A51] [ROM:pc1250/bas-1250.rom@687D] [ROM:pc1250/bas-1250.rom@4B5A] [ROM:pc1250/bas-1250.rom@4656] |
+| 2000 | 3FFF | nothing known | | [S:PCN-ISSUE-26 p.2] |
+| 4000 | 7FFF | BASIC ROM, 16 KB (LH532916) | layout below | [S:SM-1250 p.4] [S:PCN-ISSUE-26 p.2-3] |
+| 8000 | 9FFF | not used | PCN-24 reports RAM images here, see notes | [S:PCN-ISSUE-26 p.2] |
+| A000 | B7FF | RAM on 10 KB machines (PC-1251H, PC-1255) | | [S:PC-1251H-PC-1252H-TECHNICAL-MANUAL-JP p.2-3] [ROM:pc1250/bas-1250.rom@4604] |
+| B800 | BFFF | RAM on PC-1251, PC-1250A and the 10 KB machines (FO4 chip on the PC-1251) | | [S:ANWENDUNGSHANDBUCH-SHARP-PC1245-1251-1260-1261-I p.17-18] [S:SM-1250 p.11] |
+| C000 | C7FF | RAM on every model (FO3 chip): BASIC area top, variables, system RAM | layout below | [S:PCN-ISSUE-26 p.2-3] [S:SM-1250 p.11] |
+| C800 | CFFF | not used (PC-1250) | | [S:PCN-ISSUE-26 p.2] |
+| D000 | DFFF | image of C000–CFFF "where memory exists" | | [S:PCN-ISSUE-26 p.2] |
+| E000 | EFFF | image of F000–FFFF | | [S:PCN-ISSUE-26 p.2] |
+| F000 | F7FF | not used | | [S:PCN-ISSUE-26 p.2] |
+| F800 | F8BF | SC43536 RAM (3 × 64 bytes): LCD image, status bits, system RAM | layout below | [S:SM-1250 p.8] [S:PCN-ISSUE-26 p.2-3] |
+| F8C0 | F8FF | reads FF | | [S:PCN-ISSUE-26 p.2] |
+| FA00 | FFFF | images of F800–F8FF in each page (FA00, FB00 … FF00) | PCN lists no image at F900 | [S:PCN-ISSUE-26 p.2] |
+
+Notes:
+
+- PEEK on an address with nothing behind it returns the high byte of the address ("the page is echoed"); `PEEK 0`
+  gives 00 [S:PCN-ISSUE-24 p.2].
+- PCN issue 24 (an early report) saw user RAM at 8000–87FF repeated every 2 KB up to C000 and, on a PC-1251, more
+  RAM at C000 imaged at D000 [S:PCN-ISSUE-24 p.2]. Issue 26 gives the map above with RAM at C000–C7FF and 8000–BFFF
+  unused on the PC-1250 [S:PCN-ISSUE-26 p.2]. The cold-start probe tests B800, B000, A000 and 8000 and would mistake
+  images for RAM, so issue 26 fits the ROM better; open question.
+- With the SC43536's 8-bit address latch (ϕAL), its 256-byte page repeating through F800–FFFF is plausible; how
+  F900 and E000–EFFF behave has not been checked against hardware (unverified).
+
+## BASIC ROM (4000–7FFF)
+
+PCN's ROM map, spot-checked against the dump [S:PCN-ISSUE-26 p.3]:
+
+| From | To | Content | Check |
+|---|---|---|---|
+| 4000 | 4020 | `JP` table (11 entries) | 79 7F 21 … [ROM:pc1250/bas-1250.rom@4000] |
+| 4021 | 402F | messages BREAK, IN, ERROR (old character code) | [ROM:pc1250/bas-1250.rom@4021] |
+| 4030 | 4063 | keyword addresses by initial letter | |
+| 4064 | 4129 | keyword addresses by token | |
+| 412A | 43DF | keyword table: length/type byte, name, token, handler high/low | [ROM:pc1250/bas-1250.rom@412A] |
+| 43E0 | 4414 | codes for shifted keys | |
+| 4415 | 446B | key row/column → code table | |
+| 446C | 4503 | `JP` table; 44E9 is the cold-start entry the CPU ROM jumps to | [ROM:pc1250/cpu-1250.rom@000F] [ROM:pc1250/bas-1250.rom@44E9] |
+| 4504 | 45DA | 5×7 character patterns, 5 bytes per character (PCN: to 45E2; the dump has a `JP` at 45DB) | [ROM:pc1250/bas-1250.rom@4504] [ROM:pc1250/bas-1250.rom@45DB] |
+| 45DB | 7FFF | code | |
+
+Token list: [../Shared/data/tokens-pc125x.csv](../Shared/data/tokens-pc125x.csv) and
+[../Shared/BASIC-Program-Format.md](../Shared/BASIC-Program-Format.md#old-tokens).
+
+## RAM placement
+
+At cold start (CPU ROM 0000 → 44E9 → 45DE) the BASIC ROM writes the pattern 50…57 to internal RAM 30–37, swaps four
+bytes with B800 and back, and compares. If B800 is RAM it repeats the test at B000, A000 and 8000 (steps of 08, 10,
+20 in the high byte); the lowest block that passes is the RAM base, otherwise the base is C000
+[ROM:pc1250/bas-1250.rom@4604] [ROM:pc1250/bas-1250.rom@462E] [ROM:pc1250/bas-1250.rom@46B7]
+[ROM:pc1250/bas-1250.rom@471C]. The BASIC start pointer C6E1/C6E2 is then set to base + 30 (PC-1250 ROM) or
+base + 00 (PC-1245 ROM, which has no reserve area); if the stored pointer already equals that value the program is
+kept [ROM:pc1250/bas-1250.rom@46A8] [ROM:pc1250/bas-1250.rom@4664] [ROM:pc1250/bas-1250.rom@4671]
+[ROM:pc1245/bas-1245.rom@46A8]. C6C4/C6C5 receives base − 1 (meaning unverified) [ROM:pc1250/bas-1250.rom@46AE].
+
+| Region | PC-1245 | PC-1250, PC-3 | PC-1251, PC-1250A | PC-1251H, PC-1255 | Source |
+|---|---|---|---|---|---|
+| RAM | C000–C7FF | C000–C7FF | B800–C7FF | A000–C7FF | [S:PCN-ISSUE-26 p.2] [S:ANWENDUNGSHANDBUCH-SHARP-PC1245-1251-1260-1261-I p.17] [ROM:pc1250/bas-1250.rom@4604] |
+| reserve (RSV) area, 48 bytes | — | C000–C02F | B800–B82F | A000–A02F | [S:PCN-ISSUE-26 p.3] [S:ANWENDUNGSHANDBUCH-SHARP-PC1245-1251-1260-1261-I p.18] |
+| start marker FF (= C6E1/C6E2) | C000 | C030 | B830 | A030 | [S:ANWENDUNGSHANDBUCH-SHARP-PC1245-1251-1260-1261-I p.21] [S:PCN-ISSUE-26 p.3] [S:POCKETTOOLS-EN p.38] |
+| program + arrays | C001–C5CF (1486) | C031–C5CF (1438) | B831–C5CF (3486) | A031–C5CF (9630) | [S:PC-1245-OPERATION-MANUAL-EN p.159] [S:TRS-80-PC-3-OWNERS-MANUAL p.175] [S:PC-1251-OPERATION-MANUAL-EN p.175] [S:PC-1251H-PC-1252H-TECHNICAL-MANUAL-JP p.3] |
+| fixed variables Z…A | C5D0–C69F | same | same | same | [S:PCN-ISSUE-26 p.3] [S:ANWENDUNGSHANDBUCH-SHARP-PC1245-1251-1260-1261-I p.18] |
+| system RAM | C6A0–C7FF | same | same | same | [S:PCN-ISSUE-26 p.3] [S:ANWENDUNGSHANDBUCH-SHARP-PC1245-1251-1260-1261-I p.18] |
+
+- Laue's PC-1245 pointer is C000 (00 C0) and his PC-1251 pointer B830 [S:ANWENDUNGSHANDBUCH-SHARP-PC1245-1251-1260-1261-I p.21].
+  PocketTools gives B830 as the default machine-code load address for "1245–1255" [S:POCKETTOOLS-EN p.38]; that is
+  right only for the 4 KB models.
+- The PC-1255's RAM range is inferred: 10 KB below C800 is A000, one of the bases the probe tests
+  [ROM:pc1250/bas-1250.rom@462E] [S:SHARPPOCKETCOMPUTERS-PC-124X-126X-TABLE] (unverified on hardware).
+- The program grows up from the marker; simple variables beyond Z (A(27) …) and DIM arrays grow down from C5CF, each
+  array with a 6-byte header (name, type, length, dimensions, element size) [S:PCN-ISSUE-26 p.3].
+- Program bytes (line number E0+hundreds, BCD, 00 line end, FF end): [../Shared/BASIC-Program-Format.md](../Shared/BASIC-Program-Format.md#old-series-pc-1245125012511255).
+
+## Fixed variables (C5D0–C69F)
+
+Eight bytes per letter, Z first: address = C5D0 + (90 − ASC letter) × 8, so Z = C5D0, Y = C5D8, A = C698
+[S:ANWENDUNGSHANDBUCH-SHARP-PC1245-1251-1260-1261-I p.18] [S:PCN-ISSUE-26 p.3]. A first byte F5 marks a string
+(up to 7 characters, 00-terminated) [S:ANWENDUNGSHANDBUCH-SHARP-PC1245-1251-1260-1261-I p.24-25] [S:PCN-ISSUE-26 p.2].
+Number format: [S:ANWENDUNGSHANDBUCH-SHARP-PC1245-1251-1260-1261-I p.22-23].
+
+## System RAM (C6A0–C7FF)
+
+Pointers are stored low byte first [S:PCN-ISSUE-26 p.3].
+
+| Address | Use | Source |
+|---|---|---|
+| C6A0–C70F | pointers and flags of the interpreter | [S:PCN-ISSUE-26 p.3] |
+| C6C4–C6C5 | set at cold start to (RAM base − 1), or from the module header at 200A | [ROM:pc1250/bas-1250.rom@4656] [ROM:pc1250/bas-1250.rom@46AE] |
+| C6D9 | flags; bit 5 (20) = password set | [S:ANWENDUNGSHANDBUCH-SHARP-PC1245-1251-1260-1261-I p.26] |
+| C6E1–C6E2 | start of BASIC (address of the FF marker) | [S:PCN-ISSUE-26 p.3] [S:ANWENDUNGSHANDBUCH-SHARP-PC1245-1251-1260-1261-I p.21] [ROM:pc1250/bas-1250.rom@4664] |
+| C6E3–C6E4 | end of BASIC | [S:PCN-ISSUE-26 p.3] [S:ANWENDUNGSHANDBUCH-SHARP-PC1245-1251-1260-1261-I p.21] |
+| C6E5–C6E6 | WAIT value | [S:PCN-ISSUE-26 p.3] |
+| C6F8–C6FA | USING format | [S:PCN-ISSUE-26 p.3] |
+| C6FC–C6FD | start of variables (lowest array) | [S:PCN-ISSUE-26 p.3] |
+| C710–C75F | FOR/NEXT stack (80 bytes = 5 levels × 16, inference) | [S:PCN-ISSUE-26 p.3] |
+| C760–C7AF | 80-byte string work buffer | [S:PCN-ISSUE-26 p.3] |
+| C7B0–C7FF | 80-byte input buffer; cleared to 00 by the ROM | [S:PCN-ISSUE-26 p.3] [ROM:pc1250/bas-1250.rom@688E] [ROM:pc1250/cpu-1250.rom@11F9] |
+
+There is no pointer to the start of a MERGEd program [S:PCN-ISSUE-26 p.3]. NEW resets only the end pointer; Laue
+shows how to undo it with POKEs into C6E3/C6E4 [S:ANWENDUNGSHANDBUCH-SHARP-PC1245-1251-1260-1261-I p.21].
+
+## Display RAM and system RAM in the LCD driver (F800–F8BF)
+
+The SC43536 holds 3 × 64 bytes (00–3F, 40–7F, 80–BF) and drives segments S1–S62; the CPU drives backplates H1–H7 for
+digits 1–12 and H8–H14 for digits 13–24 [S:SM-1250 p.8].
+
+| From | To | Use | Source |
+|---|---|---|---|
+| F800 | F83B | LCD columns 1–60 = characters 1–12, 5 bytes each, left to right | [S:PCN-ISSUE-42 p.3] [S:ANWENDUNGSHANDBUCH-SHARP-PC1245-1251-1260-1261-I p.28-29] |
+| F83C | F83F | status symbols and mode bits (F83C b1 = auto print; DEG = F83C b2+b3, GRAD = F83C b2 + F83D b2, RAD = F83D b2; RUN/PRO/RSV = F83E b0–b2) | [S:PCN-ISSUE-26 p.3] |
+| F840 | F87B | LCD columns 120 … 61 = characters 24 … 13, **reversed**: column 61 is F87B, column 120 is F840 | [S:PCN-ISSUE-42 p.3] [S:ANWENDUNGSHANDBUCH-SHARP-PC1245-1251-1260-1261-I p.29] |
+| F87C | F87F | unknown | [S:PCN-ISSUE-26 p.3] |
+| F880 | F8A7 | subroutine return-address stack (40 bytes = 10 GOSUB levels × 4, inference) | [S:PCN-ISSUE-26 p.3] |
+| F8A8 | F8AF | password | [S:PCN-ISSUE-26 p.3] [S:ANWENDUNGSHANDBUCH-SHARP-PC1245-1251-1260-1261-I p.26] |
+| F8B0 | F8B7 | current random number; seeded at cold start | [S:PCN-ISSUE-26 p.3] [ROM:pc1250/bas-1250.rom@469A] |
+| F8B8 | F8BF | settings; F8BA–F8BB = auto-power-off count-down | [S:PCN-ISSUE-26 p.3] |
+
+- Byte format: one byte per dot column, bit 0 = top row, bit 6 = bottom row, bit 7 unused; a set bit is a dark dot
+  [S:PCN-ISSUE-42 p.3] [S:ANWENDUNGSHANDBUCH-SHARP-PC1245-1251-1260-1261-I p.28].
+- Cold start writes F83C = 0C, F83D = 00, F83E = 02 [ROM:pc1250/bas-1250.rom@467B]; the CPU ROM's test path clears
+  F800–F8BF [ROM:pc1250/cpu-1250.rom@004B].
+- The interpreter uses the columns of the first character (PC-1251 also the last) as scratch during calculations;
+  the display is normally switched off then [S:ANWENDUNGSHANDBUCH-SHARP-PC1245-1251-1260-1261-I p.29]
+  [S:YAGSHI-POCKETCOM-JP].
+- Display on/off is bit 0 of the control port: `CALL &11E0` switches the display on, 11E5 off (both via 1FB1:
+  `LIP 5F`, `EXAM`, `OUTC`) [ROM:pc1250/cpu-1250.rom@11E0] [ROM:pc1250/cpu-1250.rom@1FB1]
+  [S:ANWENDUNGSHANDBUCH-SHARP-PC1245-1251-1260-1261-I p.28]. Example: `WAIT 0:PRINT ""`, `CALL &11E0`, then POKE
+  patterns into F800… [S:ANWENDUNGSHANDBUCH-SHARP-PC1245-1251-1260-1261-I p.28].
+- PC-1245 (16 characters): the ROM clears F800–F83B and F868–F87B, i.e. characters 1–12 and, reversed, 13–16
+  [ROM:pc1245/bas-1245.rom@737A] (inference from the clear ranges). Laue's dot count for the PC-1245 is 560 = 16 × 35
+  [S:ANWENDUNGSHANDBUCH-SHARP-PC1245-1251-1260-1261-I p.28].
+- LCD symbols on the glass: BUSY, P, DEF, DE, G, RAD, SHIFT, E [S:SM-1250 p.11]; their bit positions apart from the
+  angle modes are not documented here.
+
+## CPU-ROM routines useful from machine code
+
+| Address | Function | Source |
+|---|---|---|
+| 11E0 | display on (A = 01 → control port) | [ROM:pc1250/cpu-1250.rom@11E0] [S:ANWENDUNGSHANDBUCH-SHARP-PC1245-1251-1260-1261-I p.28] |
+| 11E5 | display off (A = 00 → control port) | [ROM:pc1250/cpu-1250.rom@11E5] |
+| 11E9 | X = BA | [ROM:pc1250/cpu-1250.rom@11E9] |
+| 11F1 | X = BA − 1 | [ROM:pc1250/cpu-1250.rom@11F1] |
+| 11F5 | Y = BA − 1 | [ROM:pc1250/cpu-1250.rom@11F5] |
+| 1172 / 1177 | X = Y / Y = X | [ROM:pc1250/cpu-1250.rom@1172] [ROM:pc1250/cpu-1250.rom@1177] |
+| 1F44 | key scan ("KSCAN"); starts by testing ON/BRK; returns the key code in the internal code | [S:PCN-ISSUE-42 p.3] [ROM:pc1250/cpu-1250.rom@1F44] |
+| 1FB1 | write A to the control port (5F) and `OUTC` | [ROM:pc1250/cpu-1250.rom@1FB1] |
+| 1705 | raise error 1 | [ROM:pc1250/cpu-1250.rom@1705] |
+
+## Machine code: where it can live and how to CALL it
+
+`CALL address` jumps to machine code; a final `RTN` returns to BASIC. `POKE a,b,c,…` writes consecutive bytes; `PEEK`
+reads; `CSAVE M` / `CLOAD M` save and load memory ranges. None of these is in the PC-1250/1251 manuals
+[S:PCN-ISSUE-26 p.2] [S:PCN-ISSUE-24 p.2]. Places used in the sources:
+
+| Place | How | Source |
+|---|---|---|
+| top of the program area, below Z | Laue puts tone routines at C58F–C5CF; BASIC must then stay below C58E (MEM > 64). `POKE &C58F,n:CALL &C590` | [S:ANWENDUNGSHANDBUCH-SHARP-PC1245-1251-1260-1261-I p.32] [S:ANWENDUNGSHANDBUCH-SHARP-PC1245-1251-1260-1261-I p.37] |
+| above a moved BASIC start | raise C6E1/C6E2, then NEW; the bytes below the new start are free | [S:POCKETTOOLS-EN p.38] |
+| unused fixed variables | a PCN monitor uses C5D0–C67F (variables Z … E) as scratch and keeps code in C21D–C407 and C560–C5CF on a PC-1250 | [S:PCN-ISSUE-40 p.3] |
+| inside a BASIC line | the `ROM` command example stores `10 CALL &B841` followed by the code bytes in one line on a PC-1251 | [S:POCKEMUL-PC-1251-ROM-INSTRUCTION-DETAIL-FR] |
+
+- PCN's display test calls a routine placed at C320 on a PC-1250 [S:PCN-ISSUE-42 p.3].
+- Keep away from F800–F8BF (display, stacks, password) and C6A0–C7FF (system RAM).
+- CPU instruction set and internal RAM: [../CPU/SC61860-Programmers-Model.md](../CPU/SC61860-Programmers-Model.md),
+  [../CPU/SC61860-Instruction-Set.md](../CPU/SC61860-Instruction-Set.md).
+
+## Conflicts and unknowns
+
+- RAM images: PCN-24 (RAM at 8000–87FF, 2 KB images up to C000) vs PCN-26 (C000–C7FF only) [S:PCN-ISSUE-24 p.2]
+  [S:PCN-ISSUE-26 p.2].
+- The module header at 2000–200B: no document names the device (unverified).
+- C6C4/C6C5 and F87C–F87F: meaning unknown.
+- PC-1255 base A000: inferred from the probe and the RAM size.

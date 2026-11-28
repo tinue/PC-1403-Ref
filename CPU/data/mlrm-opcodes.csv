@@ -1,0 +1,132 @@
+# Transcribed from [S:SHARP-1350-MLRM p.133-136] ("OP Codes in Alphabetic order", printed pp. 125-128).
+# Values as printed. Known misprint: JPNC is printed as 70 (it is 7D). cycles: d = repeat count (I or J), "7/4" = taken/not taken.
+mnemonic,operand,bytes,cycles,opcode,function
+ADB,,1,5,14,[P+1;P]+[BA] -> [P+1;P]
+ADCM,,1,3,C4,(P)+A+C -> (P)
+ADIA,n,2,4,74,A+n -> A
+ADIM,n,2,4,70,(P)+n -> (P)
+ADM,,1,3,44,(P)+A -> (P)
+ADN,,1,7+3d,0C,(P)+A -> (P) (BCD)
+ADW,,1,7+3d,0E,(P)+(Q) -> (P) (BCD)
+ANIA,n,2,4,64,A AND n -> A
+ANID,n,2,6,D4,(DP) AND n -> (DP)
+ANIM,n,2,4,60,(P) AND n -> (P)
+ANMA,,1,3,46,(P) AND A -> (P)
+CAL,ln,2,7,E0+l,PC+2 -> (R-1;R-2); R-2 -> R; ln -> PC
+CALL,nm,3,8,78,PC+3 -> (R-1;R-2); R-3 -> R (sic); nm -> PC
+CPIA,n,2,4,67,A-n; C Z
+CPIM,n,2,4,63,(P)-n; C Z
+CPMA,,1,3,C7,(P)-A; C Z
+DECA,,1,4,43,A-1 -> A
+DECB,,1,4,C3,B-1 -> B
+DECI,,1,4,41,I-1 -> I
+DECJ,,1,4,C1,J-1 -> J
+DECK,,1,4,49,K-1 -> K
+DECL,,1,4,C9,L-1 -> L
+DECM,,1,4,4B,M-1 -> M
+DECN,,1,4,CB,N-1 -> N
+DECP,,1,2,51,P-1 -> P
+DX,,1,6,05,X-1 -> X; X -> DP
+DXL,,1,7,25,X-1 -> X; X -> DP; (DP) -> A
+DY,,1,6,07,Y-1 -> Y; Y -> DP
+DYS,,1,6,27,Y-1 -> Y; Y -> DP; A -> (DP)
+EXAB,,1,3,DA,A <-> B
+EXAM,,1,3,DB,A <-> (P)
+EXB,,1,6+3d,0B,(P) <-> (Q)
+EXBD,,1,7+6d,1B,(P) <-> (DP)
+EXW,,1,6+3d,09,(P) <-> (Q)
+EXWD,,1,7+6d,19,(P) <-> (DP)
+FILD,,1,4+3d,1F,A -> (DP); DP+1 -> DP
+FILM,,1,5+d,1E,A -> (P); P+1 -> P
+INA,,1,2,4C,IA port -> A
+INB,,1,2,CC,IB port -> A
+INCA,,1,4,42,A+1 -> A
+INCB,,1,4,C2,B+1 -> B
+INCI,,1,4,40,I+1 -> I
+INCJ,,1,4,C0,J+1 -> J
+INCK,,1,4,48,K+1 -> K
+INCL,,1,4,C8,L+1 -> L
+INCM,,1,4,4A,M+1 -> M
+INCN,,1,4,CA,N+1 -> N
+INCP,,1,2,50,P+1 -> P
+IY,,1,6,06,Y+1 -> Y; Y -> DP
+IYS,,1,6,26,Y+1 -> Y; Y -> DP; A -> (DP)
+IX,,1,6,04,X+1 -> X; X -> DP
+IXL,,1,7,24,X+1 -> X; X -> DP; (DP) -> A
+JP,nm,3,6,79,n -> PCH; m -> PCL
+JPC,nm,3,6,7F,if C=1
+JPNC,nm,3,6,70,if C=0 (opcode misprinted; 7D)
+JPNZ,nm,3,6,7C,if Z=0
+JPZ,nm,3,6,7E,if Z=1
+JRCM,n,2,7/4,3B,if C=1: PC+1-n -> PC
+JRCP,n,2,7/4,3A,if C=1: PC+1+n -> PC
+JRM,n,2,7,2D,PC+1-n -> PC
+JRNCM,n,2,7/4,2B,if C=0: PC+1-n -> PC
+JRNCP,n,2,7/4,2A,if C=0: PC+1+n -> PC
+JRNZM,n,2,7/4,29,if Z=0: PC+1-n -> PC
+JRNZP,n,2,7/4,28,if Z=0: PC+1+n -> PC
+JRP,n,2,7,2C,PC+1+n -> PC
+JRZM,n,2,7/4,39,if Z=1: PC+1-n -> PC
+JRZP,n,2,7/4,38,if Z=1: PC+1+n -> PC
+LEAVE,,1,2,D8,0 -> (R)
+LDD,,1,3,57,(DP) -> A
+LDM,,1,2,59,(P) -> A
+LDP,,1,2,20,P -> A
+LDQ,,1,2,21,Q -> A
+LDR,,1,2,22,R -> A
+LIA,n,2,4,02,n -> A
+LIB,n,2,4,03,n -> B
+LIDL,n,2,5,11,n -> DPL
+LIDP,nm,3,8,10,n -> DPH; m -> DPL
+LII,n,2,4,00,n -> I
+LIJ,n,2,4,01,n -> J
+LIP,n,2,4,12,n -> P
+LIQ,n,2,4,13,n -> Q
+LOOP,n,2,10/7,2F,(R)-1 -> (R); if C=0: PC+1-n -> PC
+LP,l,1,2,80+l,l -> P
+MVB,,1,5+2d,0A,(Q) -> (P)
+MVBD,,1,5+4d,1A,(DP) -> (P)
+MVDM,,1,3,53,(P) -> (DP)
+MVMD,,1,3,55,(DP) -> (P)
+MVW,,1,5+2d,08,(Q) -> (P)
+MVWD,,1,5+4d,18,(DP) -> (P)
+NOPT,,1,3,CE,NOP
+NOPW,,1,2,4D,NOP
+ORIA,n,2,4,65,A OR n -> A
+ORID,n,2,6,D5,(DP) OR n -> (DP)
+ORIM,n,2,4,61,(P) OR n -> (P)
+ORMA,,1,3,47,(P) OR A -> (P)
+OUTA,,1,3,5D,(5C) -> IA port
+OUTB,,1,2,DD,(5D) -> IB port
+OUTF,,1,3,5F,(5E) -> FO port
+OUTC,,1,2,DF,(5F) -> CONTROL
+POP,,1,2,5B,(R) -> A; R+1 -> R
+PUSH,,1,3,34,R-1 -> R; A -> (R)
+RC,,1,2,D1,0 -> C; 1 -> Z
+RTN,,1,4,37,(R) -> PCL; (R+1) -> PCH; R+2 -> R
+SBB,,1,5,15,[P+1;P]-[BA] -> [P+1;P]
+SBCM,,1,3,C5,(P)-A-C -> (P)
+SBIA,n,2,4,75,A-n -> A
+SBIM,n,2,4,71,(P)-n -> (P)
+SBM,,1,3,45,(P)-A -> (P)
+SBN,,1,7+3d,0D,(P)-A -> (P) (BCD)
+SBW,,1,7+3d,0F,(P)-(Q) -> (P) (BCD)
+SC,,1,2,D0,1 -> C; 1 -> Z
+SL,,1,2,5A,1 bit shift left
+SLW,,1,5+d,1D,4 bit shift left
+SR,,1,2,D2,1 bit shift right
+SRW,,1,5+d,1C,4 bit shift right
+STD,,1,2,52,A -> (DP)
+STP,,1,2,30,A -> P
+STQ,,1,2,31,A -> Q
+STR,,1,2,32,A -> R
+SWP,,1,2,58,A1-A4 <-> A5-A8
+TEST,n,2,4,6B,n AND TEST -> Z
+TSIA,n,2,4,66,A AND n; Z
+TSID,n,2,6,D6,(DP) AND n; Z
+TSIM,n,2,4,62,(P) AND n; Z
+WAIT,n,2,6+n,4E,NOP
+CUP,,1,1+4d,4F,test whether XI is high
+CDN,,1,1+4d,6F,test whether XI is low
+CASE1,,4,8,7A,conditional branching (prepare)
+CASE2,,4+3d,5+7d,69,conditional branching (dispatch)

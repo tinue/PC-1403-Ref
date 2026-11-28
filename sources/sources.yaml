@@ -1,0 +1,2123 @@
+# Source catalog for the SC61860 knowledge base. Maintained by tools/sources.py.
+# IDs are stable: never rename one that is cited. Hand-edit title/author/year/scope/notes freely;
+# 'pages', 'text' and 'method' are overwritten by `extract`.
+AFSC-1985-10:
+  path: Alles_fuer_Sharp_Computer/AfSC_1985_10.pdf
+  title: AfSC 1985 10
+  folder: Alles_fuer_Sharp_Computer
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 52
+  text: good
+  method: pdftotext
+ALBILLO-THREAD-PC-1425-DOCUMENTATION-2005:
+  path: SC61860/PC-140x/web/albillo_thread_PC-1425_documentation_2005.pdf
+  title: albillo thread PC-1425 documentation 2005
+  folder: PC-140x
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 11
+  text: good
+  method: pdftotext
+ALDWEB-PC-1360-LANGAGE-MACHINE-FR:
+  path: SC61860/PC-1350-1360/web/aldweb/PC-1360_langage_machine_fr.html
+  title: PC-1360 langage machine fr
+  folder: PC-1350-1360
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+ALDWEB-PC-1360-MACHINE-LANGUAGE-EN:
+  path: SC61860/PC-1350-1360/web/aldweb/PC-1360_machine_language_en.html
+  title: PC-1360 machine language en
+  folder: PC-1350-1360
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+ALDWEB-PC-1360-TRICKS-SECRET-ADDRESSES-EN:
+  path: SC61860/PC-1350-1360/web/aldweb/PC-1360_tricks_secret_addresses_en.html
+  title: PC-1360 tricks secret addresses en
+  folder: PC-1350-1360
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+ANWENDUNGSHANDBUCH-SHARP-PC1245-1251-1260-1261-I:
+  path: Andere/Anwendungshandbuch-Sharp-PC1245-1251-1260-1261-Ingo-Laue-1986-Fischel-GmbH-A-M-6970.pdf
+  title: Anwendungshandbuch-Sharp-PC1245-1251-1260-1261-Ingo-Laue-1986-Fischel-GmbH-A-M-6970
+  folder: Andere
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 126
+  text: good
+  method: pdftotext+tesseract
+ARTICLE-COMPUTING-TODAY-1983-04-REVIEW-SHARP-PC:
+  path: SC61860/PC-125x-126x/Article_Computing-Today_1983-04_Review_Sharp_PC-1251.pdf
+  title: Article Computing-Today 1983-04 Review Sharp PC-1251
+  folder: PC-125x-126x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 3
+  text: good
+  method: pdftotext
+ASXXXX-AS61860-ASSEMBLER-NOTES:
+  path: SC61860/CPU-and-General/web/ASxxxx_AS61860_assembler_notes.html
+  title: ASxxxx AS61860 assembler notes
+  folder: CPU-and-General
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+BERWANGER-1360-SH:
+  path: SC61860/PC-1350-1360/PC-1360_System1360_Systemhandbuch_Berwanger_Viscom_DE.pdf
+  title: PC-1360 System1360 Systemhandbuch Berwanger Viscom DE
+  folder: PC-1350-1360
+  kind: document
+  lang: deu
+  origin: ''
+  pages: 86
+  text: good
+  method: pdftotext
+CE-125-INSTRUCTION-MANUAL:
+  path: Andere/CE-125_Instruction_Manual.pdf
+  title: CE-125 Instruction Manual
+  folder: Andere
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 75
+  text: good
+  method: pdftotext+tesseract
+CE-125-SERVICE-MANUAL:
+  path: Andere/CE-125_Service_Manual.pdf
+  title: CE-125 Service Manual
+  folder: Andere
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 28
+  text: good
+  method: pdftotext+tesseract
+CE-126P-SERVICE-MANUAL-PARTIAL-12P:
+  path: SC61860/PC-125x-126x/CE-126P_Service_Manual_partial_12p.pdf
+  title: CE-126P Service Manual partial 12p
+  folder: PC-125x-126x
+  kind: document
+  lang: eng
+  origin: sharp-pc-1600.de/PDF/CE-126P.pdf
+  pages: 12
+  text: good
+  method: pdftotext+tesseract
+CE-140F-OPERATION-MANUAL-EN-DE-FR:
+  path: SC61860/CPU-and-General/CE-140F_Operation_Manual_EN_DE_FR.pdf
+  title: CE-140F Operation Manual EN DE FR
+  folder: CPU-and-General
+  kind: document
+  lang: deu
+  origin: ''
+  pages: 59
+  text: good
+  method: pdftotext
+CE-2H64M-MANUAL:
+  path: SC61860/PC-1350-1360/CE-2H64M_Manual.pdf
+  title: CE-2H64M Manual
+  folder: PC-1350-1360
+  kind: document
+  lang: eng
+  origin: archive.org manual_CE2H64M_SHARP
+  pages: 2
+  text: good
+  method: pdftotext
+CRYPTOMUSEUM-PC1350:
+  path: SC61860/PC-1350-1360/web/cryptomuseum_pc1350.html
+  title: cryptomuseum pc1350
+  folder: PC-1350-1360
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+CT-1987-10:
+  path: SC61860/PC-140x/Zeitschriften/ct_1987-10_PC-1403_32KB_RAM_Upgrade_DE.pdf
+  title: ct 1987-10 PC-1403 32KB RAM Upgrade DE
+  folder: PC-140x
+  kind: document
+  lang: deu
+  origin: ''
+  pages: 3
+  text: good
+  method: pdftotext
+DATABECKER-PCB:
+  path: SC61860/CPU-and-General/Das_grosse_Pocket_Computer_Buch_DataBecker_1986_complete_DE.pdf
+  title: Das grosse Pocket Computer Buch DataBecker 1986 complete DE
+  folder: CPU-and-General
+  kind: document
+  lang: deu
+  origin: ''
+  pages: 420
+  text: good
+  method: pdftotext+tesseract
+DER-SHARP-IN-DEINER-HAND-PROGRAMMSAMMLUNG-DE:
+  path: SC61860/PC-140x/Der_SHARP_in_Deiner_Hand_Programmsammlung_DE.pdf
+  title: Der SHARP in Deiner Hand Programmsammlung DE
+  folder: PC-140x
+  kind: document
+  lang: deu
+  origin: ''
+  pages: 214
+  text: good
+  method: pdftotext+tesseract
+DESTROYEDLOLO-SC61860-MACHINE-LANGUAGE:
+  path: SC61860/CPU-and-General/web/destroyedlolo_SC61860_machine_language.html
+  title: destroyedlolo SC61860 machine language
+  folder: CPU-and-General
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+EDGAR-PUE-ALLLINKS:
+  path: SC61860/PC-140x/web/edgar-pue/alllinks.md
+  title: alllinks
+  folder: PC-140x
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: copy
+EDGAR-PUE-ARTROMVERS:
+  path: SC61860/PC-140x/web/edgar-pue/artromvers.md
+  title: artromvers
+  folder: PC-140x
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: copy
+EDGAR-PUE-DOCU:
+  path: SC61860/PC-140x/web/edgar-pue/docu.md
+  title: docu
+  folder: PC-140x
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: copy
+EDGAR-PUE-FILES:
+  path: SC61860/PC-140x/web/edgar-pue/files.md
+  title: files
+  folder: PC-140x
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: copy
+EDGAR-PUE-HARDWARE:
+  path: SC61860/PC-140x/web/edgar-pue/hardware.md
+  title: hardware
+  folder: PC-140x
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: copy
+EDGAR-PUE-HWCE126P:
+  path: SC61860/PC-140x/web/edgar-pue/hwce126p.md
+  title: hwce126p
+  folder: PC-140x
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: copy
+EDGAR-PUE-PC1403:
+  path: SC61860/PC-140x/web/edgar-pue/pc1403.md
+  title: pc1403
+  folder: PC-140x
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: copy
+EDGAR-PUEHRINGER-CE-126P-HARDWARE-11PIN:
+  path: SC61860/CPU-and-General/web/edgar_puehringer_CE-126P_hardware_11pin.html
+  title: edgar puehringer CE-126P hardware 11pin
+  folder: CPU-and-General
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+EDGAR-PUEHRINGER-SHARP-TOOL-CHAIN:
+  path: SC61860/CPU-and-General/web/edgar_puehringer_sharp_tool_chain.pdf
+  title: edgar puehringer sharp tool chain
+  folder: CPU-and-General
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 2
+  text: good
+  method: pdftotext
+EL-5500II-COMPUTING-THE-SCIENCES-APPLICATIONS-EN:
+  path: SC61860/PC-140x/EL-5500II_Computing_the_Sciences_Applications_EN_ocr.pdf
+  title: EL-5500II Computing the Sciences Applications EN ocr
+  folder: PC-140x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 83
+  text: good
+  method: pdftotext+tesseract
+EL-5500II-PC-1401-INSTRUCTION-MANUAL-EN-OCR:
+  path: SC61860/PC-140x/EL-5500II_PC-1401_Instruction_Manual_EN_ocr.pdf
+  title: EL-5500II PC-1401 Instruction Manual EN ocr
+  folder: PC-140x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 101
+  text: good
+  method: pdftotext
+EL-5500III-OPERATION-MANUAL-EN:
+  path: SC61860/PC-140x/EL-5500III_Operation_Manual_EN.pdf
+  title: EL-5500III Operation Manual EN
+  folder: PC-140x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 250
+  text: good
+  method: pdftotext+tesseract
+EL-5510-DOLLARS-AND-CENTS-COMPUTING-APPLICATIONS:
+  path: SC61860/PC-140x/EL-5510_Dollars_and_Cents_Computing_Applications_EN.pdf
+  title: EL-5510 Dollars and Cents Computing Applications EN
+  folder: PC-140x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 115
+  text: good
+  method: pdftotext
+EL-5510-PC-1421-INSTRUCTION-MANUAL-EN:
+  path: SC61860/PC-140x/EL-5510_PC-1421_Instruction_Manual_EN.pdf
+  title: EL-5510 PC-1421 Instruction Manual EN
+  folder: PC-140x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 216
+  text: good
+  method: pdftotext+tesseract
+ELECTRELIC-SC61860-SC62015-PART1-JP:
+  path: SC61860/CPU-and-General/web/electrelic_SC61860_SC62015_part1_JP.html
+  title: electrelic SC61860 SC62015 part1 JP
+  folder: CPU-and-General
+  kind: web
+  lang: jpn
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+ELECTRELIC-SC61860-SC62015-PART3-JP:
+  path: SC61860/CPU-and-General/web/electrelic_SC61860_SC62015_part3_JP.html
+  title: electrelic SC61860 SC62015 part3 JP
+  folder: CPU-and-General
+  kind: web
+  lang: jpn
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+FFXX68-EXTROM08:
+  path: SC61860/PC-140x/web/ffxx68_pc1403_ROM_disassembly/extrom08.asm
+  title: extrom08
+  folder: PC-140x
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: copy
+FFXX68-EXTROM09:
+  path: SC61860/PC-140x/web/ffxx68_pc1403_ROM_disassembly/extrom09.asm
+  title: extrom09
+  folder: PC-140x
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: copy
+FFXX68-INTROM:
+  path: SC61860/PC-140x/web/ffxx68_pc1403_ROM_disassembly/introm.asm
+  title: introm
+  folder: PC-140x
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: copy
+FFXX68-LCD-OUTPUT:
+  path: SC61860/PC-140x/web/ffxx68_pc1403_ROM_disassembly/LCD_output.txt
+  title: LCD output
+  folder: PC-140x
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: copy
+FISCHEL-1401-SH:
+  path: SC61860/PC-140x/PC-1401_PC-1402_Systemhandbuch_Fischel_1984_DE.pdf
+  title: PC-1401 PC-1402 Systemhandbuch Fischel 1984 DE
+  folder: PC-140x
+  kind: document
+  lang: deu
+  origin: ''
+  pages: 113
+  text: good
+  method: pdftotext+tesseract
+FLATLIB-POKECOMGO-AND-SC61860-JP:
+  path: SC61860/CPU-and-General/web/flatlib_PokecomGo_and_SC61860_JP.html
+  title: flatlib PokecomGo and SC61860 JP
+  folder: CPU-and-General
+  kind: web
+  lang: jpn
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+GLLM-FR:
+  path: SC61860/CPU-and-General/Le_Grand_Livre_du_Langage_Machine_SHARP_PC_1245-1475_FR.pdf
+  title: Le Grand Livre du Langage Machine SHARP PC 1245-1475 FR
+  folder: CPU-and-General
+  kind: document
+  lang: fra
+  origin: ''
+  pages: 123
+  text: good
+  method: pdftotext+tesseract
+GYMFAN-1876-SHARP-ASM-DE:
+  path: SC61860/PC-1350-1360/web/gymfan/.!1876!sharp-asm_de.html
+  title: .!1876!sharp-asm de
+  folder: PC-1350-1360
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: none
+  method: html
+GYMFAN-SHARP-ASM-DE:
+  path: SC61860/PC-1350-1360/web/gymfan/sharp-asm_de.html
+  title: sharp-asm de
+  folder: PC-1350-1360
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: none
+  method: html
+GYMFAN-SHARP-ASM-E:
+  path: SC61860/PC-1350-1360/web/gymfan/sharp-asm_e.html
+  title: sharp-asm e
+  folder: PC-1350-1360
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: none
+  method: html
+GYMFAN-SHARP-BASIC-DE:
+  path: SC61860/PC-1350-1360/web/gymfan/sharp-basic_de.html
+  title: sharp-basic de
+  folder: PC-1350-1360
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+GYMFAN-SHARP-BASIC-E:
+  path: SC61860/PC-1350-1360/web/gymfan/sharp-basic_e.html
+  title: sharp-basic e
+  folder: PC-1350-1360
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+GYMFAN-SHARP-DATENUEBERTRAGUNG-DE:
+  path: SC61860/PC-1350-1360/web/gymfan/sharp-datenuebertragung_de.html
+  title: sharp-datenuebertragung de
+  folder: PC-1350-1360
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+GYMFAN-SHARP-DATENUEBERTRAGUNG-E:
+  path: SC61860/PC-1350-1360/web/gymfan/sharp-datenuebertragung_e.html
+  title: sharp-datenuebertragung e
+  folder: PC-1350-1360
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+GYMFAN-SHARP-MONITOR-DE:
+  path: SC61860/PC-1350-1360/web/gymfan/sharp-monitor_de.html
+  title: sharp-monitor de
+  folder: PC-1350-1360
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+GYMFAN-SHARP-MONITOR-E:
+  path: SC61860/PC-1350-1360/web/gymfan/sharp-monitor_e.html
+  title: sharp-monitor e
+  folder: PC-1350-1360
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+GYMFAN-SHARP-PC1350-PC1360-DE:
+  path: SC61860/PC-1350-1360/web/gymfan/sharp-pc1350-pc1360_de.html
+  title: sharp-pc1350-pc1360 de
+  folder: PC-1350-1360
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+GYMFAN-SHARP-PC1350-PC1360-E:
+  path: SC61860/PC-1350-1360/web/gymfan/sharp-pc1350-pc1360_e.html
+  title: sharp-pc1350-pc1360 e
+  folder: PC-1350-1360
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+HENKEL-ML-DE:
+  path: SC61860/CPU-and-General/Einfuehrung_in_die_Maschinensprache_Henkel_Fischel_DE.pdf
+  title: Einfuehrung in die Maschinensprache Henkel Fischel DE
+  folder: CPU-and-General
+  kind: document
+  lang: deu
+  origin: ''
+  pages: 55
+  text: good
+  method: pdftotext+tesseract
+HENKEL-ML-EN:
+  path: SC61860/CPU-and-General/Introduction_to_Machine_Language_Henkel_Fischel_EN.pdf
+  title: Introduction to Machine Language Henkel Fischel EN
+  folder: CPU-and-General
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 55
+  text: good
+  method: pdftotext+tesseract
+HOPTO-ISA:
+  path: SC61860/CPU-and-General/SC61860_Instruction_Set_v1.11_2014_(basic.hopto.org).pdf
+  title: SC61860 Instruction Set v1.11 2014 (basic.hopto.org)
+  folder: CPU-and-General
+  kind: document
+  lang: eng
+  origin: http://basic.hopto.org/basic/manual/Nemonicos%20SC61860.pdf
+  pages: 9
+  text: good
+  method: pdftotext
+HRAST-1403-NOTES:
+  path: SC61860/PC-140x/PC-1403_Notes_HrastProgrammer_1987_handwritten.pdf
+  title: PC-1403 Notes HrastProgrammer 1987 handwritten
+  folder: PC-140x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 30
+  text: good
+  method: pdftotext+tesseract
+JAPANESE-DIGIHORI-BLOG-POKECOMGO-PC1360:
+  path: SC61860/PC-1350-1360/web/japanese/digihori_blog_pokecomgo_pc1360.html
+  title: digihori blog pokecomgo pc1360
+  folder: PC-1350-1360
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+JAPANESE-DIGIHORI-PC-1360-1360K-KANJI-ROM:
+  path: SC61860/PC-1350-1360/web/japanese/digihori_PC-1360_1360K_kanji_rom.html
+  title: digihori PC-1360 1360K kanji rom
+  folder: PC-1350-1360
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+JAPANESE-DIGIHORI-ROM-IMAGE-HOWTO:
+  path: SC61860/PC-1350-1360/web/japanese/digihori_rom_image_howto.html
+  title: digihori rom image howto
+  folder: PC-1350-1360
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+JAPANESE-HT-DEKO-PC-1350-TSUKAIKATA:
+  path: SC61860/PC-1350-1360/web/japanese/ht-deko_PC-1350_tsukaikata.html
+  title: ht-deko PC-1350 tsukaikata
+  folder: PC-1350-1360
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+JAPANESE-LUCKLEO-PC1350-BASIC-REFERENCE-JP:
+  path: SC61860/PC-1350-1360/web/japanese/luckleo_pc1350_basic_reference_jp.html
+  title: luckleo pc1350 basic reference jp
+  folder: PC-1350-1360
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+JAPANESE-LUCKLEO-PC1350-MANUAL-JP:
+  path: SC61860/PC-1350-1360/web/japanese/luckleo_pc1350_manual_jp.html
+  title: luckleo pc1350 manual jp
+  folder: PC-1350-1360
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+JAPANESE-POCKETGRIFFON-PC1360-EMULATOR:
+  path: SC61860/PC-1350-1360/web/japanese/pocketgriffon_pc1360_emulator.html
+  title: pocketgriffon pc1360 emulator
+  folder: PC-1350-1360
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+JAPANESE-RETROPC-OHISHI-PC1360K:
+  path: SC61860/PC-1350-1360/web/japanese/retropc_ohishi_pc1360k.html
+  title: retropc ohishi pc1360k
+  folder: PC-1350-1360
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+KAINKA-HW:
+  path: SC61860/CPU-and-General/Hardware-Erweiterungen_fuer_Sharp-Taschencomputer_Kainka_Franzis_DE.pdf
+  title: Hardware-Erweiterungen fuer Sharp-Taschencomputer Kainka Franzis DE
+  folder: CPU-and-General
+  kind: document
+  lang: deu
+  origin: ''
+  pages: 114
+  text: good
+  method: pdftotext
+KURZANLEITUNG-PC-1360-1350-1403-1475-E500-LEHMAY:
+  path: SC61860/PC-140x/Kurzanleitung_PC-1360_1350_1403_1475_E500_Lehmayr_DE.pdf
+  title: Kurzanleitung PC-1360 1350 1403 1475 E500 Lehmayr DE
+  folder: PC-140x
+  kind: document
+  lang: deu
+  origin: ''
+  pages: 10
+  text: good
+  method: tesseract
+LAUE-1403-SH:
+  path: Andere/Sharp-PC-1403-Systemhandbuch-Ingo-Laue-Fischel-1987-6970.pdf
+  title: Sharp-PC-1403-Systemhandbuch-Ingo-Laue-Fischel-1987-6970
+  folder: Andere
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 115
+  text: good
+  method: pdftotext+tesseract
+LEHMAYR-1401-ROM:
+  path: SC61860/PC-140x/PC-1401_ROM-Routinen_Lehmayr_DE.pdf
+  title: PC-1401 ROM-Routinen Lehmayr DE
+  folder: PC-140x
+  kind: document
+  lang: deu
+  origin: ''
+  pages: 3
+  text: good
+  method: pdftotext
+LEHMAYR-E-BOOKS:
+  path: SC61860/CPU-and-General/web/lehmayr_PC-1360/e_books.htm
+  title: e books
+  folder: CPU-and-General
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+LEHMAYR-E-SOFTWARE:
+  path: SC61860/CPU-and-General/web/lehmayr_PC-1360/e_software.htm
+  title: e software
+  folder: CPU-and-General
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+LEHMAYR-PC-1360-E-CONNECT:
+  path: SC61860/CPU-and-General/web/lehmayr_PC-1360/PC-1360_e_connect.htm
+  title: PC-1360 e connect
+  folder: CPU-and-General
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+LEHMAYR-PC-1360-E-HARDWARE:
+  path: SC61860/CPU-and-General/web/lehmayr_PC-1360/PC-1360_e_hardware.htm
+  title: PC-1360 e hardware
+  folder: CPU-and-General
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+LEHMAYR-PC-1360-E-INDEX:
+  path: SC61860/CPU-and-General/web/lehmayr_PC-1360/PC-1360_e_index.htm
+  title: PC-1360 e index
+  folder: CPU-and-General
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+LEHMAYR-PC-1360-E-INTERFACES:
+  path: SC61860/CPU-and-General/web/lehmayr_PC-1360/PC-1360_e_interfaces.htm
+  title: PC-1360 e interfaces
+  folder: CPU-and-General
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+LEHMAYR-PC-1360-E-MANUALS-ML:
+  path: SC61860/CPU-and-General/web/lehmayr_PC-1360/PC-1360_e_Manuals_ml.htm
+  title: PC-1360 e Manuals ml
+  folder: CPU-and-General
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: none
+  method: html
+LEHMAYR-PC-1360-E-RAM:
+  path: SC61860/CPU-and-General/web/lehmayr_PC-1360/PC-1360_e_ram.htm
+  title: PC-1360 e ram
+  folder: CPU-and-General
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+LEHMAYR-PC-1360-E-TECH:
+  path: SC61860/CPU-and-General/web/lehmayr_PC-1360/PC-1360_e_tech.htm
+  title: PC-1360 e tech
+  folder: CPU-and-General
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+LEHMAYR-SC61860:
+  path: SC61860/CPU-and-General/SC61860_Maschinensprache_Uebersicht_Lehmayr_DE.pdf
+  title: SC61860 Maschinensprache Uebersicht Lehmayr DE
+  folder: CPU-and-General
+  kind: document
+  lang: deu
+  origin: ''
+  pages: 12
+  text: good
+  method: pdftotext+tesseract
+LEHR-UND-UEBUNGSBUCH-PC-1246-PC-1251-PC-1260-PC:
+  path: SC61860/PC-125x-126x/Lehr-und-Uebungsbuch_PC-1246_PC-1251_PC-1260_PC-1350_PC-1401_DE.pdf
+  title: Lehr-und-Uebungsbuch PC-1246 PC-1251 PC-1260 PC-1350 PC-1401 DE
+  folder: PC-125x-126x
+  kind: document
+  lang: deu
+  origin: ''
+  pages: 123
+  text: good
+  method: pdftotext+tesseract
+LORDINATEUR-DE-POCHE-09-1982-11:
+  path: SC61860/PC-125x-126x/Magazine_LOrdinateur_de_poche/LOrdinateur_de_poche_09_1982-11.pdf
+  title: LOrdinateur de poche 09 1982-11
+  folder: PC-125x-126x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 76
+  text: good
+  method: pdftotext
+LORDINATEUR-DE-POCHE-12-1983-04:
+  path: SC61860/PC-125x-126x/Magazine_LOrdinateur_de_poche/LOrdinateur_de_poche_12_1983-04.pdf
+  title: LOrdinateur de poche 12 1983-04
+  folder: PC-125x-126x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 68
+  text: good
+  method: pdftotext
+LORDINATEUR-DE-POCHE-13-1983-05:
+  path: SC61860/PC-125x-126x/Magazine_LOrdinateur_de_poche/LOrdinateur_de_poche_13_1983-05.pdf
+  title: LOrdinateur de poche 13 1983-05
+  folder: PC-125x-126x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 76
+  text: good
+  method: pdftotext+tesseract
+LORDINATEUR-DE-POCHE-14-1983-06:
+  path: SC61860/PC-125x-126x/Magazine_LOrdinateur_de_poche/LOrdinateur_de_poche_14_1983-06.pdf
+  title: LOrdinateur de poche 14 1983-06
+  folder: PC-125x-126x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 72
+  text: good
+  method: pdftotext+tesseract
+LORDINATEUR-DE-POCHE-16-1983-09:
+  path: SC61860/PC-125x-126x/Magazine_LOrdinateur_de_poche/LOrdinateur_de_poche_16_1983-09.pdf
+  title: LOrdinateur de poche 16 1983-09
+  folder: PC-125x-126x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 72
+  text: good
+  method: pdftotext+tesseract
+LORDINATEUR-DE-POCHE-18-1983-11:
+  path: SC61860/PC-125x-126x/Magazine_LOrdinateur_de_poche/LOrdinateur_de_poche_18_1983-11.pdf
+  title: LOrdinateur de poche 18 1983-11
+  folder: PC-125x-126x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 60
+  text: good
+  method: pdftotext+tesseract
+LORDINATEUR-DE-POCHE-20-1984-01:
+  path: SC61860/PC-125x-126x/Magazine_LOrdinateur_de_poche/LOrdinateur_de_poche_20_1984-01.pdf
+  title: LOrdinateur de poche 20 1984-01
+  folder: PC-125x-126x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 58
+  text: good
+  method: pdftotext
+MAMO-POKECON-MACHINE-LANGUAGE-NYUMON-REVIEW-JP:
+  path: SC61860/CPU-and-General/web/mamo_Pokecon_Machine_Language_Nyumon_review_JP.html
+  title: mamo Pokecon Machine Language Nyumon review JP
+  folder: CPU-and-General
+  kind: web
+  lang: jpn
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+OM-1401-EN:
+  path: SC61860/PC-140x/PC-1401_PC-1402_Instruction_Manual_EN.pdf
+  title: PC-1401 PC-1402 Instruction Manual EN
+  folder: PC-140x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 258
+  text: good
+  method: pdftotext+tesseract
+OM-1403-EN:
+  path: SC61860/PC-140x/PC-1403_Operation_Manual_EN.pdf
+  title: PC-1403 Operation Manual EN
+  folder: PC-140x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 252
+  text: good
+  method: pdftotext+tesseract
+OSAMUS-ISA:
+  path: SC61860/CPU-and-General/web/osamus_ESR-H_instruction_set_JP_(archived).html
+  title: osamus ESR-H instruction set JP (archived)
+  folder: CPU-and-General
+  kind: web
+  lang: jpn
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+PC-1245-OPERATION-MANUAL-EN:
+  path: SC61860/PC-125x-126x/PC-1245_Operation_Manual_EN.pdf
+  title: PC-1245 Operation Manual EN
+  folder: PC-125x-126x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 212
+  text: good
+  method: pdftotext+tesseract
+PC-1245-TORIATSUKAI-SETSUMEISHO-1983-JP:
+  path: SC61860/PC-125x-126x/PC-1245_Toriatsukai-Setsumeisho_1983_JP.pdf
+  title: PC-1245 Toriatsukai-Setsumeisho 1983 JP
+  folder: PC-125x-126x
+  kind: document
+  lang: jpn
+  origin: ''
+  pages: 153
+  text: good
+  method: pdftotext+tesseract
+PC-1246-PC-1247-BROCHURE:
+  path: SC61860/PC-125x-126x/PC-1246_PC-1247_Brochure.pdf
+  title: PC-1246 PC-1247 Brochure
+  folder: PC-125x-126x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 2
+  text: good
+  method: pdftotext
+PC-1246-PC-1247-SERVICE-MANUAL:
+  path: SC61860/PC-125x-126x/PC-1246_PC-1247_Service_Manual.pdf
+  title: PC-1246 PC-1247 Service Manual
+  folder: PC-125x-126x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 14
+  text: good
+  method: pdftotext+tesseract
+PC-1246S-BEDIENUNGSANLEITUNG-DE:
+  path: SC61860/PC-125x-126x/PC-1246S_Bedienungsanleitung_DE.pdf
+  title: PC-1246S Bedienungsanleitung DE
+  folder: PC-125x-126x
+  kind: document
+  lang: deu
+  origin: ''
+  pages: 240
+  text: good
+  method: pdftotext+tesseract
+PC-1246S-BROCHURE:
+  path: SC61860/PC-125x-126x/PC-1246S_Brochure.pdf
+  title: PC-1246S Brochure
+  folder: PC-125x-126x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: pdftotext
+PC-1246S-PC-1248-OPERATION-MANUAL-EN:
+  path: SC61860/PC-125x-126x/PC-1246S_PC-1248_Operation_Manual_EN.pdf
+  title: PC-1246S PC-1248 Operation Manual EN
+  folder: PC-125x-126x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 212
+  text: good
+  method: pdftotext+tesseract
+PC-1247-BEDIENUNGSANLEITUNG-DE:
+  path: SC61860/PC-125x-126x/PC-1247_Bedienungsanleitung_DE.pdf
+  title: PC-1247 Bedienungsanleitung DE
+  folder: PC-125x-126x
+  kind: document
+  lang: deu
+  origin: ''
+  pages: 250
+  text: good
+  method: pdftotext+tesseract
+PC-1248-SERVICE-MANUAL:
+  path: SC61860/PC-125x-126x/PC-1248_Service_Manual.pdf
+  title: PC-1248 Service Manual
+  folder: PC-125x-126x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 7
+  text: good
+  method: pdftotext
+PC-1250-BROCHURE:
+  path: SC61860/PC-125x-126x/PC-1250_Brochure.pdf
+  title: PC-1250 Brochure
+  folder: PC-125x-126x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 6
+  text: good
+  method: pdftotext
+PC-1250-CE-125-APPLICATION-SOFTWARE-PROGRAM-EXAM:
+  path: SC61860/PC-125x-126x/PC-1250_CE-125_Application_Software_Program_Examples_EN.pdf
+  title: PC-1250 CE-125 Application Software Program Examples EN
+  folder: PC-125x-126x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 108
+  text: good
+  method: pdftotext+tesseract
+PC-1250A-BROCHURE:
+  path: SC61860/PC-125x-126x/PC-1250A_Brochure.pdf
+  title: PC-1250A Brochure
+  folder: PC-125x-126x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 6
+  text: good
+  method: pdftotext
+PC-1251-OPERATION-MANUAL-EN:
+  path: SC61860/PC-125x-126x/PC-1251_Operation_Manual_EN.pdf
+  title: PC-1251 Operation Manual EN
+  folder: PC-125x-126x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 230
+  text: good
+  method: pdftotext+tesseract
+PC-1251H-PC-1252H-TECHNICAL-MANUAL-JP:
+  path: SC61860/PC-125x-126x/PC-1251H_PC-1252H_Technical_Manual_JP.pdf
+  title: PC-1251H PC-1252H Technical Manual JP
+  folder: PC-125x-126x
+  kind: document
+  lang: jpn
+  origin: ''
+  pages: 8
+  text: good
+  method: pdftotext
+PC-1252H-SHARPPOCKETCOMPUTERS:
+  path: SC61860/PC-125x-126x/web/PC-1252H_sharppocketcomputers.md
+  title: PC-1252H sharppocketcomputers
+  folder: PC-125x-126x
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: copy
+PC-1260-BROCHURE:
+  path: SC61860/PC-125x-126x/PC-1260_Brochure.pdf
+  title: PC-1260 Brochure
+  folder: PC-125x-126x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 4
+  text: good
+  method: pdftotext
+PC-1260-INSTRUCTION-MANUAL:
+  path: Andere/PC-1260_Instruction_Manual.pdf
+  title: PC-1260 Instruction Manual
+  folder: Andere
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 296
+  text: good
+  method: tesseract
+PC-1260-MANUAL-EN:
+  path: Andere/PC-1260-manual-EN.pdf
+  title: PC-1260-manual-EN
+  folder: Andere
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 296
+  text: good
+  method: tesseract
+PC-1260-PC-1261-BEDIENUNGSANLEITUNG-DE-POCKEMUL:
+  path: SC61860/PC-125x-126x/PC-1260_PC-1261_Bedienungsanleitung_DE_pockemul.pdf
+  title: PC-1260 PC-1261 Bedienungsanleitung DE pockemul
+  folder: PC-125x-126x
+  kind: document
+  lang: deu
+  origin: ''
+  pages: 257
+  text: good
+  method: pdftotext+tesseract
+PC-1260-PC-1261-MODE-D-EMPLOI-FR-LITE:
+  path: SC61860/PC-125x-126x/PC-1260_PC-1261_Mode_d_emploi_FR_lite.pdf
+  title: PC-1260 PC-1261 Mode d emploi FR lite
+  folder: PC-125x-126x
+  kind: document
+  lang: fra
+  origin: ''
+  pages: 225
+  text: good
+  method: pdftotext+tesseract
+PC-1261-BEDIENUNGSANLEITUNG-DE:
+  path: SC61860/PC-125x-126x/PC-1261_Bedienungsanleitung_DE.pdf
+  title: PC-1261 Bedienungsanleitung DE
+  folder: PC-125x-126x
+  kind: document
+  lang: deu
+  origin: ''
+  pages: 256
+  text: good
+  method: pdftotext+tesseract
+PC-1261-BROCHURE:
+  path: SC61860/PC-125x-126x/PC-1261_Brochure.pdf
+  title: PC-1261 Brochure
+  folder: PC-125x-126x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 4
+  text: good
+  method: pdftotext
+PC-1262-BROCHURE:
+  path: SC61860/PC-125x-126x/PC-1262_Brochure.pdf
+  title: PC-1262 Brochure
+  folder: PC-125x-126x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 4
+  text: good
+  method: pdftotext
+PC-1350-BEDIENUNGSANLEITUNG-DE:
+  path: SC61860/PC-1350-1360/PC-1350_Bedienungsanleitung_DE.pdf
+  title: PC-1350 Bedienungsanleitung DE
+  folder: PC-1350-1360
+  kind: document
+  lang: deu
+  origin: archive.org manual_PC1350_OM_SHARP_D
+  pages: 274
+  text: good
+  method: pdftotext+tesseract
+PC-1350-BROCHURE:
+  path: SC61860/PC-1350-1360/PC-1350_Brochure.pdf
+  title: PC-1350 Brochure
+  folder: PC-1350-1360
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 4
+  text: good
+  method: pdftotext
+PC-1350-INSTRUCTION-MANUAL-EN:
+  path: SC61860/PC-1350-1360/PC-1350_Instruction_Manual_EN.pdf
+  title: PC-1350 Instruction Manual EN
+  folder: PC-1350-1360
+  kind: document
+  lang: eng
+  origin: archive.org sharp-pc-1350-instruction-manual
+  pages: 139
+  text: good
+  method: pdftotext+tesseract
+PC-1350-MODE-D-EMPLOI-FR:
+  path: SC61860/PC-1350-1360/PC-1350_Mode_d_emploi_FR.pdf
+  title: PC-1350 Mode d emploi FR
+  folder: PC-1350-1360
+  kind: document
+  lang: fra
+  origin: pockemul.com/wp-content/uploads/2021/03/PC1350_OM_FR.pdf
+  pages: 281
+  text: good
+  method: pdftotext+tesseract
+PC-1350-SERVICE-MANUAL-ALT-SCAN-29P:
+  path: SC61860/PC-1350-1360/PC-1350_Service_Manual_alt_scan_29p.pdf
+  title: PC-1350 Service Manual alt scan 29p
+  folder: PC-1350-1360
+  kind: document
+  lang: eng
+  origin: archive.org manual_PC1350_SM_SHARP_EN
+  pages: 29
+  text: good
+  method: pdftotext+tesseract
+PC-1360-BEDIENUNGSANLEITUNG-DE:
+  path: SC61860/PC-1350-1360/PC-1360_Bedienungsanleitung_DE.pdf
+  title: PC-1360 Bedienungsanleitung DE
+  folder: PC-1350-1360
+  kind: document
+  lang: deu
+  origin: archive.org manual_PC1360_OM_SHARP_DE
+  pages: 380
+  text: good
+  method: pdftotext+tesseract
+PC-1360-OPERATION-MANUAL-EN:
+  path: SC61860/PC-1350-1360/PC-1360_Operation_Manual_EN.pdf
+  title: PC-1360 Operation Manual EN
+  folder: PC-1350-1360
+  kind: document
+  lang: eng
+  origin: albillo.hpcalc.org/publications/SHARP%20Book%20-%20PC-1360%20Operation%20manual.pdf
+  pages: 354
+  text: good
+  method: pdftotext+tesseract
+PC-1360-SCHWEIZER-ARMEE-TOPORECHNER-121901-14:
+  path: SC61860/PC-1350-1360/PC-1360_Schweizer_Armee_TopoRechner_121901-14.pdf
+  title: PC-1360 Schweizer Armee TopoRechner 121901-14
+  folder: PC-1350-1360
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 28
+  text: good
+  method: pdftotext+tesseract
+PC-1360-SERVICE-MANUAL-ALT-SCAN-15P:
+  path: SC61860/PC-1350-1360/PC-1360_Service_Manual_alt_scan_15p.pdf
+  title: PC-1360 Service Manual alt scan 15p
+  folder: PC-1350-1360
+  kind: document
+  lang: eng
+  origin: archive.org manual_PC1360_SM_SHARP_EN
+  pages: 15
+  text: good
+  method: pdftotext
+PC-1401-PC-1402-TORIATSUKAI-SETSUMEISHO-JP-1984:
+  path: SC61860/PC-140x/PC-1401_PC-1402_Toriatsukai-Setsumeisho_JP_1984.pdf
+  title: PC-1401 PC-1402 Toriatsukai-Setsumeisho JP 1984
+  folder: PC-140x
+  kind: document
+  lang: jpn
+  origin: ''
+  pages: 265
+  text: good
+  method: pdftotext+tesseract
+PC-1403-MANUALE-DI-ISTRUZIONI-IT:
+  path: SC61860/PC-140x/PC-1403_Manuale_di_istruzioni_IT.pdf
+  title: PC-1403 Manuale di istruzioni IT
+  folder: PC-140x
+  kind: document
+  lang: ita
+  origin: ''
+  pages: 253
+  text: good
+  method: pdftotext+tesseract
+PC-1403-OPERATION-MANUAL-EN-POCKETCOMPUTERWORLD:
+  path: SC61860/PC-140x/PC-1403_Operation_Manual_EN_pocketcomputerworld.pdf
+  title: PC-1403 Operation Manual EN pocketcomputerworld
+  folder: PC-140x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 252
+  text: good
+  method: pdftotext+tesseract
+PC-1421-OPERATION-MANUAL-EN:
+  path: SC61860/PC-140x/PC-1421_Operation_Manual_EN.pdf
+  title: PC-1421 Operation Manual EN
+  folder: PC-140x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 292
+  text: good
+  method: pdftotext+tesseract
+PC-1425-MODE-D-EMPLOI-FR:
+  path: SC61860/PC-140x/PC-1425_Mode_d_emploi_FR.pdf
+  title: PC-1425 Mode d emploi FR
+  folder: PC-140x
+  kind: document
+  lang: fra
+  origin: ''
+  pages: 171
+  text: good
+  method: pdftotext+tesseract
+PC-1445-CASL-KAPITEL2-JP:
+  path: SC61860/PC-140x/PC-1445_CASL_Kapitel2_JP.pdf
+  title: PC-1445 CASL Kapitel2 JP
+  folder: PC-140x
+  kind: document
+  lang: jpn
+  origin: ''
+  pages: 50
+  text: good
+  method: pdftotext+tesseract
+PC-1460-OPERATION-MANUAL-EN:
+  path: SC61860/PC-140x/PC-1460_Operation_Manual_EN.pdf
+  title: PC-1460 Operation Manual EN
+  folder: PC-140x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 354
+  text: good
+  method: pdftotext+tesseract
+PC-2500-COMMAID-LEAFLET:
+  path: SC61860/PC-1350-1360/PC-2500_CommAid_Leaflet.jpg
+  title: PC-2500 CommAid Leaflet
+  folder: PC-1350-1360
+  kind: document
+  lang: eng
+  origin: archive.org sharp-pc-2500-commaid
+  pages: 1
+  text: none
+  method: image
+PC-2500-INSTRUCTION-MANUAL-EN:
+  path: SC61860/PC-1350-1360/PC-2500_Instruction_Manual_EN.pdf
+  title: PC-2500 Instruction Manual EN
+  folder: PC-1350-1360
+  kind: document
+  lang: eng
+  origin: archive.org pc-2500-manual
+  pages: 364
+  text: good
+  method: pdftotext
+PC1262-OM-DE:
+  path: Andere/PC1262_OM_DE.pdf
+  title: PC1262 OM DE
+  folder: Andere
+  kind: document
+  lang: deu
+  origin: ''
+  pages: 257
+  text: good
+  method: pdftotext
+PC14XX-INTERNALS:
+  path: SC61860/PC-140x/PC-14xx_Internals_Highlights_compiled.docx
+  title: PC-14xx Internals Highlights compiled
+  folder: PC-140x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: textutil
+PCN-ISSUE-24:
+  path: SC61860/CPU-and-General/Pocket-Computer-Newsletter/PCN_Issue_24.pdf
+  title: PCN Issue 24
+  folder: CPU-and-General
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 8
+  text: good
+  method: pdftotext
+PCN-ISSUE-26:
+  path: SC61860/CPU-and-General/Pocket-Computer-Newsletter/PCN_Issue_26.pdf
+  title: PCN Issue 26
+  folder: CPU-and-General
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 8
+  text: good
+  method: pdftotext
+PCN-ISSUE-37:
+  path: SC61860/CPU-and-General/Pocket-Computer-Newsletter/PCN_Issue_37.pdf
+  title: PCN Issue 37
+  folder: CPU-and-General
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 8
+  text: good
+  method: pdftotext
+PCN-ISSUE-38:
+  path: SC61860/CPU-and-General/Pocket-Computer-Newsletter/PCN_Issue_38.pdf
+  title: PCN Issue 38
+  folder: CPU-and-General
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 8
+  text: good
+  method: pdftotext
+PCN-ISSUE-39:
+  path: SC61860/CPU-and-General/Pocket-Computer-Newsletter/PCN_Issue_39.pdf
+  title: PCN Issue 39
+  folder: CPU-and-General
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 8
+  text: good
+  method: pdftotext
+PCN-ISSUE-40:
+  path: SC61860/CPU-and-General/Pocket-Computer-Newsletter/PCN_Issue_40.pdf
+  title: PCN Issue 40
+  folder: CPU-and-General
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 8
+  text: good
+  method: pdftotext
+PCN-ISSUE-42:
+  path: SC61860/CPU-and-General/Pocket-Computer-Newsletter/PCN_Issue_42.pdf
+  title: PCN Issue 42
+  folder: CPU-and-General
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 8
+  text: good
+  method: pdftotext
+PCN-ISSUE-43:
+  path: SC61860/CPU-and-General/Pocket-Computer-Newsletter/PCN_Issue_43.pdf
+  title: PCN Issue 43
+  folder: CPU-and-General
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 8
+  text: good
+  method: pdftotext
+POCKEMUL-LC-3-COMPILER-PC-1261-PC-1262:
+  path: SC61860/PC-125x-126x/web/PockEmul_LC-3_Compiler_PC-1261_PC-1262.md
+  title: PockEmul LC-3 Compiler PC-1261 PC-1262
+  folder: PC-125x-126x
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: copy
+POCKEMUL-PC-1251-HIDDEN-INSTRUCTIONS-1-FR:
+  path: SC61860/PC-125x-126x/web/PockEmul_PC-1251_hidden_instructions_1_FR.md
+  title: PockEmul PC-1251 hidden instructions 1 FR
+  folder: PC-125x-126x
+  kind: web
+  lang: fra
+  origin: ''
+  pages: 1
+  text: good
+  method: copy
+POCKEMUL-PC-1251-HIDDEN-INSTRUCTIONS-2-FR:
+  path: SC61860/PC-125x-126x/web/PockEmul_PC-1251_hidden_instructions_2_FR.md
+  title: PockEmul PC-1251 hidden instructions 2 FR
+  folder: PC-125x-126x
+  kind: web
+  lang: fra
+  origin: ''
+  pages: 1
+  text: good
+  method: copy
+POCKEMUL-PC-1251-ROM-INSTRUCTION-DETAIL-FR:
+  path: SC61860/PC-125x-126x/web/PockEmul_PC-1251_ROM_instruction_detail_FR.md
+  title: PockEmul PC-1251 ROM instruction detail FR
+  folder: PC-125x-126x
+  kind: web
+  lang: fra
+  origin: ''
+  pages: 1
+  text: good
+  method: copy
+POCKEMUL-SC61860-BUG-SINCE-25-YEARS:
+  path: SC61860/PC-125x-126x/web/PockEmul_SC61860_bug_since_25_years.md
+  title: PockEmul SC61860 bug since 25 years
+  folder: PC-125x-126x
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: copy
+POCKET-FREE-FR-CE-201M-E:
+  path: SC61860/PC-1350-1360/web/pocket.free.fr/ce-201m_e.html
+  title: ce-201m e
+  folder: PC-1350-1360
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: none
+  method: html
+POCKET-FREE-FR-CE-202M-E:
+  path: SC61860/PC-1350-1360/web/pocket.free.fr/ce-202m_e.html
+  title: ce-202m e
+  folder: PC-1350-1360
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: none
+  method: html
+POCKET-FREE-FR-CE-203M-E:
+  path: SC61860/PC-1350-1360/web/pocket.free.fr/ce-203m_e.html
+  title: ce-203m e
+  folder: PC-1350-1360
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: none
+  method: html
+POCKET-FREE-FR-CE-212M-E:
+  path: SC61860/PC-1350-1360/web/pocket.free.fr/ce-212m_e.html
+  title: ce-212m e
+  folder: PC-1350-1360
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: none
+  method: html
+POCKET-FREE-FR-CE-2H16M-E:
+  path: SC61860/PC-1350-1360/web/pocket.free.fr/ce-2h16m_e.html
+  title: ce-2h16m e
+  folder: PC-1350-1360
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: none
+  method: html
+POCKET-FREE-FR-CE-2H32M-E:
+  path: SC61860/PC-1350-1360/web/pocket.free.fr/ce-2h32m_e.html
+  title: ce-2h32m e
+  folder: PC-1350-1360
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: none
+  method: html
+POCKET-FREE-FR-PC-1350-E:
+  path: SC61860/PC-1350-1360/web/pocket.free.fr/pc-1350_e.html
+  title: pc-1350 e
+  folder: PC-1350-1360
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+POCKET-FREE-FR-PC-1360-E:
+  path: SC61860/PC-1350-1360/web/pocket.free.fr/pc-1360_e.html
+  title: pc-1360 e
+  folder: PC-1350-1360
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+POCKET-FREE-FR-PC-1360K-E:
+  path: SC61860/PC-1350-1360/web/pocket.free.fr/pc-1360k_e.html
+  title: pc-1360k e
+  folder: PC-1350-1360
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+POCKET-FREE-FR-PC-1365-E:
+  path: SC61860/PC-1350-1360/web/pocket.free.fr/pc-1365_e.html
+  title: pc-1365 e
+  folder: PC-1350-1360
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+POCKET-FREE-FR-PC-1365K-E:
+  path: SC61860/PC-1350-1360/web/pocket.free.fr/pc-1365k_e.html
+  title: pc-1365k e
+  folder: PC-1350-1360
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+POCKET-FREE-FR-PC-2500-E:
+  path: SC61860/PC-1350-1360/web/pocket.free.fr/pc-2500_e.html
+  title: pc-2500 e
+  folder: PC-1350-1360
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+POCKETTOOLS-DE:
+  path: SC61860/CPU-and-General/PocketTools_2.1_Handbuch_DE_Muecker.pdf
+  title: PocketTools 2.1 Handbuch DE Muecker
+  folder: CPU-and-General
+  kind: document
+  lang: deu
+  origin: ''
+  pages: 51
+  text: good
+  method: pdftotext
+POCKETTOOLS-EN:
+  path: SC61860/CPU-and-General/PocketTools_2.1_Manual_EN_Muecker.pdf
+  title: PocketTools 2.1 Manual EN Muecker
+  folder: CPU-and-General
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 47
+  text: good
+  method: pdftotext
+POCKETTOOLS-HOMEPAGE-PEIL-PARTNER-ARCHIVED:
+  path: SC61860/CPU-and-General/web/PocketTools_homepage_peil-partner_(archived).html
+  title: PocketTools homepage peil-partner (archived)
+  folder: CPU-and-General
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+POKECON-URAWAZA-DAIJITEN-AOKI-1995-JP-UTF8:
+  path: SC61860/CPU-and-General/web/Pokecon_Urawaza_Daijiten_Aoki_1995_JP_utf8.txt
+  title: Pokecon Urawaza Daijiten Aoki 1995 JP utf8
+  folder: CPU-and-General
+  kind: web
+  lang: jpn
+  origin: ''
+  pages: 1
+  text: good
+  method: copy
+QIITA-HT-DEKO-DELPHI-SC61860-JP:
+  path: SC61860/CPU-and-General/web/qiita_ht_deko_Delphi_SC61860_JP.html
+  title: qiita ht deko Delphi SC61860 JP
+  folder: CPU-and-General
+  kind: web
+  lang: jpn
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+RADOVANH-SC61860-MEMMAP:
+  path: SC61860/PC-140x/web/radovanh_sc61860-memmap.html
+  title: radovanh sc61860-memmap
+  folder: PC-140x
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+RSWARTZ-PC-1404G-1405G:
+  path: SC61860/PC-140x/web/rswartz_PC-1404G_1405G.md
+  title: rswartz PC-1404G 1405G
+  folder: PC-140x
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: copy
+SARETZ-1350-SPB-A:
+  path: SC61860/PC-1350-1360/PC-1350_1450_2500_System-und-Programmbuch_Saretz_BeckerPartner_DE_PartA.pdf
+  title: PC-1350 1450 2500 System-und-Programmbuch Saretz BeckerPartner DE PartA
+  folder: PC-1350-1360
+  kind: document
+  lang: deu
+  origin: ''
+  pages: 200
+  text: good
+  method: pdftotext+tesseract
+SARETZ-1350-SPB-B:
+  path: SC61860/PC-1350-1360/PC-1350_1450_2500_System-und-Programmbuch_Saretz_BeckerPartner_DE_PartB.pdf
+  title: PC-1350 1450 2500 System-und-Programmbuch Saretz BeckerPartner DE PartB
+  folder: PC-1350-1360
+  kind: document
+  lang: deu
+  origin: ''
+  pages: 236
+  text: good
+  method: pdftotext+tesseract
+SCHULZE-1403-SPB:
+  path: SC61860/PC-140x/PC-1403_PC-1404_System-und-Programmbuch_Schulze_BeckerPartner_DE.pdf
+  title: PC-1403 PC-1404 System-und-Programmbuch Schulze BeckerPartner DE
+  folder: PC-140x
+  kind: document
+  lang: deu
+  origin: ''
+  pages: 282
+  text: good
+  method: pdftotext+tesseract
+SEIKO-MTP201-PRINTER-TECHNICAL-REFERENCE-CE-125:
+  path: SC61860/PC-125x-126x/Seiko_MTP201_Printer_Technical_Reference_CE-125.pdf
+  title: Seiko MTP201 Printer Technical Reference CE-125
+  folder: PC-125x-126x
+  kind: document
+  lang: eng
+  origin: github.com/number42net/sharp-pc1251
+  pages: 52
+  text: good
+  method: pdftotext
+SHARP-1250A-TAPE:
+  path: SC61860/PC-125x-126x/PC-1250A_Tape_Format.pdf
+  title: PC-1250A Tape Format
+  folder: PC-125x-126x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 19
+  text: good
+  method: pdftotext
+SHARP-1260-TAPE:
+  path: SC61860/PC-125x-126x/PC-1260_PC-1261_Tape_Format.pdf
+  title: PC-1260 PC-1261 Tape Format
+  folder: PC-125x-126x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 18
+  text: good
+  method: pdftotext
+SHARP-1350-MLRM:
+  path: SC61860/PC-1350-1360/PC-1350_Machine_Language_Reference_Manual.pdf
+  title: PC-1350 Machine Language Reference Manual
+  folder: PC-1350-1360
+  kind: document
+  lang: eng
+  origin: https://www.cryptomuseum.com/pc/sharp/pc1350/files/PC1350_ML_EN.pdf (also pockemul.com/wp-content/uploads/2022/12/PC1350_ML_EN.pdf)
+  pages: 201
+  text: good
+  method: pdftotext+tesseract
+SHARP-S-BASIC-LANGUAGE-CHARACTERISTICS:
+  path: SC61860/PC-125x-126x/Sharp_S-BASIC_Language_Characteristics.pdf
+  title: Sharp S-BASIC Language Characteristics
+  folder: PC-125x-126x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 16
+  text: good
+  method: pdftotext
+SHARPER-CLUBZEITSCHRIFT-01-1986:
+  path: SC61860/PC-140x/Zeitschriften/Sharper_Clubzeitschrift_01_1986.pdf
+  title: Sharper Clubzeitschrift 01 1986
+  folder: PC-140x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 52
+  text: good
+  method: pdftotext+tesseract
+SHARPER-CLUBZEITSCHRIFT-01-1987:
+  path: SC61860/PC-140x/Zeitschriften/Sharper_Clubzeitschrift_01_1987.pdf
+  title: Sharper Clubzeitschrift 01 1987
+  folder: PC-140x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 52
+  text: good
+  method: pdftotext+tesseract
+SHARPER-CLUBZEITSCHRIFT-02-1986:
+  path: SC61860/PC-140x/Zeitschriften/Sharper_Clubzeitschrift_02_1986.pdf
+  title: Sharper Clubzeitschrift 02 1986
+  folder: PC-140x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 52
+  text: good
+  method: pdftotext
+SHARPER-CLUBZEITSCHRIFT-02-1987:
+  path: SC61860/PC-140x/Zeitschriften/Sharper_Clubzeitschrift_02_1987.pdf
+  title: Sharper Clubzeitschrift 02 1987
+  folder: PC-140x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 56
+  text: good
+  method: pdftotext
+SHARPER-CLUBZEITSCHRIFT-03-1987:
+  path: SC61860/PC-140x/Zeitschriften/Sharper_Clubzeitschrift_03_1987.pdf
+  title: Sharper Clubzeitschrift 03 1987
+  folder: PC-140x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 48
+  text: good
+  method: pdftotext+tesseract
+SHARPPOCKETCOMPUTERS-PC-124X-126X-TABLE:
+  path: SC61860/PC-125x-126x/web/sharppocketcomputers_PC-124x-126x_table.md
+  title: sharppocketcomputers PC-124x-126x table
+  folder: PC-125x-126x
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: copy
+SM-1250:
+  path: SC61860/PC-125x-126x/PC-1250_PC-1251_Service_Manual.pdf
+  title: PC-1250 PC-1251 Service Manual
+  folder: PC-125x-126x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 20
+  text: good
+  method: pdftotext+tesseract
+SM-1260:
+  path: SC61860/PC-125x-126x/PC-1260_PC-1261_Service_Manual.pdf
+  title: PC-1260 PC-1261 Service Manual
+  folder: PC-125x-126x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 18
+  text: good
+  method: pdftotext
+SM-1262:
+  path: SC61860/PC-125x-126x/PC-1262_Service_Manual.pdf
+  title: PC-1262 Service Manual
+  folder: PC-125x-126x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 14
+  text: good
+  method: pdftotext
+SM-1285:
+  path: SC61860/PC-1350-1360/PC-1285_Service_Manual_EN.pdf
+  title: PC-1285 Service Manual EN
+  folder: PC-1350-1360
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 16
+  text: good
+  method: pdftotext
+SM-1350:
+  path: SC61860/PC-1350-1360/PC-1350_Service_Manual.pdf
+  title: PC-1350 Service Manual
+  folder: PC-1350-1360
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 36
+  text: good
+  method: pdftotext+tesseract
+SM-1360:
+  path: SC61860/PC-1350-1360/PC-1360_Service_Manual.pdf
+  title: PC-1360 Service Manual
+  folder: PC-1350-1360
+  kind: document
+  lang: eng
+  origin: sharppocketcomputers.com/4HK7JnFJDuVm/Service/pc1360_service_manual.pdf
+  pages: 21
+  text: good
+  method: pdftotext
+SM-1475:
+  path: SC61860/PC-140x/PC-1475_Service_Manual_EN.pdf
+  title: PC-1475 Service Manual EN
+  folder: PC-140x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 15
+  text: good
+  method: pdftotext
+SM-2500:
+  path: SC61860/PC-1350-1360/PC-2500_Service_Manual.pdf
+  title: PC-2500 Service Manual
+  folder: PC-1350-1360
+  kind: document
+  lang: eng
+  origin: sharppocketcomputers.com/4HK7JnFJDuVm/Service/pc2500_service_manual.pdf
+  pages: 29
+  text: good
+  method: pdftotext+tesseract
+SM-CE126P:
+  path: SC61860/PC-125x-126x/CE-126P_Service_Manual.pdf
+  title: CE-126P Service Manual
+  folder: PC-125x-126x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 22
+  text: good
+  method: pdftotext+tesseract
+SM-CE129P:
+  path: SC61860/CPU-and-General/CE-129P_Service_Manual.pdf
+  title: CE-129P Service Manual
+  folder: CPU-and-General
+  kind: document
+  lang: eng
+  origin: https://www.sharp-pc-1600.de/PDF/CE-129P.pdf
+  pages: 14
+  text: good
+  method: pdftotext
+SM-CE130T:
+  path: SC61860/CPU-and-General/CE-130T_Service_Manual_RS-232C_Level_Converter.pdf
+  title: CE-130T Service Manual RS-232C Level Converter
+  folder: CPU-and-General
+  kind: document
+  lang: eng
+  origin: https://www.sharp-pc-1600.de/PDF/CE-130T.pdf
+  pages: 2
+  text: good
+  method: pdftotext
+SM-CE140F:
+  path: SC61860/CPU-and-General/CE-140F_Service_Manual_EN.pdf
+  title: CE-140F Service Manual EN
+  folder: CPU-and-General
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 11
+  text: good
+  method: pdftotext
+STANGE-1260-MLH:
+  path: SC61860/PC-125x-126x/PC-1260_PC-1261_Maschinensprache-Handbuch_Stange_Fischel_DE.pdf
+  title: PC-1260 PC-1261 Maschinensprache-Handbuch Stange Fischel DE
+  folder: PC-125x-126x
+  kind: document
+  lang: deu
+  origin: sharp-pc-1600.de/PDF/Maschinensprache_Handbuch_PC-1260-61_compressed.pdf
+  pages: 122
+  text: good
+  method: pdftotext
+THIMET-MACHINE-LANGUAGE:
+  path: SC61860/PC-140x/web/thimet_aldweb_SC61860_Machine-Language/Machine-Language.html
+  title: Machine-Language
+  folder: PC-140x
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+TOLIAS-ISA:
+  path: SC61860/CPU-and-General/SC61860_Instruction_Set_Tolias_2010.pdf
+  title: SC61860 Instruction Set Tolias 2010
+  folder: CPU-and-General
+  kind: document
+  lang: eng
+  origin: web.archive.org/web/20151203121007/http://www.leonidastolias.com/Site/SharpEL5500III_files/61860%20Instruction%20Set.pdf
+  pages: 4
+  text: good
+  method: pdftotext
+TRS-80-PC-3-OWNERS-MANUAL:
+  path: SC61860/PC-125x-126x/TRS-80_PC-3_Owners_Manual.pdf
+  title: TRS-80 PC-3 Owners Manual
+  folder: PC-125x-126x
+  kind: document
+  lang: eng
+  origin: ''
+  pages: 289
+  text: good
+  method: pdftotext
+UTZ82-ISA:
+  path: SC61860/PC-140x/web/utz82_SC61860-Instruction-Set_README.md
+  title: utz82 SC61860-Instruction-Set README
+  folder: PC-140x
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: copy
+WIKIPEDIA-EN-SHARP-PC-1401:
+  path: SC61860/PC-140x/web/wikipedia_en_Sharp_PC-1401.md
+  title: wikipedia en Sharp PC-1401
+  folder: PC-140x
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: copy
+WIKIPEDIA-EN-SHARP-PC-1403:
+  path: SC61860/PC-140x/web/wikipedia_en_Sharp_PC-1403.md
+  title: wikipedia en Sharp PC-1403
+  folder: PC-140x
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: copy
+WIKIPEDIA-EN-SHARP-POCKET-COMPUTER-CHARACTER-SET:
+  path: SC61860/PC-140x/web/wikipedia_en_Sharp_pocket_computer_character_sets.md
+  title: wikipedia en Sharp pocket computer character sets
+  folder: PC-140x
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: copy
+YAGSHI-ISA:
+  path: SC61860/PC-140x/web/yagshi_sc61860op.html
+  title: yagshi sc61860op
+  folder: PC-140x
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+YAGSHI-MON45:
+  path: SC61860/PC-125x-126x/web/yagshi/mon45.doc
+  title: mon45
+  folder: PC-125x-126x
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: none
+  method: textutil
+YAGSHI-MON45-ASM:
+  path: SC61860/PC-125x-126x/web/yagshi/mon45_asm.html
+  title: mon45 asm
+  folder: PC-125x-126x
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+YAGSHI-MON45-DUMP:
+  path: SC61860/PC-125x-126x/web/yagshi/mon45_dump.html
+  title: mon45 dump
+  folder: PC-125x-126x
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+YAGSHI-POCKETCOM-INDEX-JP:
+  path: SC61860/CPU-and-General/web/yagshi_pocketcom_index_JP.html
+  title: yagshi pocketcom index JP
+  folder: CPU-and-General
+  kind: web
+  lang: jpn
+  origin: ''
+  pages: 1
+  text: none
+  method: html
+YAGSHI-POCKETCOM-JP:
+  path: SC61860/PC-125x-126x/web/yagshi_pocketcom_JP.md
+  title: yagshi pocketcom JP
+  folder: PC-125x-126x
+  kind: web
+  lang: jpn
+  origin: ''
+  pages: 1
+  text: good
+  method: copy
+YAGSHI-SC61860-BASICS:
+  path: SC61860/PC-125x-126x/web/yagshi_SC61860_basics.md
+  title: yagshi SC61860 basics
+  folder: PC-125x-126x
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: copy
+YAGSHI-YASM61860-ASSEMBLER-EN:
+  path: SC61860/CPU-and-General/web/yagshi_YASM61860_assembler_EN.html
+  title: yagshi YASM61860 assembler EN
+  folder: CPU-and-General
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+YT2FSG-AS61860-POCKET-ASM:
+  path: SC61860/PC-140x/web/yt2fsg_AS61860_pocket_asm.html
+  title: yt2fsg AS61860 pocket asm
+  folder: PC-140x
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: html
+YT2FSG-ISA:
+  path: SC61860/CPU-and-General/SC61860_Instruction_Set_Stankovic_yt2fsg.xls
+  title: SC61860 Instruction Set Stankovic yt2fsg
+  folder: CPU-and-General
+  kind: document
+  lang: eng
+  origin: https://www.qsl.net/yt2fsg/pocket/SC61860_SHARP_1.xls
+  pages: 1
+  text: good
+  method: xlrd
+YT2FSG-YT2FSG-AS61860-ASM:
+  path: SC61860/CPU-and-General/web/yt2fsg_AS61860/yt2fsg_AS61860_ASM.txt
+  title: yt2fsg AS61860 ASM
+  folder: CPU-and-General
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: good
+  method: copy
+YT2FSG-YT2FSG-REG-61860:
+  path: SC61860/CPU-and-General/web/yt2fsg_AS61860/yt2fsg_reg_61860.asm
+  title: yt2fsg reg 61860
+  folder: CPU-and-General
+  kind: web
+  lang: eng
+  origin: ''
+  pages: 1
+  text: none
+  method: copy
