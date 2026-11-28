@@ -9,12 +9,11 @@ emulator (phase 4); **DOC** = read a source not yet checked.
 ## CPU
 
 ### CPU cycle length
-How many crystal periods make one instruction cycle? Schulze states 3 (256 000 cycles/s at 768 kHz) [S:SCHULZE-1403-SPB p.179],
-and MAME assumes the same [R:report-cpu]. Sharp's PC-1360 manual gives the BEEP period as T = (90 + 4n) × 3.9 µs
-[S:PC-1360-OPERATION-MANUAL-EN p.125]; 3.9 µs is 1/256 000 s, so the PC-1360 (768 kHz) also runs at crystal ÷ 3. An
-emulator that runs the real PC-1261 ROM cannot read its own tapes at 576 kHz but can at 768 kHz [S:GH-SC61BOX]
-(`sc61box/machine.py` 22-24). Open: the 576 kHz models (PC-1245/1255, PC-140x?).
-*Test:* HW. Time `WAIT 255` × N in a loop against a stopwatch on a 576 kHz machine.
+Settled for the PC-140x: 3 crystal periods per cycle at both 768 kHz (PC-1403H) and 576 kHz (PC-1401), measured
+[HW:2026-11-28 PC-1403H] [HW:2026-11-28 PC-1401]; the answer and the test are in
+[CPU/SC61860-Instruction-Set.md](CPU/SC61860-Instruction-Set.md#timing). Still open: the 576 kHz PC-125x models
+(PC-1245/1250/1251/1255, masks A01–A04), which were not measured.
+*Test:* HW. The same 13-byte loop on a PC-125x (code address from [PC-125x-126x/PC-1250-Memory-Map.md](PC-125x-126x/PC-1250-Memory-Map.md)); ÷3 gives 92.9 s.
 
 ### Instruction set
 | Op | Question | Sources | Test |

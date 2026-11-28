@@ -87,8 +87,15 @@ L1: ...
 
 - Cycle counts are Sharp's [S:SHARP-1350-MLRM p.133-136]. The clock is a 576 kHz or 768 kHz crystal, depending on the model
   (see [../Family/Model-Matrix.md](../Family/Model-Matrix.md)) [S:SHARP-1350-MLRM p.30].
-- How many crystal periods make one instruction cycle is **not stated** in any Sharp document found. MAME's core
-  assumes 1 cycle = 3 oscillator periods (unverified) [R:report-cpu]. See [../Open-Questions.md](../Open-Questions.md#cpu-cycle-length).
+- One instruction cycle is 3 crystal periods: 256 000 cycles/s (3.9 µs) at 768 kHz, 192 000 cycles/s (5.2 µs) at
+  576 kHz. Schulze states it [S:SCHULZE-1403-SPB p.179]; Sharp's PC-1360 manual gives the BEEP period as
+  (90 + 4n) × 3.9 µs [S:PC-1360-OPERATION-MANUAL-EN p.125]; MAME assumes the same [R:report-cpu]. The crystal drives
+  the CPU directly; the ÷3 is the length of one cycle, not a divider.
+- Measured on both crystal speeds with a loop of 256 × 256 × `WAIT 255` (17 828 869 cycles by the table: bytes
+  `02 00 00 00 4E FF 41 29 04 43 29 09 37`, CALLed from BASIC). Expected at ÷2 / ÷3 / ÷4: PC-1403H 46.4 / 69.6 /
+  92.9 s, PC-1401 61.9 / 92.9 / 123.8 s. Stopwatch: PC-1403H about 70 s [HW:2026-11-28 PC-1403H], PC-1401 about
+  92 s [HW:2026-11-28 PC-1401]. Both fit ÷3 and the cycle counts of this table to about 1 %. The PC-125x 576 kHz
+  models (other masks) were not measured: see [../Open-Questions.md](../Open-Questions.md#cpu-cycle-length).
 - `WAIT n` takes 6 + n cycles and is the usual delay primitive; the 2 ms and 512 ms hardware counters are tested with
   `TEST` (see [SC61860-IO-and-Timers.md](SC61860-IO-and-Timers.md)).
 
