@@ -106,8 +106,8 @@ Same offsets on both generations: PC-1403 303C/303D/307C, PC-1401 603C/603D/607C
 | 7C | 1 | S61 H9 | M | M | memory M not zero | [S:SCHULZE-1403-SPB p.277] [ROM:pc1401/bas-1401.rom@89ED] |
 | 7C | 2 | S61 H10 | ( ) | `(` and `)` | open parentheses in CAL mode | [S:SCHULZE-1403-SPB p.277] [ROM:pc1401/bas-1401.rom@89FE] |
 | 7C | 3 | S61 H11 | RAD | RAD | angle unit, see below | [S:SCHULZE-1403-SPB p.277] |
-| 7C | 4 | S61 H12 | G | (inside DEG) | angle unit | [S:SCHULZE-1403-SPB p.277] |
-| 7C | 5 | S61 H13 | DE | (inside DEG) | angle unit | [S:SCHULZE-1403-SPB p.277] |
+| 7C | 4 | S61 H12 | G | G | angle unit | [S:SCHULZE-1403-SPB p.277] |
+| 7C | 5 | S61 H13 | DE | DE | angle unit | [S:SCHULZE-1403-SPB p.277] |
 | 7C | 6 | S61 H14 | bar over PRINT | PRINT | PRINT = LPRINT | [S:SCHULZE-1403-SPB p.277] [S:FISCHEL-1401-SH p.48] |
 
 - The bits are the machine state, not just a picture: setting SML, SHIFT, HYP, PRO, RUN, PRINT, RAD or katakana by
@@ -130,10 +130,11 @@ Same offsets on both generations: PC-1403 303C/303D/307C, PC-1401 603C/603D/607C
 
 The layout files written by the Calc-U-1403 faceplate generator (Calc-U `products/calc-u-1403/faceplate/`;
 geometry measured from photos, not addresses) name these status segments: PC-1403H `BUSY DEF SHIFT
-HYP KANA SMALL SML DEG RAD ( ) M E BAR1 CAL RUN PRO BAR5 MATRIX STAT PRINT`; PC-1401/1402 the same without `SML` and
-`MATRIX`. Map them with the table above. Two gaps: the layout has one `DEG` box where the glass has DE and G (bits 5
-and 4), so GRAD (G + RAD) cannot be shown correctly; `(` and `)` are one bit. All three layout files declare
-`"chars": 24`; the real PC-1401/1402 panel has 16 characters [S:FISCHEL-1401-SH p.70].
+HYP KANA SMALL SML DE G RAD ( ) M E BAR1 CAL RUN PRO BAR5 MATRIX STAT PRINT`; PC-1401/1402 the same without `SML` and
+`MATRIX`. Map them with the table above. The photo shows DE and G as one word, DEG; the generator cuts that word's
+box between E and G by the letters' advances in its segment font, so DE and G are two boxes (an estimate, not a
+measurement of the glass). `(` and `)` are two boxes of one bit. All layout files declare `"chars": 24`; the real
+PC-1401/1402 panel has 16 characters [S:FISCHEL-1401-SH p.70].
 
 ## Turning the display on and off
 
