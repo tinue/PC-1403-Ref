@@ -163,8 +163,13 @@ Control-port bit b0 (DIS) switches the LCD; the RAM keeps its contents [S:SHARP-
   the printed number are both in the RAM during that window [EMU:wait0-print-loop].
 - On the real machine that loop shows BUSY clearly and steadily, while the number counting up is only very faintly
   visible, with the contrast fully up and the display tilted; the same with `WAIT 1` [HW:2026-11-29 PC-1403H]. So the
-  panel is not blank while DIS is low, and a number driven only in those windows is barely visible. Why BUSY looks
-  much darker than the digits, although both are set in the same windows, is open (Open-Questions.md).
+  panel is not blank while DIS is low, and a number driven only in those windows is barely visible.
+- With DIS low and kept low (`10 POKE &FB06,18,95,96,254,223,55 / 20 CALL &FB06 / 30 GOTO 30`, the routine of
+  [S:LAUE-1403-SH p.29]), the panel is blank except BUSY, which stays visible [HW:2026-11-29 PC-1403H], although the
+  BUSY bit (303D bit 0) stays clear in that loop [EMU:display-off-goto]. So BUSY shows while DIS is low, whatever its
+  RAM bit; this is why the ROM sets the bit just before it turns the LCD on briefly (4DD1), so BUSY does not drop out.
+  BUSY then looks fainter than the other symbols do when lit; whether it is that faint in normal operation is not
+  known [HW:2026-11-29 PC-1403H]. Power-off (control port 08) blanks the whole panel.
 
 ## Character generator
 

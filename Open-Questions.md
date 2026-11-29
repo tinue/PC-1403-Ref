@@ -191,15 +191,13 @@ The `JP` slots 1E80–1EAC are never called by the ROM [ROM:pc1403/introm.bin@1E
 The CALL handler runs in bank 0B [ROM:pc1403/extrom0b.bin@7937], so user code starts with bank 0B and must return with it.
 *Test:* `CALL` a routine `LIDP 3C00; LDD; LIDP addr; STD; RTN` and PEEK the result.
 
-### What the LCD shows while DIS is low
+### How dark BUSY is
 
-In a `WAIT 0` PRINT loop the ROM drives the LCD (DIS high) only about 0.4 % of the time, with BUSY and the number
-both set in the RAM then [EMU:wait0-print-loop]; the real panel shows BUSY clearly but the number only very faintly
-[HW:2026-11-29 PC-1403H] (PC-140x-Display.md). Open: does the glass keep its image while DIS is low, and why is BUSY
-so much darker than the digits?
-*Test:* HW: `10 POKE &FB06,18,95,96,254,223,55 / 20 CALL &FB06 / 30 GOTO 30` (display off by the routine of
-[S:LAUE-1403-SH p.29], other control bits kept; the ROM does not switch it on again in the loop [EMU:display-off-goto]);
-RUN and watch whether the panel blanks at once, keeps BUSY and the last text, or fades.
+BUSY shows while DIS is low, whatever its RAM bit (PC-140x-Display.md); seen that way it looks fainter than the other
+symbols when lit [HW:2026-11-29 PC-1403H]. Open: is BUSY that faint also when the ROM lights it through its bit with
+DIS high, i.e. is the difference the drive or the segment?
+*Test:* HW: compare BUSY during `10 GOTO 10` (DIS low) with BUSY in a poke that sets 303D bit 0 with DIS high
+(`POKE &303D,PEEK &303D OR 1` at the prompt, if the ROM does not redraw it away).
 
 ### Cursor test in the PC-1403 LCD writer
 The mapper at 44FD compares K with M and, when equal, loads the byte at FF3E [ROM:pc1403/extrom09.bin@44FD]. Which M is safe when calling 45AD/45B1 directly?
