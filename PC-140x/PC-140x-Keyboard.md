@@ -310,6 +310,19 @@ Values 80 and up are BASIC function tokens (e.g. 95 `SIN`, FC `√`) [S:LAUE-140
 looks the code up in the unshifted table [ROM:pc1403/extrom08.bin@6007] [ROM:pc1401/cpu-1401.rom@0D3B]; on the
 PC-1401 it returns an empty string unless the value is 20–5F [ROM:pc1401/cpu-1401.rom@0D55].
 
+### PC-1403 shifted characters
+
+The printable characters (20–7E) of the shifted table, by key [ROM:pc1403/extrom08.bin@42EC]. `^` is also the
+unshifted y^x key (5E in the unshifted table) [ROM:pc1403/extrom08.bin@4240].
+
+| Key | Q | W | E | R | T | Y | U | I | O | P | × | − | + |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Code | 2E | 36 | 3E | 46 | 4E | 02 | 09 | 0F | 14 | 18 | 28 | 30 | 38 |
+| SHIFT + key | `!` 21 | `"` 22 | `#` 23 | `$` 24 | `%` 25 | `&` 26 | `?` 3F | `@` 40 | `:` 3A | `;` 3B | `<` 3C | `>` 3E | `^` 5E |
+
+Position 4F (no key) holds `\` 5C. The other shifted entries are control values and tokens (for example √ → 89,
+`)` → 90).
+
 ## Key wait, debounce and repeat
 
 | Item | PC-1403 | PC-1401 | Source |
