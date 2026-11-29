@@ -157,6 +157,14 @@ Control-port bit b0 (DIS) switches the LCD; the RAM keeps its contents [S:SHARP-
 - Waiting for a key with the clock stopped writes 05 (DIS + HLT) to the control port, so the display stays on
   [ROM:pc1403/introm.bin@04A7] [ROM:pc1401/cpu-1401.rom@0590]. Power-off writes 08 (OFF) and so blanks it
   [ROM:pc1403/introm.bin@04D8] [ROM:pc1401/cpu-1401.rom@05B6].
+- A running BASIC program keeps DIS low most of the time. In `5 WAIT 0 / 10 FOR I=1 TO 100 / 20 PRINT I /
+  30 NEXT I` the ROM sets BUSY (303D bit 0, ORIM at 4DD1), turns the LCD on (04B8), clears BUSY again (ANIM at 4DE3)
+  and turns the LCD off (04B4) once per pass: DIS is high for about 89 of about 22 800 cycles (0.4 %), and BUSY and
+  the printed number are both in the RAM during that window [EMU:wait0-print-loop].
+- On the real machine that loop shows BUSY clearly and steadily, while the number counting up is only very faintly
+  visible, with the contrast fully up and the display tilted; the same with `WAIT 1` [HW:2026-11-29 PC-1403H]. So the
+  panel is not blank while DIS is low, and a number driven only in those windows is barely visible. Why BUSY looks
+  much darker than the digits, although both are set in the same windows, is open (Open-Questions.md).
 
 ## Character generator
 
