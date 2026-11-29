@@ -93,7 +93,9 @@ numbers them "Bank 1–4" and found by experiment that only the low two bits mat
 ## RAM placement
 
 At cold start bank 0A writes a test pattern to F800, F000, E000, C000 and 8000, reads it back through the images
-and reports 2, 4, 8, 16 or 32 KB [ROM:pc1403/extrom0a.bin@4507]. The CPU ROM turns that result (kept at FF1F) into the
+and reports 2, 4, 8, 16 or 32 KB [ROM:pc1403/extrom0a.bin@4507] as the code 01, 02, 04, 08 or 10
+[ROM:pc1403/extrom0a.bin@456D] (04 on the PC-1403, 10 on the PC-1403H [EMU:Calc-U-1403 boot_tests
+pc1403_cold_boot_finds_8_kb]). The CPU ROM turns that result (kept at FF1F) into the
 RAM base F8, F0, E0, C0 or 80 [ROM:pc1403/introm.bin@1173]. The BASIC area starts 30 bytes above the base
 [ROM:pc1403/extrom0a.bin@41DA]; the fixed variables stay at FB10 whatever the size [ROM:pc1403/introm.bin@0490]
 [ROM:pc1403/extrom0a.bin@42F7].
