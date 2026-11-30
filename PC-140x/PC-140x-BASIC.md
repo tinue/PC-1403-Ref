@@ -3,7 +3,7 @@
 Summary: How to write BASIC for the PC-1401/1402/1403(H): dialect, limits, errors, pitfalls (self-contained prompt document).
 Scope: BASIC of the PC-1401 (old and new ROM), PC-1402, EL-5500II, PC-1403, PC-1403H, EL-5500III. The PC-1421 (= EL-5510) shares the dialect but adds financial functions that are not covered here. This page is meant to be pasted into an AI chat on its own; it repeats what it needs from the other PC-140x pages.
 Sources: OM-1401-EN, OM-1403-EN, EL-5500II-PC-1401-INSTRUCTION-MANUAL-EN-OCR, EL-5500III-OPERATION-MANUAL-EN, FISCHEL-1401-SH, SCHULZE-1403-SPB, LAUE-1403-SH, PC14XX-INTERNALS, CT-1987-10, ROM:pc1401/bas-1401.rom, ROM:pc1403/extrom08.bin
-Status: cited (keyword sets ROM-verified against the keyword tables; the PC-1403 abbreviation rule ROM- and emulator-verified; behaviour from the operation manuals and period books, not run on a machine).
+Status: cited (keyword sets ROM-verified against the keyword tables; the PC-1403 abbreviation rule ROM- and emulator-verified; how the PC-1403 stores a typed line emulator-verified; behaviour from the operation manuals and period books, not run on a machine).
 
 PDF page numbers are cited. The PC-1401 manual's printed page = PDF − 4, the PC-1403 manual's printed page = PDF − 6
 (both read off the page footers, e.g. [S:OM-1401-EN p.180] [S:OM-1403-EN p.199]).
@@ -184,6 +184,28 @@ The emulator check typed every prefix of every keyword with a dot (194 lines: `1
 back with `LIST`: each gave the keyword the rule predicts. `10 REN.:P.:X.:MD.` is stored as `EF A8 3A DE 3A EF A1 3A
 80` [EMU:c1403-keyword-abbrev]. The full list with codes and abbreviations is in Sharp-BASIC-Ref, `Keyword-Tokens.md`,
 table `Pc1403`.
+
+### How a typed line is stored (PC-1403)
+
+Typed on a PC-1403H in the Calc-U-1403 emulator and read back from the program area (FF01 to FF03)
+[EMU:c1403-line-storage]; the typed lines and the stored bytes are kept as test fixtures in Sharp-Data-Exchange
+(`tests/fixtures/pc1403/`).
+
+| Item | Rule | Example |
+|---|---|---|
+| Line number | the leading digits; spaces between them are skipped | `60 010 A` is line 60010 |
+| Range | 1–65279; 0 and 65280 give ERROR 4 | |
+| Colon after the number | one `:` right after the line number is dropped | `20 :A` stores `A`, `20 ::` stores `:`, `53 2:E` is line 532 with `E` |
+| Empty line | a line number with nothing after it (spaces and one `:` dropped) deletes that line | `30` deletes line 30 |
+| Order | lines are kept sorted; a line replaces an earlier one with the same number | |
+| Spaces | dropped everywhere outside strings and the text after `REM` | `PR X` stores `PRX`, `DATA "A,B", C D` stores `DATA "A,B",CD` |
+| Lower case | stored as upper case outside strings and `REM` text; kept inside them | `print x` stores `DE 58`; `REMab` stores `D7 61 62` |
+| Where keywords match | at every letter, inside a name too | `XTO=1` stores `X`, `TO`, `=1` |
+| `DATA` | its items are tokenized like any other text | `DATA PRINT` stores `DC DE` |
+| `REM` | the rest of the line is stored as typed, spaces included | `REM PRINT  X` stores `D7 20 50 52 49 4E 54 20 20 58` |
+| Strings | `"` to `"`, or to the end of the line if not closed; nothing inside is tokenized | `A$="X` stores `41 24 3D 22 58` |
+| Comparison operators | stored as two characters | `<=` is `3C 3D` |
+| √ and π keys | √ stores the character FC, SHIFT EXP the character FB (π); SHIFT √ stores the token `CUR` (89) | `A=√4` stores `41 3D FC 34` |
 
 ## Display, PRINT, PAUSE, WAIT, USING
 

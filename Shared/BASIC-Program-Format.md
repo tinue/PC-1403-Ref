@@ -89,6 +89,9 @@ FF | 00 0A | 03 | DE 41 0D | 00 14 | 02 | D8 0D | FF
 | On tape | the lines, then FF FF + checksum | [S:SHARP-1260-TAPE p.1-2] |
 | Largest line number | 65279 (FEFF); a first byte FF would read as the end marker | PocketTools `bas2img.c` (unverified) |
 
+What the PC-1403 stores for a typed line (spaces, lower case, line numbers, `DATA`, the √ and π keys):
+[PC-140x-BASIC.md](../PC-140x/PC-140x-BASIC.md#how-a-typed-line-is-stored-pc-1403).
+
 The length byte lets the interpreter skip from line to line without scanning
 [S:ANWENDUNGSHANDBUCH-SHARP-PC1245-1251-1260-1261-I p.42]. On the PC-1350 the system pointers at 6F01/6F03 hold the
 addresses of the start and end markers (high bytes FF) [S:SHARP-1350-MLRM p.40].
