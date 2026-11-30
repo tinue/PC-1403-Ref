@@ -24,5 +24,5 @@ The annotated disassemblies the ROM pages cite are not published yet.
 | [PC-140x-Machine-Overview.md](PC-140x-Machine-Overview.md) | 140x | cited | 12 | Model differences and chips of the PC-1401, 1402, 1403, 1403H and 1421. |
 | [PC-140x-ROM-Disassembly.md](PC-140x-ROM-Disassembly.md) | 140x | draft | 7 | State of the PC-1401/1403 ROM disassembly and the ledger of open paths. |
 | [PC-140x-ROM-Routines.md](PC-140x-ROM-Routines.md) | 140x | cited | 33 | PC-140x ROM routines callable from machine code, with entry conditions, and PC-1403 far calls between banks. |
-| [PC-140x-System-RAM.md](PC-140x-System-RAM.md) | 140x | cited | 15 | PC-140x system variables, BASIC pointers, buffers, variable area, reserving machine-code space. |
+| [PC-140x-System-RAM.md](PC-140x-System-RAM.md) | 140x | cited | 17 | PC-140x system variables, BASIC pointers, buffers, variable area, reserving machine-code space. |
 <!-- files:end -->

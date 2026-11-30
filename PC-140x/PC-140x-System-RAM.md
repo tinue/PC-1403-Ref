@@ -159,6 +159,26 @@ size; FB10 and above are fixed (see [PC-1403-Memory-Map.md](PC-1403-Memory-Map.m
 - Display memory, status bits and the bank-switch scratch at 3000–30BF are in
   [PC-1403-Memory-Map.md](PC-1403-Memory-Map.md#display-ram-and-scratch-3000-30bf).
 
+### A program in RAM: what the ROM keeps (emulator)
+
+In Calc-U-1403 (PC-1403H, cold boot, ENTER at `MEMORY ALL CLEAR O.K.?`) [EMU:c1403-program-pointers]:
+
+| Event | System RAM afterwards |
+|---|---|
+| Cold boot, ENTER | FF01 = FF05 = 8030, FF03 = 8031, FF07 = FB10; FF09–FF10 00; FF14 = 00 |
+| Lines typed in PRO mode | FF03 moves to the new end marker; FF05 stays at the start (8030); FF07 stays, also with an array present (`DIM B(5)` → FF07 = FAD9, kept when a line is added); FF14 = 08 from the first line on (bit 3, meaning unknown; `NEW` leaves it) |
+| `NEW` | FF03 = start + 1; FF13 06 → 02 |
+| Pointer copies at RAM base + 6 (8006 …) | written by the ROM when it stores a typed line and when it powers down (POWER OFF); a `POKE`-like write of FF03 alone is not copied while the machine waits for a key |
+| Lines written into RAM by hand (FF marker, lines, FF marker), FF03 set, FF05 = start | `RUN` runs them; after POWER OFF and ON the program and FF03 are kept and the copy at 8009 matches |
+
+So a loaded program needs FF01 (unchanged), FF03 and the two markers; FF05 = start is what typing leaves. What `CLOAD`
+itself writes (FF05, FF07, the variables, the password) is not observed yet: the emulator has no tape
+([Open-Questions.md](../Open-Questions.md#pc-1403-what-cload-writes-into-the-system-ram)).
+
+`PASS "ABC"` in RUN mode with a program in memory writes FF09 = F5, FF0A–FF0C = 41 42 43, FF0D–FF10 = 00, and sets FF14
+bit 5 (08 → 28); the copies at 800F … follow at once. With no program (after `NEW`) the same `PASS` changes nothing
+[EMU:c1403-pass]. This matches the password layout above [S:SCHULZE-1403-SPB p.207-208] [S:LAUE-1403-SH p.26-27].
+
 ## Internal RAM 30–3F
 
 No catalogued source documents how these ROMs use 30–3F; the CPU page only says "system, do not change"

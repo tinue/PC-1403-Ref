@@ -238,6 +238,15 @@ The matrix in PC-140x-Keyboard.md is reconstructed from the scan routine and key
 The normal table has values 14, 16, 18, 19 at codes 3F, 1A, 47, 4F (KO5/6/7×IA5, IA6×IA7) where the panel has no key [ROM:pc1403/extrom08.bin@4240] [S:SCHULZE-1403-SPB p.275].
 *Test:* ROM: trace the handling of values 14–19 after 4F72 in bank 08.
 
+### PC-1403: what CLOAD writes into the system RAM
+Typing a program moves only FF03 (FF05 stays at the start, FF07 and the variables stay) [EMU:c1403-program-pointers].
+Not known: whether `CLOAD` of a BASIC file also sets FF05, clears the variables (FF07 = FB10) or arrays, and what it
+does with the password when the file has none (ID 70) or one (ID 71) — whether the loaded program is protected at once.
+Calc-U-1403's loader clears the password for ID 70 and sets it for ID 71, and keeps the variables (an assumption).
+Also unknown: FF14 bit 3, set from the first typed line on.
+*Test:* HW: `PASS "AB"`, `CSAVE`; `NEW`, `DIM B(5)`, `CLOAD`; read FF05–FF10 and FF14 with `PEEK`, try `LIST`. Then the same
+with a file saved without a password onto a machine with `PASS` set. EMU: once the tape deck exists, the same scenario.
+
 ## PC-125x / PC-126x
 
 ### PC-1245/1255 clock: 576 or 512 kHz
