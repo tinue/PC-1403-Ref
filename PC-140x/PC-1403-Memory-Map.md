@@ -70,7 +70,7 @@ numbers them "Bank 1–4" and found by experiment that only the low two bits mat
 
 | Latch | Dump | Schulze | Known content | Source |
 |---|---|---|---|---|
-| 08 | `extrom08.bin` | Bank 1 | BASIC interpreter and most statement entry points; keyword table 446F–475F (name, token, ROM address high/low, bank code); keyword table for the `FE`-prefixed tokens 485B–48E5; error text `BREAK IN ERROR` at 5AAA | [S:SCHULZE-1403-SPB p.189-197] [ROM:pc1403/extrom08.bin@446F] [ROM:pc1403/extrom08.bin@5AAA] |
+| 08 | `extrom08.bin` | Bank 1 | BASIC interpreter and most statement entry points; keyword table 446E–475F (length, name, token, handler high/low; F0 ends it) with a per-letter index at 435C and a per-token index at 4390; keyword table for the `EF`-prefixed tokens 485A–48E5, indexes at 4760 and 4794 (see [PC-140x-BASIC.md](PC-140x-BASIC.md#keyword-tables-and-abbreviations-pc-1403)); error text `BREAK IN ERROR` at 5AAA | [S:SCHULZE-1403-SPB p.189-197] [ROM:pc1403/extrom08.bin@446E] [ROM:pc1403/extrom08.bin@485A] [ROM:pc1403/extrom08.bin@5AAA] |
 | 09 | `extrom09.bin` | Bank 2 | character generator 4105–4460 (5 bytes per character from `!`), matrix-mode symbols 4461–4488; string-to-LCD routine 4587; version bytes 7FFE = 55, 7FFF = 03 | [S:SCHULZE-1403-SPB p.198-199] [S:PC14XX-INTERNALS] [ROM:pc1403/extrom09.bin@4105] [ROM:pc1403/extrom09.bin@7FFE] |
 | 0A | `extrom0a.bin` | Bank 3 | cold-start code (the CPU ROM jumps to 4000 here), RAM-size detection 4507, `MEMORY ALL CLEAR O.K.?` in display order at 468F, ALL RESET without the prompt at 4262 | [S:SCHULZE-1403-SPB p.199-200] [S:SCHULZE-1403-SPB p.204] [ROM:pc1403/extrom0a.bin@4507] [ROM:pc1403/extrom0a.bin@468F] |
 | 0B | `extrom0b.bin` | Bank 4 | matrix mode: texts from 62A7 (`*inv`, `IMPOSS…`), presumably the matrix code; version bytes 7FFE = 55, 7FFF = 03 | [S:SCHULZE-1403-SPB p.201-202] [ROM:pc1403/extrom0b.bin@62A7] [ROM:pc1403/extrom0b.bin@7FFE] |
@@ -79,8 +79,10 @@ numbers them "Bank 1–4" and found by experiment that only the low two bits mat
   [ROM:pc1403/extrom0a.bin@4000].
 - Cold start in the CPU ROM selects bank 09 and checks 7FFE = 55, then bank 0B and checks 7FFE = 55, then selects
   bank 0A and jumps to 4000 [ROM:pc1403/introm.bin@009F].
-- Each keyword-table entry carries a "bank code" byte; the interpreter writes its low nibble to the latch
-  [S:SCHULZE-1403-SPB p.187]. In the CPU ROM the target bank is kept at FF8F, masked with 0F and written to 3C00; a
+- Schulze writes that each keyword-table entry carries a "bank code" byte whose low nibble the interpreter writes
+  to the latch [S:SCHULZE-1403-SPB p.187]. The two keyword tables in bank 08 have no such byte: an entry is length,
+  name, token and handler high/low, and the tokenizer and `LIST` step over it that way
+  [ROM:pc1403/extrom08.bin@446E] [ROM:pc1403/extrom08.bin@6E89] (see [Open-Questions.md](../Open-Questions.md)). In the CPU ROM the target bank is kept at FF8F, masked with 0F and written to 3C00; a
   3-byte jump `JP 40xx` is built at FF8C–FF8E in RAM and jumped to; the previous bank is saved at FF71/FF72 and
   restored on return [ROM:pc1403/introm.bin@1D4C] [ROM:pc1403/introm.bin@1DAD] [ROM:pc1403/introm.bin@1E2A].
 - Calling a banked routine from your own code: read 3C00 and save it, write the bank, `CALL`, then write the saved value

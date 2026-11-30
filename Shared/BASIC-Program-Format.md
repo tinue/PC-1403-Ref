@@ -126,7 +126,10 @@ The PC-1403 and PC-1425 keep a second keyword table whose entries are stored beh
 EOF = `EF 80`, XOR = `EF A1`, RENUM = `EF A8`, FILES = `EF B0`, OUTPUT = `EF E0` …
 [ROM:pc1403/extrom08.bin@485A] [ROM:pc1425/b0-1425.bin@4813] [S:PC14XX-INTERNALS]. Supporting ROM evidence:
 the byte pair 67 EF (`CPIA EF`) occurs nine times in PC-1403 bank 0 (first at [ROM:pc1403/extrom08.bin@5A0B]),
-21 times over its four banks, and never in the PC-1401 ROMs. PocketTools uses the same prefix (`bas2img.c` `BAS_NEW_CODE` = EF).
+21 times over its four banks, and never in the PC-1401 ROMs. PocketTools uses the same prefix (`bas2img.c` `BAS_NEW_CODE` = EF). The PC-1403 tokenizer writes EF and then the
+code when a word matches the second table [ROM:pc1403/extrom08.bin@6F9B]; `10 REN.:P.:X.:MD.` is stored as
+`EF A8 3A DE 3A EF A1 3A 80` [EMU:c1403-keyword-abbrev]. Table layout and the abbreviation rule:
+[PC-140x-BASIC.md](../PC-140x/PC-140x-BASIC.md#keyword-tables-and-abbreviations-pc-1403).
 
 ## Extended series (PC-1360, PC-1475, PC-1280)
 

@@ -3,7 +3,7 @@
 Summary: How to write BASIC for the PC-1401/1402/1403(H): dialect, limits, errors, pitfalls (self-contained prompt document).
 Scope: BASIC of the PC-1401 (old and new ROM), PC-1402, EL-5500II, PC-1403, PC-1403H, EL-5500III. The PC-1421 (= EL-5510) shares the dialect but adds financial functions that are not covered here. This page is meant to be pasted into an AI chat on its own; it repeats what it needs from the other PC-140x pages.
 Sources: OM-1401-EN, OM-1403-EN, EL-5500II-PC-1401-INSTRUCTION-MANUAL-EN-OCR, EL-5500III-OPERATION-MANUAL-EN, FISCHEL-1401-SH, SCHULZE-1403-SPB, LAUE-1403-SH, PC14XX-INTERNALS, CT-1987-10, ROM:pc1401/bas-1401.rom, ROM:pc1403/extrom08.bin
-Status: cited (keyword sets ROM-verified against the keyword tables; behaviour from the operation manuals and period books, not run on a machine).
+Status: cited (keyword sets ROM-verified against the keyword tables; the PC-1403 abbreviation rule ROM- and emulator-verified; behaviour from the operation manuals and period books, not run on a machine).
 
 PDF page numbers are cited. The PC-1401 manual's printed page = PDF − 4, the PC-1403 manual's printed page = PDF − 6
 (both read off the page footers, e.g. [S:OM-1401-EN p.180] [S:OM-1403-EN p.199]).
@@ -163,6 +163,27 @@ Rules:
 `LOCATE`, `CURSOR`, `GCURSOR`, `GPRINT`, `POINT`, `INKEY` (without $), `TIME`, `STRING$`, `SPACE$`
 [ROM:pc1401/bas-1401.rom@AA91] [ROM:pc1403/extrom08.bin@446E]. Sharp's comparison chart lists `CURSOR`, `GCURSOR`, `GPRINT` and `POINT` for the PC-1500 only
 [S:OM-1401-EN p.198-201].
+
+## Keyword tables and abbreviations (PC-1403)
+
+Read from the PC-1403 ROM and checked in the Calc-U-1403 emulator on a PC-1403H. The PC-1401's tokenizer is not read
+yet; its table has a per-letter index too (unverified that it works the same).
+
+| Item | Rule | Source |
+|---|---|---|
+| Main table | 97 entries at 446E–475E in bank 08, grouped by first letter (A…W); the byte F0 at 475F ends it. Entry: `[flags<<4 \| length] name token handler(hi lo)`, no bank byte | [ROM:pc1403/extrom08.bin@446E] |
+| Second table | 17 entries at 485A–48E4, the same layout, F0 at 48E5. A program stores its tokens behind the prefix `EF` (`RENUM` = `EF A8`) | [ROM:pc1403/extrom08.bin@485A] [ROM:pc1403/extrom08.bin@6F9B] |
+| Indexes | per letter A–Z, a pointer to the first name character of the letter's first entry (00 00: no entry): main 435C, second 4760. Per token from 80, a pointer to the name: main 4390, second 4794 (used by `LIST`) | [ROM:pc1403/extrom08.bin@6E46] [ROM:pc1403/extrom08.bin@5A0B] |
+| Flag bit 4 (bit 0 of the high nibble) | set on the first entry of each letter group; the tokenizer stops scanning a letter at the next entry with this bit. Bits 5–7 are not read by the tokenizer, `LIST` or the statement dispatch, and do not follow the kind (`COS` E, `SIN` A); their meaning is open | [ROM:pc1403/extrom08.bin@6E91] [ROM:pc1403/extrom08.bin@6F80] |
+| Matching | the tokenizer looks up the first letter, then tries that letter's entries in table order: the main table first, the second table only when no main entry matches. A keyword is taken as soon as its whole name has matched, whatever follows (no longest match): `TOTAL` becomes `TO` + `TAL`. Spaces inside a keyword are skipped: `P R I N T` is `PRINT`, `AS N` is `ASN`. Lower case is compared as upper case | [ROM:pc1403/extrom08.bin@6E0E] [EMU:c1403-keyword-abbrev] |
+| Abbreviation | a dot takes the first entry (in that order) whose name starts with the letters typed so far. `D.` = `DIM`, `DE.` = `DEGREE` (not `DEG` or `DELETE`), `CO.` = `CONT`, `AS.` = `ASN`, `RE.` = `RETURN`, `REN.` = `RENUM`, `DEL.` = `DELETE`; letters without a main entry go to the second table: `K.` = `KILL`, `X.` = `XOR`. A word complete before the dot is stored as it is, and the dot stays (`PI.` lists as `PI .`) | [ROM:pc1403/extrom08.bin@6EF0] [EMU:c1403-keyword-abbrev] |
+| Dot as a character | the tokenizer's usual entry clears FF57 bit 6; while it is set, a dot is an ordinary character. The code around 699C sets it and enters the tokenizer at 6E1D; what it serves is open | [ROM:pc1403/extrom08.bin@6E0E] [ROM:pc1403/extrom08.bin@699C] |
+| Statement or expression word | the statement dispatch takes main tokens 80–AF and `EF` tokens 80–A7 as expression words (functions, operators), the rest as statements. `TO`, `STEP`, `THEN`, `OUTPUT`, `APPEND`, `AS` have the handler 0D77: ERROR 1 when they start a statement | [ROM:pc1403/extrom08.bin@668B] [ROM:pc1403/extrom08.bin@66B4] [ROM:pc1403/introm.bin@0D77] |
+
+The emulator check typed every prefix of every keyword with a dot (194 lines: `10 A.`, `20 AR.` …) and read the lines
+back with `LIST`: each gave the keyword the rule predicts. `10 REN.:P.:X.:MD.` is stored as `EF A8 3A DE 3A EF A1 3A
+80` [EMU:c1403-keyword-abbrev]. The full list with codes and abbreviations is in Sharp-BASIC-Ref, `Keyword-Tokens.md`,
+table `Pc1403`.
 
 ## Display, PRINT, PAUSE, WAIT, USING
 

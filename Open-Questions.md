@@ -121,6 +121,21 @@ Schulze calls the factory 32 KB PC-1403 the "1404"; the reprinted service manual
 Schulze: EXT1–4 readable at 3A00 b0–3 [S:SCHULZE-1403-SPB p.183]; the service manual draws them as outputs only [S:SCHULZE-1403-SPB p.277]. The pin-to-EXT pairing in the overview is read off the drawing order [S:SCHULZE-1403-SPB p.274] (unverified).
 *Test:* HW: write 0–F to 3A00, read back, measure pins 5, 8, 10, 11.
 
+### PC-1403 keyword-table flags and bank byte
+The high nibble of an entry's length byte: bit 4 marks the first entry of a letter group [ROM:pc1403/extrom08.bin@6E91];
+bits 5–7 are not read by the tokenizer, `LIST` or the statement dispatch [ROM:pc1403/extrom08.bin@6E0E]
+[ROM:pc1403/extrom08.bin@5A0B] [ROM:pc1403/extrom08.bin@668B], and they do not follow the kind. Schulze gives each
+entry a bank-code byte [S:SCHULZE-1403-SPB p.187]; the bank-08 tables have none [ROM:pc1403/extrom08.bin@446E]. Also
+open: what sets FF57 bit 6 (a dot is then no abbreviation) around [ROM:pc1403/extrom08.bin@699C].
+*Test:* ROM: search all banks for reads of the length byte that keep the high nibble; trace the code before 699C.
+EMU: watch FF57 while typing, loading and merging.
+
+### PC-1403 OPEN, CLOSE, SAVE, LOAD
+Most serial-port words, such as `SAVE` and `LOAD`, are blocked with error messages on the PC-1403; which ones he does
+not say [S:SCHULZE-1403-SPB p.218]. In the emulator `OPEN`, `SAVE`, `LOAD` typed alone give
+ERROR 1 and `LOAD "A"` ERROR 8, but `CLOSE` and `SAVE "A"` return without an error [EMU:c1403-serial-words].
+*Test:* ROM: read the handlers 416E, 419E, 417E, 417A in bank 08; HW: the same lines on a PC-1403H.
+
 ## Tape and BASIC formats
 
 ### PC-1250A tape paper: type 20 or 80?
