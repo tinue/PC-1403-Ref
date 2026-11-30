@@ -170,6 +170,8 @@ Control-port bit b0 (DIS) switches the LCD; the RAM keeps its contents [S:SHARP-
   RAM bit; this is why the ROM sets the bit just before it turns the LCD on briefly (4DD1), so BUSY does not drop out.
   BUSY then looks fainter than the other symbols do when lit; whether it is that faint in normal operation is not
   known [HW:2026-11-29 PC-1403H]. Power-off (control port 08) blanks the whole panel.
+- At `MEMORY ALL CLEAR O.K.?` BUSY is lit. ENTER first clears the message; then BUSY goes and `0.` appears
+  [HW:2026-11-30 PC-1403H].
 
 ## Character generator
 
