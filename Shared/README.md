@@ -17,5 +17,5 @@ Interfaces and file formats common to the SC61860 machines.
 | [15-Pin-Serial.md](15-Pin-Serial.md) | all | cited | 8 | The 15-pin serial interface of the PC-1350/1360/1460/1475 and the CE-130T. |
 | [BASIC-Program-Format.md](BASIC-Program-Format.md) | all | ROM-verified | 11 | How a tokenised BASIC program is stored in RAM and on tape, and the token tables. |
 | [Peripherals.md](Peripherals.md) | all | cited | 8 | Printers, cassette interfaces, disk drive and RAM cards of the SC61860 family. |
-| [Tape-Format.md](Tape-Format.md) | all | cited | 16 | Cassette encoding, headers, checksums and file types of CSAVE, CSAVE M and PRINT#. |
+| [Tape-Format.md](Tape-Format.md) | all | cited | 17 | Cassette encoding, headers, checksums and file types of CSAVE, CSAVE M and PRINT#. |
 <!-- files:end -->

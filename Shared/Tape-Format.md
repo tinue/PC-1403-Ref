@@ -3,7 +3,7 @@
 Summary: Cassette encoding, headers, checksums and file types of CSAVE, CSAVE M and PRINT#.
 Scope: the CSAVE/CLOAD, CSAVE M and PRINT#/INPUT# cassette format of the SC61860 machines: old series (PC-1245, PC-1250/1250A/1251/1255, PC-1252/1253), new series (PC-1260/1261/1262, PC-1350, PC-2500, PC-1401/1402, PC-1421, PC-1403/1403H, PC-1425, PC-1450, PC-1460) and extended series (PC-1360, PC-1475, PC-1280). Not covered: PC-1211 (type code 80), PC-1500, PC-E500. What the bytes of a BASIC program mean: [BASIC-Program-Format.md](BASIC-Program-Format.md). The connector: [11-Pin-Port.md](11-Pin-Port.md).
 Sources: SHARP-1250A-TAPE, SHARP-1260-TAPE, SHARP-1350-MLRM, POCKETTOOLS-EN, GH-POKECOM-GO-PLUS, GH-SC61BOX, ROM:pc1350/cpu-1350.rom, ROM:pc1350/bas-1350.rom, ROM:pc1401/cpu-1401.rom, ROM:pc1403/introm.bin, report-cpu
-Status: cited. The physical layer and the PC-1350 writer are ROM-verified; the extended-series type codes, the machine-code header layout and the data-label length field rest on PocketTools only.
+Status: cited. The physical layer and the PC-1350 writer are ROM-verified, the PC-1403 file layout emulator-verified; the extended-series type codes, the machine-code header layout outside the PC-1403 and the data-label length field rest on PocketTools only.
 
 The two Sharp papers are internal, partly hand-corrected typescripts. SHARP-1250A-TAPE mixes in a PC-1211 example
 (see [Conflicts](#conflicts-and-unknowns)). The PC-1350 manual's appendix repeats SHARP-1260-TAPE nearly word for word
@@ -73,8 +73,8 @@ Each byte is two nibbles. Which nibble goes first depends on the field:
 |---|---|---|
 | high nibble first | ID code, program and reserve-program bytes, checksums, end codes | [S:SHARP-1250A-TAPE p.15-16] [S:SHARP-1260-TAPE p.14-15] [S:SHARP-1350-MLRM p.180] |
 | low nibble first | file name, password, data-memory bytes, variable labels | [S:SHARP-1260-TAPE p.15, p.17] [S:SHARP-1350-MLRM p.180-182] |
-| low nibble first | machine-code header (start address, length) | PocketTools `WriteHeadToBinWav` (unverified) |
-| high nibble first | machine-code data bytes | PocketTools (unverified) |
+| low nibble first | machine-code header (start address, length) | PocketTools `WriteHeadToBinWav`; the PC-1403 ROM does so [EMU:c1403-csave-bytes] |
+| high nibble first | machine-code data bytes | PocketTools; the PC-1403 ROM does so [EMU:c1403-csave-bytes] |
 
 The Sharp papers draw the low-nibble-first fields with the arrow "direction of recording ←"; their examples list the
 nibbles in recording order, e.g. "PROGRAM" is sent as D 4, 1 4, 2 5 … for the bytes 4D 41 52 [S:SHARP-1260-TAPE p.10].
@@ -146,8 +146,8 @@ Reserve-program bytes are the stored key texts; SHIFT-key labels are one byte ea
 | Leader, ID | ≈ 8 s of 1, then 26 (old) / 76 (new) | [S:SHARP-1250A-TAPE p.4] [S:SHARP-1260-TAPE p.3] [S:SHARP-1350-MLRM p.171] |
 | Name | 8 bytes + [cs] | same |
 | Header | "start address and data length", one block + [cs] | [S:SHARP-1250A-TAPE p.4] [S:SHARP-1260-TAPE p.3] |
-| Header bytes (PocketTools) | 00 00 00 00, start hi, start lo, (length − 1) hi, (length − 1) lo; low nibble first | PocketTools `WriteHeadToBinWav` (unverified) |
-| Header bytes, real machines | PC-1251 ROM: 00 00 00 60, start hi, start lo, last address hi, lo (nibble-swapped on tape) [S:GH-SC61BOX] (`basic/pc1251/cassette.py` 42); a PC-1360K recording has EF C0 00 00 in the four bytes PocketTools writes as 00 [S:GH-POKECOM-GO-PLUS] (`test-data/wav/hardware/RESULTS_2026-10-31.md`). A reader must not insist on zeros there. A PC-1403H wrote 33 32 32 34 in one save and 33 34 30 35 in four others (all 8500, {8192, 16384} bytes) [HW:2026-11-28 PC-1403H]. | |
+| Header bytes (PocketTools) | 00 00 00 00, start hi, start lo, (length − 1) hi, (length − 1) lo; low nibble first | PocketTools `WriteHeadToBinWav`; the same layout from the PC-1403 ROM [EMU:c1403-csave-bytes] |
+| Header bytes, real machines | PC-1251 ROM: 00 00 00 60, start hi, start lo, last address hi, lo (nibble-swapped on tape) [S:GH-SC61BOX] (`basic/pc1251/cassette.py` 42); a PC-1360K recording has EF C0 00 00 in the four bytes PocketTools writes as 00 [S:GH-POKECOM-GO-PLUS] (`test-data/wav/hardware/RESULTS_2026-10-31.md`). A reader must not insist on zeros there. A PC-1403H wrote 33 32 32 34 in one save and 33 34 30 35 in four others (all 8500, {8192, 16384} bytes) [HW:2026-11-28 PC-1403H]. After a cold boot the PC-1403H ROM writes 00 00 00 00 [EMU:c1403-csave-bytes]; where it takes these bytes from is not traced. | |
 | Body | data, [cs] every 8 (old) / 120 (new) | [S:SHARP-1250A-TAPE p.4] [S:SHARP-1260-TAPE p.3]; new: confirmed on 72 KB from a PC-1403H, every 120-byte block checked [HW:2026-11-28 PC-1403H] |
 | End | old: F0; new: FF, FF, [cs] (the first FF is in the sum) | same; new: confirmed on a PC-1403H [HW:2026-11-28 PC-1403H] |
 
@@ -173,6 +173,15 @@ Reserve-program bytes are the stored key texts; SHIFT-key labels are one byte ea
   exponent below 0 is stored as 1000 − |exp| [S:SHARP-1260-TAPE p.11] [S:SHARP-1350-MLRM p.176]. π in A–Z, recording
   order: `00 45 62 95 14 13 00 00`.
 
+### What the PC-1403 ROM sends (emulator)
+
+The tape byte writer `TAPE_WRBYTE` [ROM:pc1403/introm.bin@09EE] sends the byte in A low nibble first. With a breakpoint
+on it in Calc-U-1403 (PC-1403H, cold boot), `CSAVE M "AB";&8100,&8103` with the bytes 01 02 03 04 at 8100 sends, as A
+values: `67`, name `00 00 00 00 00 42 41 F5`, `F1`, header `00 00 00 00 81 00 00 03`, `C0`, data `10 20 30 40`, `FF FF`, `82`
+[EMU:c1403-csave-bytes]. So the ID and the data go high nibble first on tape (A holds them nibble-swapped), the name and
+the header low nibble first (A holds their values), as in [Byte framing](#byte-framing); every checksum agrees with the
+rule above, summed over the nibbles in sending order.
+
 ## Decoding checklist
 
 1. Detect the leader (≥ several hundred 4 kHz bits), then the first start bit.
@@ -194,8 +203,9 @@ Reserve-program bytes are the stored key texts; SHIFT-key labels are one byte ea
   done, before testing for the end [S:SHARP-1260-TAPE p.4]. The machines do it the PocketTools way: the last 1–120
   bytes get no block checksum of their own; they and the first FF are summed into the final [cs] after FF. Verified
   for new-series machine code on real machines by the author of the `pcwav` codec and adopted by Pokecom GO Plus
-  [S:GH-POKECOM-GO-PLUS] (`docs/reference/WAV_S1_S2_FORMAT.md`, note of 2026-10-22). For BASIC files the same rule is
-  assumed.
+  [S:GH-POKECOM-GO-PLUS] (`docs/reference/WAV_S1_S2_FORMAT.md`, note of 2026-10-22). The PC-1403H ROM does the same
+  for BASIC and machine code: after a body of exactly 120 bytes it sends `FF FF` and the final checksum, with no block
+  checksum [EMU:c1403-csave-bytes].
 - **Reserve-program block size**, new series: 80 (legend) or 120 (flowchart) [S:SHARP-1350-MLRM p.171-172].
 - **Simple-variable label**: "DIM 1 and DIM 2 reversed" [S:SHARP-1350-MLRM p.181] vs. "put 0 in DIM 1, DIM 2"
   [S:SHARP-1260-TAPE p.17].
