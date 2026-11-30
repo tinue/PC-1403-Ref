@@ -3,7 +3,7 @@
 Summary: PC-140x keyboard: key matrix, scan routines, key codes, power switch.
 Scope: PC-1403, PC-1403H (= EL-5500III) and PC-1401 (new ROM, = EL-5500II), PC-1402. The PC-1421 has the PC-1401 scan structure but its tables sit at other addresses (not covered). Port basics: [../CPU/SC61860-IO-and-Timers.md](../CPU/SC61860-IO-and-Timers.md). Display: [PC-140x-Display.md](PC-140x-Display.md).
 Sources: SCHULZE-1403-SPB (incl. the reprinted Sharp service manual p.273–277), LAUE-1403-SH, FISCHEL-1401-SH, OM-1401-EN, OM-1403-EN, SHARP-1350-MLRM, ROM:pc1403/introm.bin, ROM:pc1403/extrom08.bin, ROM:pc1403/extrom0b.bin, ROM:pc1401/cpu-1401.rom, ROM:pc1401/bas-1401.rom
-Status: cited; PC-1403 matrix from the service manual and ROM-verified; PC-1401 matrix derived from the ROM scan routine and key tables only (no schematic in the catalog).
+Status: cited; PC-1403 matrix from the service manual and ROM-verified; PC-1403 key-wait loop ROM-verified (commented disassembly); PC-1401 matrix derived from the ROM scan routine and key tables only (no schematic in the catalog).
 
 ## Lines
 
@@ -327,22 +327,37 @@ Position 4F (no key) holds `\` 5C. The other shifted entries are control values 
 
 | Item | PC-1403 | PC-1401 | Source |
 |---|---|---|---|
-| Wait for a key | 149A | 1425 | [ROM:pc1403/introm.bin@149A] [ROM:pc1401/cpu-1401.rom@1425] |
+| Wait for a key | 149A (1494: control port := 03 first; no ROM caller) | 1425 | [ROM:pc1403/introm.bin@149A] [ROM:pc1403/introm.bin@1494] [ROM:pc1401/cpu-1401.rom@1425] |
 | Power switch checked in the loop (OFF → power down) | 0F2A → 04C6 | 05CA → 0596 | [ROM:pc1403/introm.bin@14A8] [ROM:pc1401/cpu-1401.rom@052D] |
 | Debounce | scan twice (0E68, 0E68), accept only if both codes are equal | same (048F twice) | [ROM:pc1403/introm.bin@14B0] [ROM:pc1401/cpu-1401.rom@143A] |
 | Result stored | raw matrix code at FF5E | translated code at 603A | [ROM:pc1403/introm.bin@14C9] [ROM:pc1401/cpu-1401.rom@1464] |
-| Key flags | FF54 (bit 0 = key held) | 6039 | [ROM:pc1403/introm.bin@14BF] [ROM:pc1401/cpu-1401.rom@145C] |
-| Auto-repeat counter (16 bit, counts up to 0000) | 303E–303F: FFCE after a new key, FFFE between repeats | 603E–603F | [ROM:pc1403/introm.bin@1710] [ROM:pc1403/introm.bin@14E4] [ROM:pc1401/cpu-1401.rom@1558] |
+| Key flags | FF54: b0 key held, b1 repeat allowed (cleared when a new key is taken; set by the caller, unverified), b2 blink the cursor, b3 no repeat (a held key only blinks the cursor) and report the release (FF34 := B0, far call to bank 08 vector 406F, then b1–b4 cleared) | 6039 | [ROM:pc1403/introm.bin@14BF] [ROM:pc1403/introm.bin@1551] [ROM:pc1401/cpu-1401.rom@145C] |
+| Auto-repeat counter (16 bit, low byte first, counts up to 0000) | 303E–303F: FFCE after a new key, FFFE between repeats | 603E–603F | [ROM:pc1403/introm.bin@1710] [ROM:pc1403/introm.bin@14E4] [ROM:pc1401/cpu-1401.rom@1558] |
+| Release | a held key counts as released after 4 passes without it | | [ROM:pc1403/introm.bin@154C] |
+| Auto power off counter | 307D–307E (low byte first), FB01 at each entry of 149A | | [ROM:pc1403/introm.bin@149A] [ROM:pc1403/introm.bin@1523] |
 
-The repeat values are read off the code (50 scans before the first repeat, then every second scan; derived, not timed).
+PC-1403 loop, read off the code [ROM:pc1403/introm.bin@149A] [ROM:pc1403/introm.bin@14D2] [ROM:pc1403/introm.bin@151F]:
+
+- A new key (FF54 b0 clear) is stored in FF5E and returned at once (A = code, C = 0).
+- A held key comes back only as an auto-repeat and only when FF54 b1 is set and the code equals FF5E. Each pass
+  with the key held adds 1 to 303E–303F; the pass that finds 0000 returns the key and reloads FFFE. From FFCE the
+  first repeat comes on the 51st pass, then every 3rd pass. A pass is two scans of 0E68 and restarts at 149A; it
+  is not timed.
+- While no key is held the CPU halts between passes (04A7: 3E00 := 7F, control port := 05) until a key or the
+  512 ms timer. On each 512 ms tick (`TEST 01`) 307D–307E is counted up; with FF54 b2 the cursor is drawn (bank 09,
+  4000); every 16th tick the LCD is switched off for about 0.9 ms. After 1279 ticks (655 s, about 11 min) 04E3
+  powers off unless BRK is held. A pass that re-enters 149A (held key with FF54 b1 or b3 set) restarts the count
+  at FB01. The times assume that the `TEST 01` flag fires once per 512 ms.
+- The power switch at OFF (0F2A) powers down at once (04C6); the wait restarts after power on.
 
 ## Reading the keyboard from machine code and BASIC
 
 - PC-1403, BASIC: `WAIT 0: PRINT "...": CALL &14BF: WAIT: K=PEEK &FF5E` returns the decimal code of the table above;
   `CALL &149A` works the same [S:SCHULZE-1403-SPB p.214]. The routine also turns the display on
-  [S:SCHULZE-1403-SPB p.182]. After the call the code is also in A [S:SCHULZE-1403-SPB p.216]. 14BF is a second entry
-  inside 149A that stores A when no key is being held (FF54 bit 0 clear), otherwise it rejoins the wait loop
-  [ROM:pc1403/introm.bin@14BF].
+  [S:SCHULZE-1403-SPB p.182]. After the call the code is also in A [S:SCHULZE-1403-SPB p.216]. 14BF is the entry of 149A after
+  the debounce and takes A as the key: with FF54 b0 clear it stores A in FF5E and returns at once, without
+  waiting; with b0 set (a key still held) it continues in the loop, and without FF54 b1 it waits for the release
+  and then for a new key [ROM:pc1403/introm.bin@14BF].
 - PC-1403, machine code: `CAL 0E68` (in the CPU ROM, no bank switch) returns C = 1 and A = code, or C = 0. It leaves
   3E00 = 00 and IA as inputs [ROM:pc1403/introm.bin@0E68]. `CAL 149A` waits and debounces.
 - PC-1401: `CAL 048F` (C = 1, A = code; in CAL mode the CAL table value) [ROM:pc1401/cpu-1401.rom@048F]. Schulze notes that

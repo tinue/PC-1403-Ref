@@ -2,8 +2,8 @@
 
 Summary: The 15-pin serial interface of the PC-1350/1360/1460/1475 and the CE-130T.
 Scope: the 15-pin serial I/O ("SIO") connector of PC-1350, PC-2500, PC-1360/1475 and PC-1460 (PC-1403 only as a retrofit), its signals, how the CPU drives it, and the BASIC commands that use it. Not the 11-pin port: see [11-Pin-Port.md](11-Pin-Port.md). Level converter and cables: [Peripherals.md](Peripherals.md).
-Sources: SHARP-1350-MLRM, SM-1350, SM-1360, SM-1475, SM-2500, SM-CE130T, PC-1350-INSTRUCTION-MANUAL-EN, PC-1360-OPERATION-MANUAL-EN, PC-1460-OPERATION-MANUAL-EN, SCHULZE-1403-SPB, LEHMAYR-PC-1360-E-INTERFACES, LEHMAYR-PC-1360-E-CONNECT
-Status: cited. The PC-1460 port assignment comes from a low-resolution scan; the SD polarity wording in the MLRM is ambiguous.
+Sources: SHARP-1350-MLRM, SM-1350, SM-1360, SM-1475, SM-2500, SM-CE130T, PC-1350-INSTRUCTION-MANUAL-EN, PC-1360-OPERATION-MANUAL-EN, PC-1460-OPERATION-MANUAL-EN, SCHULZE-1403-SPB, LEHMAYR-PC-1360-E-INTERFACES, LEHMAYR-PC-1360-E-CONNECT, ROM:pc1403/introm.bin, ROM:pc1403/extrom09.bin, ROM:pc1403/extrom0a.bin
+Status: cited; ROM-verified: the PC-1460/PC-1403 port assignment and the PC-1403 serial code. The SD polarity wording in the MLRM is ambiguous; PAK/PRQ on the PC-1403 are unverified.
 
 Bit numbers are 0-based; Sharp's `IB1`…`IB8` = IB b0…b7, `FO1`…`FO5` = FO b0…b4.
 
@@ -71,15 +71,17 @@ The PC-1350 uses 8 of the 15 pins; the rest are not connected inside [S:SHARP-13
 | PRQ | — | (unknown) | gate array PO3/PO4, shared with 11-pin DOUT/DIN (pin list ambiguous) |
 
 Sources: PC-1350 [S:SM-1350 p.7-8] [S:SHARP-1350-MLRM p.71]; PC-2500 [S:SM-2500 p.4]; PC-1460 [S:SCHULZE-1403-SPB p.279]
-(low-resolution reproduction of the PC-1460 service manual; read with care); PC-1360/1475 [S:SM-1360 p.5-6]
+(low-resolution reproduction of the PC-1460 service manual), confirmed for SD, ER, RS, RR, RD, CS and CD by the PC-1403
+ROM [ROM:pc1403/extrom0a.bin@4919] [ROM:pc1403/extrom0a.bin@4A19] [ROM:pc1403/introm.bin@13FB]
+[ROM:pc1403/introm.bin@1410] [ROM:pc1403/introm.bin@1436]; PC-1360/1475 [S:SM-1360 p.5-6]
 [S:SM-1475 p.2, p.4-5]. Lehmayr gives 3800 b0 as "15-pin pin 4 and 11-pin pin 4" and F b1 = pin 2 for the PC-1360
 [S:LEHMAYR-PC-1360-E-INTERFACES]; Sharp's map puts BUSY (11-pin) on 3800 b0 and RS on b3 [S:SM-1475 p.2].
 
 The PC-1350 MLRM shows the port B bits as: b0 ER, b1 RS, b2 RR (outputs), b3 RD, b4 CS, b5 CD (inputs), and SD on
 port F b3; its example sets SD with `LIP 5E / ORIM 08 / OUTF` and clears it with `ANIM F7` [S:SHARP-1350-MLRM p.71].
 
-The PC-1403 has the same SIO hardware as the PC-1460 but no factory connector, and its ROM blocks most SIO commands
-with errors [S:SCHULZE-1403-SPB p.218].
+The PC-1403 has the same SIO lines as the PC-1460 but no factory connector. Its ROM carries the PC-1460 serial code
+(see [PC-1403 ROM](#pc-1403-rom-the-pc-1460-serial-code)); only `LPRINT` and `LLIST` can reach it.
 
 ## Handshake (ROM monitor behaviour, PC-1350)
 
@@ -98,6 +100,69 @@ handshake output it uses when receiving [S:LEHMAYR-PC-1360-E-INTERFACES].
 
 Wiring two PC-1350s: SD↔RD crossed, RS↔CS, RR↔CD, SG–SG (PC-1350 MLRM drawing; see also the CE-130T test cable:
 2↔3, 4↔5, 6↔20, 8↔11, 7–7) [S:SHARP-1350-MLRM p.67] [S:SM-CE130T p.2].
+
+## PC-1403 ROM (the PC-1460 serial code)
+
+Bit-banged by the CPU: receive [ROM:pc1403/extrom0a.bin@4919] (a second copy for the printer probe
+[ROM:pc1403/extrom09.bin@5B7C]), send [ROM:pc1403/extrom0a.bin@4A19], line handling in the internal ROM
+[ROM:pc1403/introm.bin@13FB] [ROM:pc1403/introm.bin@1410] [ROM:pc1403/introm.bin@1424] [ROM:pc1403/introm.bin@1436].
+
+### What reaches it
+
+| Path | State on the PC-1403 | Source |
+|---|---|---|
+| `OPEN`, `CLOSE`, `LOAD`, `SAVE` | the keywords go to the CE-140F handlers; the serial `OPEN` is two unreferenced byte sequences inside the CE-140F `OPEN` | [ROM:pc1403/extrom0a.bin@4000] [ROM:pc1403/extrom0a.bin@7B12] |
+| serial `LOAD` / `SAVE` | present, not referenced | [ROM:pc1403/extrom0a.bin@4CD4] [ROM:pc1403/extrom0a.bin@4CDA] |
+| `PRINT #1` / `INPUT #1` | present, not referenced: the PC-1403 `PRINT#`/`INPUT#` lack the PC-1425's test for `#1` | [ROM:pc1403/extrom0a.bin@5137] [ROM:pc1403/extrom0a.bin@5142] |
+| `CONSOLE`, `OPEN$` | handlers present, no PC-1403 keyword | [ROM:pc1403/extrom0a.bin@5100] [ROM:pc1403/extrom0a.bin@4F36] |
+| `LPRINT`, `LLIST` | live: with no CE-126P ready they probe for a serial device and, if it answers, print through the serial code | [ROM:pc1403/extrom09.bin@4BA8] [ROM:pc1403/extrom09.bin@58A1] [ROM:pc1403/extrom09.bin@5965] |
+| port open flag | FF9C b7, set only by the unreachable serial `OPEN`; cold start: closed | [ROM:pc1403/extrom0a.bin@50D0] [ROM:pc1403/extrom0a.bin@45C2] |
+
+Schulze's "blocked with errors" [S:SCHULZE-1403-SPB p.218] is what a user sees when no CE-140F answers: the keywords
+reach the disk code, not the serial code.
+
+The probe [ROM:pc1403/extrom09.bin@4BA8] raises DOUT (3A00 b2, 11-pin) and needs IA b7 high 100 µs and 200 µs later
+(PRQ/PAK as on the PC-1360? unverified), then receives bytes on RD at 1200 baud, 8 bits, until one has b6 set. A
+reply `!{` is answered on SD with `b` (port open) or `a` (FF57 b3 := 1: LLIST/LPRINT go serial); any other `!x` gets
+`a` and ERROR 8. Serial `LPRINT` sends with the settings below when the port is open, else with the defaults;
+with 7-bit words it wraps 80–FF in SO (0E) / SI (0F) [ROM:pc1403/extrom09.bin@5965] [ROM:pc1403/extrom09.bin@587E].
+
+### Framing and timing
+
+| Item | Value | Source |
+|---|---|---|
+| Start bit | SD (FO b3) := 1; receive: RD (IB b3) = 1 | [ROM:pc1403/extrom0a.bin@4A19] [ROM:pc1403/extrom0a.bin@4919] |
+| Data | 7 or 8 bits, LSB first; a 1 is SD = 0 / RD = 0 (mark) | same |
+| Parity | optional, even or odd, after the data | same |
+| Stop | 1 or 2 bits, SD = 0, the idle level | [ROM:pc1403/extrom0a.bin@4A19] |
+| Bit time | 854 / 426 / 212 cycles sent, 853 / 425 / 211 received at 300 / 600 / 1200 baud (256 000 cycles/s); 1200 runs at about 1210 baud | [ROM:pc1403/extrom0a.bin@4762] |
+| Receive sampling | start bit seen twice, then half a bit to its middle, one sample per bit; afterwards RD must return to mark within about 3.5 bit times, else stop-bit error | [ROM:pc1403/extrom0a.bin@4919] |
+| Errors | parity or stop bit: C, the caller raises ERROR 8; no time-out, only BREAK | same |
+
+### Settings (FF9D–FF9F)
+
+Copied to internal RAM 0D–0F for every transfer [ROM:pc1403/introm.bin@13F3]. Cold-start defaults 1A / 04 / 84 =
+`OPEN "1200,N,8,1,A,C,&1A"` [ROM:pc1403/extrom0a.bin@45C2].
+
+| Byte | Bits | Source |
+|---|---|---|
+| FF9D | text end code | [ROM:pc1403/extrom0a.bin@4919] |
+| FF9E | b0 300, b1 600, b2 1200 baud (b3–b7 of the copy in 0E are receive flags: b5 CR seen, b6 line end, b7 text or block end) | [ROM:pc1403/extrom0a.bin@4762] [ROM:pc1403/extrom0a.bin@4919] |
+| FF9F | b7 8 data bits; b6 parity on; b5 even (with b6); b4 2 stop bits; b3 code B (binary); b2 end code CR, b1 CR+LF, b0 LF | [ROM:pc1403/extrom0a.bin@4A19] [ROM:pc1403/extrom0a.bin@4FD5] |
+
+### Handshake
+
+| Step | Send | Receive |
+|---|---|---|
+| open | ER (FO b0) on, RS and RR off, about 106 ms pause | same |
+| per byte | RS (IB b1) on, wait for CS (IB b2) high before each byte, no time-out | the byte receiver raises RR (FO b1) and waits for the start bit; it does not look at CD. The callers in serial `LOAD` and `INPUT #1` wait for CD (IB b0) high before each byte; the printer probe does not |
+| end | RS off | RR off after the line end code, the text end code or the last byte of a code-B block; it stays on after an error |
+| close | ER, RR, SD off | same |
+
+[ROM:pc1403/extrom0a.bin@50D0] [ROM:pc1403/introm.bin@13FB] [ROM:pc1403/introm.bin@1410]
+[ROM:pc1403/extrom0a.bin@4919] [ROM:pc1403/extrom0a.bin@4CD4] [ROM:pc1403/extrom0a.bin@50EE]. Code-B `SAVE` sends FF,
+the length − 1 (high byte first) and the program bytes; the receiver skips bytes up to the FF
+[ROM:pc1403/extrom0a.bin@4CD4] [ROM:pc1403/extrom0a.bin@4CDA].
 
 ## BASIC
 

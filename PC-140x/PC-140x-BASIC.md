@@ -3,7 +3,7 @@
 Summary: How to write BASIC for the PC-1401/1402/1403(H): dialect, limits, errors, pitfalls (self-contained prompt document).
 Scope: BASIC of the PC-1401 (old and new ROM), PC-1402, EL-5500II, PC-1403, PC-1403H, EL-5500III. The PC-1421 (= EL-5510) shares the dialect but adds financial functions that are not covered here. This page is meant to be pasted into an AI chat on its own; it repeats what it needs from the other PC-140x pages.
 Sources: OM-1401-EN, OM-1403-EN, EL-5500II-PC-1401-INSTRUCTION-MANUAL-EN-OCR, EL-5500III-OPERATION-MANUAL-EN, FISCHEL-1401-SH, SCHULZE-1403-SPB, LAUE-1403-SH, PC14XX-INTERNALS, CT-1987-10, ROM:pc1401/bas-1401.rom, ROM:pc1403/extrom08.bin
-Status: cited (keyword sets ROM-verified against the keyword tables; the PC-1403 abbreviation rule ROM- and emulator-verified; how the PC-1403 stores a typed line emulator-verified; behaviour from the operation manuals and period books, not run on a machine).
+Status: cited (keyword sets ROM-verified against the keyword tables; the PC-1403 disk words ROM-verified; the PC-1403 abbreviation rule ROM- and emulator-verified; how the PC-1403 stores a typed line emulator-verified; behaviour from the operation manuals and period books, not run on a machine).
 
 PDF page numbers are cited. The PC-1401 manual's printed page = PDF − 4, the PC-1403 manual's printed page = PDF − 6
 (both read off the page footers, e.g. [S:OM-1401-EN p.180] [S:OM-1403-EN p.199]).
@@ -143,8 +143,8 @@ Rules:
 | `MERGE ["name"]` | appends a tape program to the one in memory | [S:OM-1403-EN p.118] [S:OM-1403-EN p.121] |
 | `RENUM [new][,[old][,step]]` | PRO mode; defaults 10,first,10; renumbers GOTO/GOSUB/THEN/ON/RESTORE targets but not computed ones (`GOTO 2*A`) | [S:OM-1403-EN p.134] |
 | `DELETE [from][,[to]]` | PRO mode; deletes line ranges | [S:OM-1403-EN p.125] |
-| `OPEN`, `CLOSE`, `SAVE`, `LOAD` | in the keyword table but blocked with errors on the PC-1403 (serial-port words of the PC-1460) | [ROM:pc1403/extrom08.bin@4634] [S:SCHULZE-1403-SPB p.218] |
-| `EF`-prefixed words: `APPEND AS COPY DSKF DELETE EOF FILES INIT KILL LOF LOC LFILES NAME OUTPUT RENUM SET XOR` | second keyword table; only `DELETE` and `RENUM` are documented. Do not use the others (unverified) | [ROM:pc1403/extrom08.bin@485A] [S:SCHULZE-1403-SPB p.189] |
+| `OPEN`, `CLOSE`, `SAVE`, `LOAD` | CE-140F disk commands (the PC-1460 serial-port versions are in the ROM but no keyword reaches them): `OPEN "X:name" FOR INPUT\|OUTPUT\|APPEND AS #n` (n one digit 2–7, drive X: or Y: required); `CLOSE [#n[,#n…]]`; `SAVE "[X:]name[.ext]"[,A]` and `SAVE M`; `LOAD "[X:]name[.ext]"[,R]` (direct command only) and `LOAD M`; `MERGE`/`CHAIN` with a drive load from disk. Default drive X:, extension .BAS. No drive: ERROR 8 (CLOSE alone, RUN and END close all files and stay quiet); bad syntax ERROR 1; SAVE of a protected or empty program does nothing | [ROM:pc1403/extrom08.bin@4634] [ROM:pc1403/extrom0a.bin@7B12] [ROM:pc1403/extrom0a.bin@7BF8] [ROM:pc1403/extrom0a.bin@729B] [ROM:pc1403/extrom0a.bin@6E41] [ROM:pc1403/extrom0a.bin@4705] |
+| `EF`-prefixed words: `APPEND AS COPY DSKF DELETE EOF FILES INIT KILL LOF LOC LFILES NAME OUTPUT RENUM SET XOR` | second keyword table. `DELETE`, `RENUM` documented; `COPY`, `NAME`, `SET`, `KILL`, `INIT`, `FILES`, `LFILES` and the functions `EOF`, `LOC`, `LOF`, `DSKF` are working CE-140F code; `APPEND`, `AS`, `OUTPUT` belong to `OPEN`. `XOR` goes to the function dispatch (not traced) | [ROM:pc1403/extrom08.bin@485A] [ROM:pc1403/extrom0a.bin@4000] [ROM:pc1403/extrom0a.bin@7A05] [ROM:pc1403/extrom0a.bin@7E05] |
 
 ## Functions
 
@@ -321,7 +321,7 @@ Useful addresses (decimal in brackets):
 | BASIC end pointer | 46E3 | FF03 | [S:FISCHEL-1401-SH p.51] [S:SCHULZE-1403-SPB p.206] |
 | PRINT=LPRINT flag | `POKE 18135,58` on, `,0` off | FF12: 8 on, 0 off | [S:FISCHEL-1401-SH p.40] [S:SCHULZE-1403-SPB p.207] |
 | Password lock | `POKE 18137,0` off | FF14 bit 5 | [S:FISCHEL-1401-SH p.40] [S:SCHULZE-1403-SPB p.208] |
-| Printer present | `PEEK 18104`: 0 = on, 15 = off/absent | FF52: 0 on, 15 off | [S:FISCHEL-1401-SH p.46] [S:SCHULZE-1403-SPB p.209] |
+| Printer present | `PEEK 18104`: 0 = on, 15 = off/absent | FF57 bit 2 = CE-126P ready, set when LLIST/LPRINT find the printer (FF52 is only the 11-pin send register; Schulze p.209 reads it as 0 on, 15 off) | [S:FISCHEL-1401-SH p.46] [ROM:pc1403/extrom09.bin@4B43] [ROM:pc1403/extrom09.bin@4A13] |
 | Power off | `CALL 53` (= &0035) | `CALL &0035` | [S:FISCHEL-1401-SH p.41] [S:SCHULZE-1403-SPB p.181] |
 
 Reserving room for machine code: move the BASIC start up, then `NEW`. PC-1403: in RUN mode type `POKE &FF01,&30,&E8` (ENTER), switch to PRO mode, type `NEW` (ENTER); this frees

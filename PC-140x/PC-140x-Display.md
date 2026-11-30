@@ -3,7 +3,7 @@
 Summary: PC-140x LCD: RAM-to-dot mapping, status symbols, character generator, display routines.
 Scope: PC-1403, PC-1403H (= EL-5500III) and PC-1401 (new ROM, = EL-5500II), PC-1402. The PC-1421 shares the PC-1401 layout but its ROM tables sit at other addresses (not covered). Keyboard: [PC-140x-Keyboard.md](PC-140x-Keyboard.md). Memory maps: [PC-1401-Memory-Map.md](PC-1401-Memory-Map.md), [PC-1403-Memory-Map.md](PC-1403-Memory-Map.md).
 Sources: SCHULZE-1403-SPB (incl. the reprinted Sharp service manual p.273–277), LAUE-1403-SH, FISCHEL-1401-SH, PC14XX-INTERNALS, FFXX68-LCD-OUTPUT, FFXX68-EXTROM09, OM-1401-EN, OM-1403-EN, SHARP-1350-MLRM, ROM:pc1403/introm.bin, ROM:pc1403/extrom08.bin, ROM:pc1403/extrom09.bin, ROM:pc1401/cpu-1401.rom, ROM:pc1401/bas-1401.rom
-Status: cited; dot addressing, status bits, character generator and the LCD routines ROM-verified; the general segment/common rule and the PC-1401 wiring are derived.
+Status: cited; dot addressing, status bits, character generator, the LCD routines and the evaluator stacks in 3040–305F ROM-verified; the general segment/common rule and the PC-1401 wiring are derived.
 
 ## Hardware
 
@@ -67,7 +67,11 @@ these six blocks (6 + 3 + 3 + 3 + 3 + 6 characters, the last three with a decrem
 | 12 | 3028 | 302C | 24 | 3044 | 3040 |
 
 [S:LAUE-1403-SH p.28]. Laue observes that calculations disturb the 24th character (3040–3044), so programs that
-draw there see stray dots [S:LAUE-1403-SH p.31]; which routine writes there is not traced.
+draw there see stray dots [S:LAUE-1403-SH p.31]. The writer is the expression evaluator: before each evaluation
+0B28/0B31 set its operator stack empty at 3040 (pointer FF38 := 40) and a second byte stack at 3050 (pointer
+FF3C := 50) [ROM:pc1403/introm.bin@0B28]. Both grow upwards, so a short calculation touches only character 24, a
+nested one also characters 23–21 (3045–3053), and the byte stack characters 21–19 (3050–305D). Their maximum depth is
+set in the bank-08 evaluator (not traced); keep drawings out of characters 19–24 while a program calculates.
 
 ## Dot addressing: PC-1401 / PC-1402
 

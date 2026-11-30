@@ -2,7 +2,7 @@
 
 Summary: Every SC61860 opcode: encoding, bytes, cycles, flags and aliases, merged from four sources.
 Scope: SC61860 (ESR-H, "old SC") in every Sharp PC-12xx/13xx/14xx/2500. Not the SC62015 (ESR-L) nor the 4-bit SC61720.
-Sources: SHARP-1350-MLRM (Sharp's own list), UTZ82-ISA, YT2FSG-ISA, TOLIAS-ISA, MAME scdasm.cpp; diffed by `tools/isa_diff.py`
+Sources: SHARP-1350-MLRM (Sharp's own list), UTZ82-ISA, YT2FSG-ISA, TOLIAS-ISA, MAME scdasm.cpp; diffed by `tools/isa_diff.py`; ROM:pc1403/extrom0a.bin (LOOP)
 Status: cited. Undocumented opcodes are not yet checked against ROM code (phase 4).
 
 The opcode data lives in [`data/sc61860-opcodes.csv`](data/sc61860-opcodes.csv), one row per opcode, which is the
@@ -71,17 +71,19 @@ operands as `.db`/`.dw` data; AS61860 takes 3 operand bytes on `PTC` [S:UTZ82-IS
 ### LOOP / LEAVE
 
 `LOOP n` decrements the byte at the top of the stack (R) and jumps back n bytes while no borrow occurs;
-`LEAVE` writes 0 to (R) so that the next `LOOP` ends the loop [S:SHARP-1350-MLRM p.135] [S:UTZ82-ISA].
+`LEAVE` writes 0 to (R) so that the next `LOOP` ends the loop [S:SHARP-1350-MLRM p.135] [S:UTZ82-ISA]. When the loop
+ends (borrow), `LOOP` drops the counter from the stack (R + 1 → R); no `POP` follows.
 
 ```
     LIA  count-1
     PUSH             ; loop counter on the stack
 L1: ...
-    LOOP L1          ; (R)-1 → (R); back to L1 unless it wrapped
-    POP              ; drop the counter (LOOP does not)
+    LOOP L1          ; (R)-1 → (R); back to L1 unless it wrapped, else the counter is popped
 ```
 
-(The final `POP` is needed because LOOP leaves the counter on the stack (unverified: check against ROM usage).)
+The PC-1403 ROM relies on this: the 11-pin select loops pop the counter on an exit from inside the loop, but after
+`LOOP` has ended they pop nothing (one routine returns with `RTN` directly) [ROM:pc1403/extrom0a.bin@63A1]
+[ROM:pc1403/extrom0a.bin@6627].
 
 ## Timing
 
@@ -223,7 +225,7 @@ L1: ...
 | **LIJ** n | `01` | 2 | 4 | -- | n→J | doc |  |  |
 | **LIP** n | `12` | 2 | 4 | -- | n→P, 0→H | doc |  |  |
 | **LIQ** n | `13` | 2 | 4 | -- | n→Q, n→H | doc |  |  |
-| **LOOP** n | `2F` | 2 | 10/7 | cz | (R)-1→(R), IF c=0 PC+1-n→PC | doc |  | (R-1) used |
+| **LOOP** n | `2F` | 2 | 10/7 | cz | (R)-1→(R), IF c=0 PC+1-n→PC, ELSE R+1→R | doc |  | (R-1) used |
 | **LP** l | `80-BF` | 1 | 2 | -- | n→P, 80+n→H | doc |  | l = op-80 (00-3F) |
 | **MVB** | `0A` | 1 | 5+2d | -- | (Q)..(Q+J)→(P)..(P+J), P+J+1→P, Q+J+1→Q | doc |  |  |
 | **MVBD** | `1A` | 1 | 5+4d | -- | (DP)..(DP+J)→(P)..(P+J), P+J+1→P, DP+J→DP | doc |  |  |

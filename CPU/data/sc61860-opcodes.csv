@@ -46,7 +46,7 @@ op,mnemonic,operand,bytes,cycles,flags,operation,status,aliases,src,notes
 2C,JRP,n,2,7,--,PC+1+n→PC,doc,,MLRM;UTZ82,
 2D,JRM,n,2,7,--,PC+1-n→PC,doc,,MLRM;UTZ82,
 2E,?,,,,,unknown,unknown,,UTZ82,
-2F,LOOP,n,2,10/7,cz,"(R)-1→(R), IF c=0 PC+1-n→PC",doc,,MLRM;UTZ82,(R-1) used
+2F,LOOP,n,2,10/7,cz,"(R)-1→(R), IF c=0 PC+1-n→PC, ELSE R+1→R",doc,,MLRM;UTZ82,(R-1) used
 30,STP,,1,2,--,"A→P, A→H",doc,,MLRM;UTZ82,
 31,STQ,,1,2,--,"A→Q, A→H",doc,,MLRM;UTZ82,
 32,STR,,1,2,--,"A→R, A→H",doc,,MLRM;UTZ82,

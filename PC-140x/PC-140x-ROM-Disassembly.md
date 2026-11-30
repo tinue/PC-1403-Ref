@@ -3,7 +3,7 @@
 Summary: State of the PC-1401/1403 ROM disassembly and the ledger of open paths.
 Scope: the annotated disassemblies of the PC-1401 (new ROM) and PC-1403/1403H ROM images in `disasm/`.
 Sources: ROM:pc1401/*, ROM:pc1403/*, FFXX68-INTROM, FFXX68-EXTROM08, FFXX68-EXTROM09, FISCHEL-1401-SH
-Status: draft (pass 1, from existing material). Every image rebuilds byte-identical; names and routine headers are still sparse.
+Status: draft. Every image rebuilds byte-identical. PC-1403: the I/O paths and all of bank 0A are named, commented and reviewed (INTROM 0900–0BFF, 1300–15FF; bank 09 4800–4FFF, 5600–5DFF; bank 0A; bank 0B 5C00–5DFF, 6900–69FF; about 40 % of the traced instructions); bank 08, most of bank 0B and the rest of the internal ROM and bank 09 still have sparse names and headers.
 
 How the pipeline works: `disasm/README.md`. The sources to read are
 `disasm/rom/pc1401/*.asm` and `disasm/rom/pc1403/*.asm`; the symbol tables (labels with their cross references) are
@@ -16,10 +16,10 @@ How the pipeline works: `disasm/README.md`. The sources to read are
 |---|---|---|---|---|
 | PC1401-CPU | `roms/pc1401/cpu-1401.rom`, SC61860A08 | 0000–1FFF | 81.8 % | reset at 0000; calls from PC1401-BAS |
 | PC1401-BAS | `roms/pc1401/bas-1401.rom` | 8000–FFFF | 60.0 % (D3C9–FFFF looks unused, see ledger) | 34 JP vectors at 8000–8065; keyword-table handlers; calls from PC1401-CPU |
-| PC1403-INTROM | `roms/pc1403/introm.bin`, SC61860A31 | 0000–1FFF | 91.5 % | reset; calls from the four banks; ffxx68 comments |
+| PC1403-INTROM | `roms/pc1403/introm.bin`, SC61860A31 | 0000–1FFF | 91.9 % | reset; calls from the four banks; ffxx68 comments |
 | PC1403-BANK08 | `roms/pc1403/extrom08.bin` | 4000–7FFF, bank 08 | 76.0 % | 66 JP vectors at 4000; keyword-table handlers; ffxx68 comments |
-| PC1403-BANK09 | `roms/pc1403/extrom09.bin` | bank 09 | 85.6 % | 44 JP vectors; ffxx68 comments |
-| PC1403-BANK0A | `roms/pc1403/extrom0a.bin` | bank 0A | 82.3 % | 51 JP vectors (6 of them `JP 0000`, unused slots) |
+| PC1403-BANK09 | `roms/pc1403/extrom09.bin` | bank 09 | 86.6 % | 44 JP vectors; ffxx68 comments |
+| PC1403-BANK0A | `roms/pc1403/extrom0a.bin` | bank 0A | 98.3 %; the rest is named data (texts, the old-series code table 55E0) and FF fill | 51 JP vectors (6 of them `JP 0000`, unused slots) |
 | PC1403-BANK0B | `roms/pc1403/extrom0b.bin` | bank 0B | 90.4 % | 46 JP vectors |
 
 "Non-fill" excludes runs of 32 or more 00/FF bytes. Bank selection: write 08–0B to 3C00
@@ -36,6 +36,8 @@ How the pipeline works: `disasm/README.md`. The sources to read are
 | Both reset routines start with `WAIT A0/E0`, write 01 to 5F (display on, other control bits off), then loop on `TEST 40`. On Z (bit clear) the PC-1401 jumps to 8000 | [ROM:pc1401/cpu-1401.rom@000D] [ROM:pc1403/introm.bin@000D] |
 | The PC-1401 internal ROM reads the LCD area through `LIDP 6000`; the PC-1403 one clears 3000–30BF | [ROM:pc1401/cpu-1401.rom@004B] [ROM:pc1403/introm.bin@004B] |
 | The two internal ROMs share code: an identical 144-byte table sits at 09B0 (PC-1401) and 0796 (PC-1403) | byte comparison |
+| PC-1403 I/O paths located: tape write INTROM 0900–0BFF, tape read bank 0A 5700–5FFF; 11-pin device select bank 09 4A82 (printer) and bank 0A 6312/658E (codes 00, 0F, 10, 20, 41, 45); CE-126P byte and line output bank 09 4A13/4C63; CE-140F byte layer bank 0A 6672–67FF and its commands 6800–7FFF; PC-1460-style serial port bank 0A 4700–50FF, bank 09 5600–5DFF, INTROM 13FB–1445; cold start, RAM probe and MEMORY ALL CLEAR bank 0A 4100–48FF. Protocols: [../Shared/11-Pin-Port.md](../Shared/11-Pin-Port.md), [../Shared/Tape-Format.md](../Shared/Tape-Format.md), [../Shared/15-Pin-Serial.md](../Shared/15-Pin-Serial.md) | [ROM:pc1403/introm.bin@0900] [ROM:pc1403/extrom0a.bin@57F5] [ROM:pc1403/extrom0a.bin@6672] [ROM:pc1403/extrom09.bin@4A82] |
+| Suspected ROM bugs (`***` in the listings): CE-126P byte wait without time-out or BRK (bank 09 4A34); dead ERROR 8 tails (bank 09 4AE3, bank 0A 6377); the password-block checksum is never compared (bank 0A 5841); an ASCII disk file starting with CR or 1A hangs (bank 0A 6F34); 76E9 does not test the carry after the select | [ROM:pc1403/extrom09.bin@4A34] [ROM:pc1403/extrom0a.bin@5841] [ROM:pc1403/extrom0a.bin@6F34] |
 | Fischel's "Rom Liste" is a raw disassembly of the PC-1401 internal ROM (decimal addresses, no comments). It confirms the decoding but adds no names | [S:FISCHEL-1401-SH p.86-95] |
 
 ## Open-paths ledger
@@ -55,11 +57,10 @@ in the `.ann` (with a citation) and deleting the row.
 | PC1403-INTROM | 1E72–1FFF | regular structure (`M…M…M` every 4 bytes): table | ROM |
 | PC1403-BANK08 | 420C–48E5 | 1754 bytes after the vectors, partly fill | ROM |
 | PC1403-BANK08 | 6975–6AEF, 70ED–716E, 7387–7433, 77C6–78E1, 7933–7FFF | tables or table-dispatched code | ROM; EMU |
-| PC1403-BANK0A | 4894–569F (several gaps) | tables or dispatched code | ROM; EMU |
 | PC1403-BANK0B | 40EF–455C | regular `A.A.A.B.B.…` pattern: a table indexed by letters (variables? keywords?) | ROM |
 | PC1403-BANK0B | 6297–6359 | error and message strings ("IMPOSSIBLE CALCULATION", "MEMORY OVER", …) | ROM: name them |
 | PC1403-BANK0B | 7A16–7FFF | mostly fill, contains "SHARP" | ROM |
-| all | cross-bank calls | code in the internal ROM that calls into 4000–7FFF does not say which bank: those targets are not followed yet | ROM: find the bank-switch routine and annotate its callers with the bank |
+| all | cross-bank calls | the far-call stubs (FAR09_xx, V0A_xx, ROM 1D6E) name their bank in the reviewed ranges; elsewhere a call into 4000–7FFF still does not say which bank, and those targets are not followed | ROM: annotate the remaining stubs' callers with the bank |
 
 ## Next passes
 

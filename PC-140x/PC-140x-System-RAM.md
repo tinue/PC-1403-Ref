@@ -3,7 +3,7 @@
 Summary: PC-140x system variables, BASIC pointers, buffers, variable area, reserving machine-code space.
 Scope: PC-1401 (= EL-5500II), PC-1402, PC-1421 (= EL-5510), PC-1403, PC-1403H (= EL-5500III). Region overview in [PC-1401-Memory-Map.md](PC-1401-Memory-Map.md) and [PC-1403-Memory-Map.md](PC-1403-Memory-Map.md).
 Sources: FISCHEL-1401-SH, SCHULZE-1403-SPB, LAUE-1403-SH, HRAST-1403-NOTES, PC14XX-INTERNALS, POCKETTOOLS-EN, SHARPER-CLUBZEITSCHRIFT-02-1986, FFXX68-EXTROM09, ROM:pc1401, ROM:pc1403, ROM:pc1421
-Status: cited; entries marked "ROM" in the last column are also referenced by `LIDP` in the ROM dumps (the meaning is from the book unless stated).
+Status: cited; ROM-verified: the small system RAM and the PC-1403 rows that cite the ROM disassembly's reviewed ranges (FF00–FF1F, FF47–FF57, FF94–FFAA); entries marked "ROM" in the last column are also referenced by `LIDP` in the ROM dumps (the meaning is from the book unless stated).
 
 Pointers are 2 bytes, **low byte first** [S:FISCHEL-1401-SH p.47] [S:SCHULZE-1403-SPB p.206]. Fischel's authors
 give decimal addresses; they are converted here. "ROM" in a source column means the address appears as an `LIDP`
@@ -89,13 +89,21 @@ size; FB10 and above are fixed (see [PC-1403-Memory-Map.md](PC-1403-Memory-Map.m
 
 | Address (8 KB / 32 KB) | Size | Meaning | Source |
 |---|---|---|---|
-| E000 / 8000 | 48 | copies of system variables; can be read but `POKE` there has no lasting effect; checked after power-on | [S:SCHULZE-1403-SPB p.204] |
-| E006 / 8006 … | 42 | copy of FF00–FF29 | [S:PC14XX-INTERNALS] |
-| E007 / 8007 | 2 | copy of the BASIC start pointer FF01 | [S:SCHULZE-1403-SPB p.206] |
-| E009 / 8009 | 2 | copy of the BASIC end pointer FF03 | [S:SCHULZE-1403-SPB p.206] |
+| E000 / 8000 | 6 | signature 20 21 22 23 24 25, written by ALL RESET and checked at every power-on; missing: the ROM looks for a packed image (signature 10–15, left by MEM_PACK_OFF, bank 0A 45DF), else shows `MEMORY ALL CLEAR O.K.?` | [ROM:pc1403/extrom0a.bin@41AD] [ROM:pc1403/extrom0a.bin@4181] [ROM:pc1403/extrom0a.bin@4221] |
+| E006 / 8006 | 32 | copy of FF00–FF1F (base + 6 + n = FF00 + n); checked at power-on (RAM size, FF00 b0, FF11, FF15, FF1C, FF1E) and copied back to FF00–FF1F, so a `POKE` there has no lasting effect | [ROM:pc1403/extrom0a.bin@417C] [ROM:pc1403/extrom0a.bin@4136] [S:SCHULZE-1403-SPB p.204] |
+| E007 / 8007 | 2 | copy of the BASIC start pointer FF01 | [S:SCHULZE-1403-SPB p.206] [ROM:pc1403/extrom0a.bin@41F2] |
+| E009 / 8009 | 2 | copy of the BASIC end pointer FF03 | [S:SCHULZE-1403-SPB p.206] [ROM:pc1403/extrom0a.bin@4243] |
 | E00B / 800B | 2 | copy of the MERGE pointer FF05 | [S:SCHULZE-1403-SPB p.207] |
 | E00F / 800F | 8 | copy of the password FF09–FF10 | [S:SCHULZE-1403-SPB p.207] |
+| E017, E01B, E022, E024, E025 | | copies of FF11, FF15, FF1C, FF1E, FF1F, read by the power-on check | [ROM:pc1403/extrom0a.bin@4114] [ROM:pc1403/extrom0a.bin@4185] |
+| E026 / 8026 | 10 | cleared by ALL RESET with the rest of base + 00…2F | [ROM:pc1403/extrom0a.bin@41AD] |
 | E030 / 8030 | 1 | FF: start marker of the BASIC area | [S:LAUE-1403-SH p.18] [ROM:pc1403/extrom0a.bin@41DA] |
+
+Power-on check (bank 0A 417C): a changed RAM-size code (copy of FF1F) gives the prompt; copy of FF00 b0 set: short
+check only (FF11 = 01, or FF1C = FB10); else FF15 b5 and b7 must be clear and the copy of FF1E must be A5 or 5A (5A
+also keeps the RND seed), with the A5 marker intact in internal RAM 20–27; then the copy is validated (pointers, the
+two FF markers, the array chain ending at FB0F) and installed. Any failure ends at `MEMORY ALL CLEAR O.K.?`
+[ROM:pc1403/extrom0a.bin@417C] [ROM:pc1403/extrom0a.bin@4329].
 
 ### Large system RAM (FB10–FFFF)
 
@@ -109,19 +117,22 @@ size; FB10 and above are fixed (see [PC-1403-Memory-Map.md](PC-1403-Memory-Map.m
 | FE06 | 5 × 18 | FOR stack, loops 1–5 at FE06, FE18, FE2A, FE3C, FE4E; each: loop-variable address − 1 (2), end value (7), STEP (7), address − 1 of the statement after the FOR (2) | [S:SCHULZE-1403-SPB p.205-206] [S:HRAST-1403-NOTES p.12] |
 | FE60 | 78–80 | string buffer: strings, PRINT and USING format (Schulze FE60–FEAD, PC14XX FE60–FEAF) | [S:SCHULZE-1403-SPB p.206] [S:PC14XX-INTERNALS] |
 | FEB0 | 80 | input/output buffer: every key typed; the interpreter reads direct commands from here | [S:SCHULZE-1403-SPB p.206] [S:HRAST-1403-NOTES p.12] [ROM:pc1403/introm.bin@03A2] |
+| FF00 | 1 | flags: b0 (meaning unknown, see [Open-Questions.md](../Open-Questions.md#pc-1403-ff00-bit-0)) makes CSAVE M, CLOAD, CLOAD M and RUN give ERROR 1 (CLEAR in a program too), CE-140F LOAD and SAVE do nothing, MEM_PACK_OFF refuse (error 9) and the power-on check short; b1/b2 = 16 KB / 8 KB packed image; b4 set at every cold start; b6 INPUT# running | [ROM:pc1403/extrom0a.bin@4190] [ROM:pc1403/extrom0a.bin@5734] [ROM:pc1403/extrom0a.bin@4705] [ROM:pc1403/extrom0a.bin@4221] [ROM:pc1403/extrom0a.bin@5E96] |
 | FF01 | 2 | **BASIC start pointer** (→ FF marker); default RAM base + 30 (E030 / 8030) | [S:SCHULZE-1403-SPB p.206] [S:LAUE-1403-SH p.20] ROM |
 | FF03 | 2 | **BASIC end pointer** (→ FF end marker) | [S:SCHULZE-1403-SPB p.206] [S:LAUE-1403-SH p.20] ROM |
 | FF05 | 2 | MERGE pointer: start of the last merged program block | [S:SCHULZE-1403-SPB p.206-207] ROM |
 | FF07 | 2 | **variable pointer**: start of the most recently created array or two-letter variable; FB10 when none | [S:SCHULZE-1403-SPB p.207] [S:HRAST-1403-NOTES p.12] [ROM:pc1403/extrom0a.bin@45BD] |
 | FF09 | 8 | password: FF09 = F5, FF0A–FF10 up to 7 characters (00-terminated) | [S:SCHULZE-1403-SPB p.207] [S:LAUE-1403-SH p.26] |
-| FF11 | 1 | flags; 128 = `MEMORY ALL CLEAR O.K.?` pending | [S:HRAST-1403-NOTES p.12] |
-| FF12 | 1 | PRINT=LPRINT: 8 on, 0 off | [S:SCHULZE-1403-SPB p.207] [S:HRAST-1403-NOTES p.12] ROM |
-| FF13 | 1 | WAIT interval: 2 off, 6 on (with arrays present 198 / 194); Hrast: bit value 4 = WAIT | [S:SCHULZE-1403-SPB p.207] [S:HRAST-1403-NOTES p.12] ROM |
+| FF11 | 1 | state of the variable area at power-on: 01 valid (ALL RESET sets it), 00 clear the variables, other values below 80 move the variable area (FF1C), 80 or more: `MEMORY ALL CLEAR O.K.?` (Hrast: 128 = prompt pending) | [S:HRAST-1403-NOTES p.12] [ROM:pc1403/extrom0a.bin@41D2] [ROM:pc1403/extrom0a.bin@432F] [ROM:pc1403/extrom0a.bin@4435] |
+| FF12 | 1 | flags: b3 PRINT=LPRINT (Schulze: 8 on, 0 off); b2 output goes to the printer; b0 set: a failed 11-pin select is not reported; b7 the program has merged blocks (FF05 above the start) | [S:SCHULZE-1403-SPB p.207] [S:HRAST-1403-NOTES p.12] [ROM:pc1403/extrom09.bin@4D3A] [ROM:pc1403/extrom09.bin@494E] [ROM:pc1403/extrom0a.bin@6312] [ROM:pc1403/extrom0a.bin@11F1] |
+| FF13 | 1 | flags: b2 set = `WAIT` without argument, PRINT stops until ENTER (also set by RUN); `WAIT n` clears it and stores n in FF47; b3 the A() extension beyond Z exists; b6, b7 cleared with the arrays; b5 set by the evaluator entry 0B28 (meaning not traced). Hrast: bit value 4 = WAIT (Schulze p.207 reads 2 as "off", 6 as "on") | [S:HRAST-1403-NOTES p.12] [ROM:pc1403/extrom09.bin@5ADD] [ROM:pc1403/extrom0a.bin@472F] [ROM:pc1403/extrom0a.bin@5356] [ROM:pc1403/introm.bin@0B28] |
 | FF14 | 1 | password protection active when bit 5 (32) is set | [S:SCHULZE-1403-SPB p.208] [S:LAUE-1403-SH p.26-27] ROM |
-| FF16 | 1 | mode: 0 BASIC, 64 TEXT, 128 Japanese printer mode (with 303C bit 0, codes A0–DF show katakana) | [S:SCHULZE-1403-SPB p.208] [S:HRAST-1403-NOTES p.12] ROM |
-| FF1C | 2 | set to FB10 at cold start (meaning unknown) | [ROM:pc1403/extrom0a.bin@45B4] |
-| FF1E | 1 | saved stack pointer R | [S:HRAST-1403-NOTES p.12] ROM |
-| FF1F | 1 | RAM-size bits; converted to the RAM base F8/F0/E0/C0/80 | [ROM:pc1403/introm.bin@1173] |
+| FF15 | 1 | power-on check flags: 10 after ALL RESET; b4 clear = pointers of a packed image still A0 pages low; b5, b6 or b7 set = prompt | [ROM:pc1403/extrom0a.bin@41D9] [ROM:pc1403/extrom0a.bin@4192] [ROM:pc1403/extrom0a.bin@432F] |
+| FF16 | 1 | mode: 0 BASIC, 64 TEXT (b6), 128 Japanese printer mode (b7; with 303C bit 0, codes A0–DF show katakana); every start sets b7 when OUT5 reads back on IA8 (Japanese version?, unverified) | [S:SCHULZE-1403-SPB p.208] [S:HRAST-1403-NOTES p.12] [ROM:pc1403/extrom0a.bin@4138] [ROM:pc1403/extrom0a.bin@4A9C] [ROM:pc1403/extrom09.bin@4B90] |
+| FF1A | 2 | BASIC start (base + 30), set with FF01 by ALL RESET (use not traced) | [ROM:pc1403/extrom0a.bin@41E2] |
+| FF1C | 2 | top of the variable area (FB10); at power-on an old value other than FB10 makes the ROM move arrays and variables to FB10 | [ROM:pc1403/extrom0a.bin@45B4] [ROM:pc1403/extrom0a.bin@4447] [ROM:pc1403/extrom0a.bin@4114] |
+| FF1E | 1 | power-off marker: its copy must read A5 or 5A at power-on (5A also keeps the RND seed); cleared at start (Hrast: saved stack pointer R) | [S:HRAST-1403-NOTES p.12] [ROM:pc1403/extrom0a.bin@4198] [ROM:pc1403/extrom0a.bin@4131] |
+| FF1F | 1 | RAM-size code from the probe: 01, 02, 04, 08, 10 = 2, 4, 8, 16, 32 KB; converted to the RAM base F8/F0/E0/C0/80 | [ROM:pc1403/extrom0a.bin@4507] [ROM:pc1403/introm.bin@1173] |
 | FF2C | 2 | RESTORE/READ pointer | [S:SCHULZE-1403-SPB p.208] ROM |
 | FF2E | 2 | address − 1 of the last used fixed variable | [S:SCHULZE-1403-SPB p.208] [S:HRAST-1403-NOTES p.12] ROM |
 | FF30 | 1 | type of that variable: 0 string, 136 numeric | [S:SCHULZE-1403-SPB p.208] |
@@ -132,21 +143,34 @@ size; FB10 and above are fixed (see [PC-1403-Memory-Map.md](PC-1403-Memory-Map.m
 | FF41 | 1 | USING: digits before the point | [S:SCHULZE-1403-SPB p.209] |
 | FF42 | 1 | USING: digits after the point | [S:SCHULZE-1403-SPB p.209] |
 | FF43 | 1 | USING: string width | [S:SCHULZE-1403-SPB p.209] |
-| FF47 | 2 | WAIT interval | [S:SCHULZE-1403-SPB p.209] [S:PC14XX-INTERNALS] ROM |
+| FF47 | 2 | WAIT interval n (0–65535), the PRINT pause in ticks of 16.95 ms | [S:SCHULZE-1403-SPB p.209] [S:PC14XX-INTERNALS] [ROM:pc1403/extrom09.bin@5ADD] |
+| FF49 | 2 | X saved for the error exit of the I/O routines (FF51 := the caller's stack level) | [ROM:pc1403/introm.bin@0AC9] |
 | FF4F | 2 | cursor/display coordinates (Hrast's note is hard to read; unverified) | [S:HRAST-1403-NOTES p.12] ROM |
-| FF52 | 1 | printer: 0 on, 15 off | [S:SCHULZE-1403-SPB p.209] [ROM:pc1403/extrom09.bin@4A21] |
+| FF52 | 1 | shift register of the byte being sent on the 11-pin port: select code, CE-126P data byte, CE-140F byte (Schulze p.209 reads it as "printer: 0 on, 15 off") | [ROM:pc1403/extrom09.bin@4A13] [ROM:pc1403/extrom0a.bin@6317] [ROM:pc1403/extrom0a.bin@659C] [ROM:pc1403/extrom0a.bin@667A] |
+| FF53 | 1 | column (00–4F) in the input buffer while a PRINT/LPRINT line is built | [ROM:pc1403/extrom09.bin@4F3D] |
+| FF54 | 1 | key flags: b0 key held, b1 auto-repeat allowed, b2 blink the cursor, b3 no repeat (the release is reported to bank 08) | [ROM:pc1403/introm.bin@149A] [ROM:pc1403/introm.bin@14BF] |
+| FF57 | 1 | peripheral flags: b2 CE-126P ready (select 0F answered, then select 20 and data byte 0F sent); b3 a serial device answered; b4 the serial device reports its port open; b5 serial device error (ERROR 8) | [ROM:pc1403/extrom09.bin@4B43] [ROM:pc1403/extrom09.bin@4BA8] |
 | FF5E | 1 | key code stored by `CALL &14BF` / `CALL &149A` | [S:SCHULZE-1403-SPB p.209] [S:SCHULZE-1403-SPB p.214] ROM |
 | FF69 | 2 | cursor position at ERROR | [S:SCHULZE-1403-SPB p.209] |
 | FF6C | 2 | pointer to the end of the display string (secondary source) | [S:FFXX68-EXTROM09] ROM |
-| FF71 | 2 | saved bank / registers during a banked call | [ROM:pc1403/introm.bin@1D9B] |
+| FF71 | 1 | saved bank / registers during a banked call | [ROM:pc1403/introm.bin@1D9B] |
+| FF72 | 2 | pointer of the far-call bank stack; FF73 when empty | [ROM:pc1403/extrom0a.bin@4201] [ROM:pc1403/introm.bin@1D84] |
 | FF8C | 3 | jump `JP 40xx` built by the CPU ROM to enter a bank | [ROM:pc1403/introm.bin@1E2A] |
 | FF8F | 1 | bank number for the next banked call | [ROM:pc1403/introm.bin@1D4C] [ROM:pc1403/introm.bin@1DAD] |
+| FF94 | 1 | scratch flags of the 11-pin and CE-140F code: b0 = select needs an answer (code 0F), and per command string / array mode, LFILES; b1 MERGE or whole array; b2 CHAIN; b5, b6 status or checksum byte being received, b6 also no drive; b7 a name of only "d:" | [ROM:pc1403/extrom09.bin@4A72] [ROM:pc1403/extrom0a.bin@6707] [ROM:pc1403/extrom0a.bin@6E41] [ROM:pc1403/extrom0a.bin@77A7] |
+| FF95 | 1 | b7: LOAD …,R (run after loading). Schulze's bank-switch program also uses FF95 [S:SCHULZE-1403-SPB p.189]; the ROM's far call does not | [ROM:pc1403/extrom0a.bin@6E8D] [ROM:pc1403/extrom0a.bin@43CD] |
+| FF96 | 1 | file number 2–7 of the current CE-140F PRINT#/INPUT# | [ROM:pc1403/extrom0a.bin@6805] |
+| FF97 | 1 | drive letter of the last FILES, 58 (`X`) after start | [ROM:pc1403/extrom0a.bin@43C7] [ROM:pc1403/extrom0a.bin@780F] |
 | FF98 | 2 | start of the merged program block currently in use | [S:SCHULZE-1403-SPB p.209-210] ROM |
-| FF9C | 1 | serial port: 128 open, 0 closed | [S:SCHULZE-1403-SPB p.210] ROM |
-| FF9D | 1 | serial port: end-of-text code | [S:SCHULZE-1403-SPB p.210] |
-| FF9E | 1 | serial port: baud rate, 1 = 300, 2 = 600, 4 = 1200 | [S:SCHULZE-1403-SPB p.210] |
-| FF9F | 1 | serial port: CR/LF, BASIC code, stop bits, parity, word length | [S:SCHULZE-1403-SPB p.210] ROM |
-| FFA0 | 2 | printer format: characters per line (CONSOLE) | [S:SCHULZE-1403-SPB p.210] ROM |
+| FF9C | 1 | serial port flags: b7 open (Schulze: 128 open, 0 closed); b6 text end received; b5 bytes caught in FFA7–FFAA; b4 LPRINT line left open by `;`; b3 tokenize the received line; b2 rest of an LPRINT line pending; b1 program line complete; b0 a variable received | [S:SCHULZE-1403-SPB p.210] [ROM:pc1403/extrom0a.bin@50D0] [ROM:pc1403/extrom0a.bin@4E45] [ROM:pc1403/extrom09.bin@57DE] [ROM:pc1403/extrom0a.bin@53AE] |
+| FF9D | 1 | serial port: end-of-text code, default 1A | [S:SCHULZE-1403-SPB p.210] [ROM:pc1403/extrom0a.bin@45C2] |
+| FF9E | 1 | serial port: baud rate, b0 300, b1 600, b2 1200 (01, 02, 04); default 04 | [S:SCHULZE-1403-SPB p.210] [ROM:pc1403/extrom0a.bin@4F36] |
+| FF9F | 1 | serial format: b7 8 data bits, b6 parity, b5 even, b4 2 stop bits, b3 code B (else A), line end b2 CR, b1 CR LF, b0 LF; default 84 | [S:SCHULZE-1403-SPB p.210] [ROM:pc1403/extrom0a.bin@4F36] [ROM:pc1403/extrom0a.bin@45C2] |
+| FFA0 | 1 | serial line width, default 27 (39); set only by CONSOLE, which the PC-1403 keyword table lacks (Schulze: characters per line, CONSOLE) | [S:SCHULZE-1403-SPB p.210] [ROM:pc1403/extrom0a.bin@45C2] [ROM:pc1403/extrom0a.bin@5100] |
+| FFA1 | 1 | columns left on the current serial line | [ROM:pc1403/introm.bin@097D] [ROM:pc1403/extrom09.bin@5976] |
+| FFA2 | 1 | serial transfer flags: b7 a 00 byte ends the text (string), b6 receive (LOAD, INPUT #1; else send), b3 first line | [ROM:pc1403/extrom0a.bin@4A8E] [ROM:pc1403/extrom0a.bin@4CD4] [ROM:pc1403/extrom0a.bin@4DF3] |
+| FFA3 | 1 | low byte of the start of the current LPRINT item in the buffer; FFA4: low byte of its end | [ROM:pc1403/extrom09.bin@4F55] [ROM:pc1403/extrom09.bin@5AD0] |
+| FFA7 | 4 | bytes still arriving after RR went off, FF after them | [ROM:pc1403/extrom0a.bin@4E37] [ROM:pc1403/extrom0a.bin@5494] |
 | FFAC | 20 | GOSUB return addresses 1–10 | [S:SCHULZE-1403-SPB p.210] |
 | FFE8 | 8 | calculator memory M | [S:SCHULZE-1403-SPB p.210] [S:HRAST-1403-NOTES p.12] [ROM:pc1403/introm.bin@040A] |
 | FFF0 | 8 | last calculation | [S:HRAST-1403-NOTES p.12] |
@@ -190,6 +214,7 @@ No catalogued source documents how these ROMs use 30–3F; the CPU page only say
 | Both ROMs address every byte 30–3F with `LP`/`LIP` (linear-sweep count, approximate) | [ROM:pc1401/bas-1401.rom@8AA6] [ROM:pc1403/extrom0a.bin@43EA] |
 | Cold start clears bits 3 and 4 of (32) (`ANIM E7`) on both machines; the PC-1401 also sets (38) = A0 | [ROM:pc1401/bas-1401.rom@8AA6] [ROM:pc1403/extrom0a.bin@43EA] |
 | PC-1403 cold start computes the BASIC start (RAM base + 30) into (2A, 2B) | [ROM:pc1403/extrom0a.bin@41DA] |
+| PC-1403: an orderly power-off leaves A5 in (20–27); the cold start keeps its findings in (30): b0 marker missing, b1 key held at power-on, b4 RND seed kept | [ROM:pc1403/extrom0a.bin@4159] |
 | When BASIC `CALL`s machine code, X (04, 05) holds the interpreter's current position in the program | [S:SCHULZE-1403-SPB p.258] |
 | The BCD operation registers 10–2F are the numeric work area (used by the PC-1403 maths entry points) | [S:FFXX68-EXTROM08] |
 

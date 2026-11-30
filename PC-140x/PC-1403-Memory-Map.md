@@ -3,7 +3,7 @@
 Summary: Memory map of the PC-1403/1403H: gate array 3800-3FFF, ROM banks, RAM placement.
 Scope: PC-1403, PC-1403H, EL-5500III (not PC-1401/1402/1421: see [PC-1401-Memory-Map.md](PC-1401-Memory-Map.md)). System variables in detail: [PC-140x-System-RAM.md](PC-140x-System-RAM.md).
 Sources: SCHULZE-1403-SPB (incl. the reprinted Sharp service-manual pages 273–277), LAUE-1403-SH, CT-1987-10, PC14XX-INTERNALS, HRAST-1403-NOTES, POCKETTOOLS-EN, FFXX68-INTROM, ROM:pc1403/introm.bin, ROM:pc1403/extrom08.bin … extrom0b.bin
-Status: cited; region boundaries, bank latch use and RAM placement ROM-verified; gate-array read-back behaviour and mirrors outside RAM only partly verified.
+Status: cited; region boundaries, bank latch use, RAM probe and RAM placement ROM-verified; gate-array read-back behaviour and mirrors outside RAM only partly verified.
 
 ## 64 KB map
 
@@ -35,11 +35,12 @@ row (3E00) show it is 3C00–3DFF [S:SCHULZE-1403-SPB p.212].
 | 3080 | 309F | 8-byte BCD scratch registers of the CPU ROM (3080, 3088, 3090) | [ROM:pc1403/introm.bin@03F6] [ROM:pc1403/introm.bin@0414] |
 | 3098 | 309F | RND seed | [S:HRAST-1403-NOTES p.12] [S:PC14XX-INTERNALS] [ROM:pc1403/introm.bin@0605] |
 | 30B9 | | temporary byte of the bank-switch code | [ROM:pc1403/introm.bin@1D48] |
-| 30BC | 30BD | 16-bit counter incremented by the CPU ROM | [ROM:pc1403/introm.bin@0498] |
+| 30BC | 30BD | 4-digit BCD counter (30BD low digits, 30BC high), +1 at every key release | [ROM:pc1403/introm.bin@0497] [ROM:pc1403/introm.bin@1551] |
 | 30BE | 30BF | used by the CPU ROM (meaning unknown) | [ROM:pc1403/introm.bin@1A24] |
 
-Laue observes that calculations disturb the rightmost (24th) character [S:LAUE-1403-SH p.31]. Display layout
-details belong to the display page.
+Laue observes that calculations disturb the rightmost (24th) character [S:LAUE-1403-SH p.31]: the expression
+evaluator keeps its operator stack from 3040 (pointer FF38) and a byte stack from 3050 (pointer FF3C) in this RAM
+[ROM:pc1403/introm.bin@0B28] (see [PC-140x-Display.md](PC-140x-Display.md)).
 
 ## Gate-array registers (3800–3FFF)
 
@@ -94,11 +95,14 @@ numbers them "Bank 1–4" and found by experiment that only the low two bits mat
 
 ## RAM placement
 
-At cold start bank 0A writes a test pattern to F800, F000, E000, C000 and 8000, reads it back through the images
-and reports 2, 4, 8, 16 or 32 KB [ROM:pc1403/extrom0a.bin@4507] as the code 01, 02, 04, 08 or 10
+At cold start bank 0A saves two bytes each at F800, F000, E000, C000 and 8000, writes the patterns 20 21, 22 23,
+24 25, 26 27, 28 29 to 8000 first, then C000, E000, F000 and F800 last, reads all five back and restores the old
+bytes. An address that is only an image of a higher block reads back the later pattern, so the lowest block that
+returns its own pattern is the RAM base: 2, 4, 8, 16 or 32 KB [ROM:pc1403/extrom0a.bin@4507], reported as the code
+01, 02, 04, 08 or 10
 [ROM:pc1403/extrom0a.bin@456D] (04 on the PC-1403, 10 on the PC-1403H [EMU:Calc-U-1403 boot_tests
 pc1403_cold_boot_finds_8_kb]). The CPU ROM turns that result (kept at FF1F) into the
-RAM base F8, F0, E0, C0 or 80 [ROM:pc1403/introm.bin@1173]. The BASIC area starts 30 bytes above the base
+RAM base F8, F0, E0, C0 or 80 [ROM:pc1403/introm.bin@1173]. The BASIC area starts 30 hex (48) bytes above the base
 [ROM:pc1403/extrom0a.bin@41DA]; the fixed variables stay at FB10 whatever the size [ROM:pc1403/introm.bin@0490]
 [ROM:pc1403/extrom0a.bin@42F7].
 
@@ -115,8 +119,8 @@ RAM base F8, F0, E0, C0 or 80 [ROM:pc1403/introm.bin@1173]. The BASIC area start
   in each (e.g. 9B10 variables, 9BE1 system RAM); he measured it on an 8 KB machine and says the extra copies are
   images that disappear with more RAM [S:SCHULZE-1403-SPB p.211-213]. They are not the layout of a 32 KB machine.
 - Schulze lists the small system RAM for 16, 24 and 32 KB machines at C000, A000 and 8000
-  [S:SCHULZE-1403-SPB p.204]. The ROM probe has no A000 step [ROM:pc1403/extrom0a.bin@4507]; how a 24 KB
-  expansion would be detected is open.
+  [S:SCHULZE-1403-SPB p.204]. The ROM probe has no A000 step [ROM:pc1403/extrom0a.bin@4507]; a 24 KB
+  expansion has no size code of its own (open).
 - Images of the 8 KB RAM: Laue gives `Exxx` = `8xxx`, `Axxx`, `Cxxx` and `Fxxx` = `9xxx`, `Bxxx`, `Dxxx`
   [S:LAUE-1403-SH p.17]. With the HM6264, A13–A15 are not connected to the RAM, so the gate array's CS1 selects it
   for all of 8000–FFFF [S:SCHULZE-1403-SPB p.276] [S:CT-1987-10 p.1].

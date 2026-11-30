@@ -25,7 +25,6 @@ Settled for the PC-140x: 3 crystal periods per cycle at both 768 kHz (PC-1403H) 
 | 7A, 69 | CASE1 cycles 8 or 9? (Length settled: CASE1 4 bytes + CASE2 1 + 3d + 2 default, from real ROM tables in the SC61 manual and the PC-1403 disassembly; Sharp's "4+3d" leaves out CASE2 and the default) | [S:SHARP-1350-MLRM p.117-118] [S:UTZ82-ISA] | ROM: measure real tables |
 | 7B | exact behaviour of "HALT" per mask revision | [S:UTZ82-ISA] | HW (careful: power draw) |
 | all undoc | do untraced ROM regions use other undocumented opcodes? (traced: `DATA` everywhere, `LDPC`/`MVMP` on PC-1360 only) | `disasm/` | ROM: raise coverage |
-| LOOP | does LOOP leave the counter on the stack after the last pass (so code must `POP`)? Two emulators that run real ROMs (sc61box, Pokecom GO Plus) pop it when the loop ends, MAME on every jump | [S:UTZ82-ISA] [S:GH-SC61BOX] [S:GH-POKECOM-GO-PLUS] | ROM usage; HW |
 | block ops | Pokecom GO Plus counts MVW/MVB 3+2I, EXW 3+3I, ADN/SBN 4+3I, MVWD 3+4I, EXWD 3+6I, SRW/SLW/FILM 4+I, DATA 7+4I, OUTA 2 — all lower than our table (5+2d, 6+3d, 7+3d …). Its values come from its predecessor, not from measurement | [S:GH-POKECOM-GO-PLUS] (`Sc61860Cpu.kt`) vs [S:SHARP-1350-MLRM p.133-136] | HW timing loop |
 
 ### TEST bit 6
@@ -37,8 +36,8 @@ PC-1401 and PC-1403 reset routines loop on `TEST 40` and enter the external ROM 
 
 ### PC-14xx buzzer bits
 Do the PC-14xx use control-port b4/b5 as "4 kHz/2 kHz" and "tone on" instead of the BZ1–BZ3 coding? [R:report-cpu] vs. [S:SHARP-1350-MLRM p.124].
-The tape writers of the PC-1350, PC-1401 and PC-1403 all write 20 (2 kHz) and 30 (4 kHz) to 5F [ROM:pc1350/cpu-1350.rom@094B]; both readings agree on those two values, so this narrows but does not settle it.
-*Test:* ROM, in the PC-1403 BEEP routine (other values).
+The tape writers of the PC-1350, PC-1401 and PC-1403 all write 20 (2 kHz) and 30 (4 kHz) to 5F [ROM:pc1350/cpu-1350.rom@094B]; both readings agree on those two values. The PC-1403 also writes 70 (b4–b6: Xin on and passed to Xout) for the tape-monitor sound [ROM:pc1403/extrom0a.bin@5CD0], which fits Sharp's BZ1–BZ3 table; still unchecked: the PC-1401 and the values no ROM writes.
+*Test:* HW: write each value 10–70 to 5F from ML and listen / measure Xout.
 
 ## Family
 
@@ -50,11 +49,15 @@ CPU pin tables: IB8 (b7) = ACK, IB7 (b6) = Din [S:SM-1250 p.6] [S:SM-1260 p.3] [
 *Test:* ROM: trace the PC-1350 LPRINT path to the INB/TSIA 40 and TSIA 80 routines (which bit is polled, which is shifted in). HW: drive pin 9 and read `INB`.
 
 ### Device-select byte values (XOUT protocol)
-CE-126P, CE-129P and CE-140F select a device/action with an 8-bit code sent while XOUT is high [S:SM-CE126P p.2] [S:SM-CE140F p.4]; no Sharp source gives the values. A replacement interface tested on a PC-1401/1403 answers 0F, 10, 41 and 45 and uses 10 = cassette, 41 = CE-140F [S:GH-SHARPMANAGER]; **0F and 45 are still unexplained** (printer? ACL? remote?).
-*Test:* ROM: the XOUT-high + BUSY loop in the PC-1401 CPU ROM (near 0B6A) and the PC-1403/1360 ROMs; record the bytes for LPRINT, remote CALLs (PC-1401 new ROM 43107/43108 [S:EDGAR-PUE-HWCE126P]) and disk commands.
+Settled for the PC-1403 by the ROM: 0F = presence test, an answer on ACK is required (printer probe), 20 = printer select before every printed line, 10 before tape operations, 41 = CE-140F with a command byte, 45 = CE-140F with no command byte (cold start, MEM_PACK_OFF), 00 = deselect at the end of a tape operation and on BREAK [ROM:pc1403/extrom09.bin@4A72] [ROM:pc1403/extrom09.bin@4A7B] [ROM:pc1403/extrom0a.bin@6306] [ROM:pc1403/extrom0a.bin@658E] [ROM:pc1403/extrom0a.bin@630A]; details in [Shared/11-Pin-Port.md](Shared/11-Pin-Port.md). Still open: what the CE-126P does with 0F, 10 and 00 (see the cassette-remote entry below), what the CE-140F does with 45 (own entry), and the codes of the PC-1401 and PC-1360 ROMs.
+*Test:* ROM: the XOUT-high loop in the PC-1401 CPU ROM (near 0B6A) and the PC-1360 ROM.
+
+### Is 11-pin device code 10 the cassette remote?
+The PC-1403 sends 10 before every tape operation and 00 after it, and reports no failure [ROM:pc1403/extrom0a.bin@6306] [ROM:pc1403/extrom0a.bin@630A]; GH-SHARPMANAGER treats 10 as the cassette device [S:GH-SHARPMANAGER]. Does a CE-126P switch its remote relay on 10 and off on 00?
+*Test:* HW: CE-126P with a recorder on REM; `CSAVE` and BREAK, listen for the relay; logic analyser on pins 5/7.
 
 ### Which printer protocol the PC-1360 uses
-The CE-126P manual names only PC-1245/1250/1251 (SEL scheme) and PC-1401/EL-5500 (XOUT scheme) [S:SM-CE126P p.2]. The PC-1403 prints with the XOUT scheme (a working replacement interface) [S:GH-SHARPMANAGER] and the PC-1350 ROM raises XOUT for command bytes (emulator running the ROM) [S:GH-SC61BOX]; the PC-1360/1475 are still an inference.
+The CE-126P manual names only PC-1245/1250/1251 (SEL scheme) and PC-1401/EL-5500 (XOUT scheme) [S:SM-CE126P p.2]. The PC-1403 prints with the XOUT scheme, settled by its ROM [ROM:pc1403/extrom09.bin@4A82] (and a working replacement interface [S:GH-SHARPMANAGER]) and the PC-1350 ROM raises XOUT for command bytes (emulator running the ROM) [S:GH-SC61BOX]; the PC-1360/1475 are still an inference.
 *Test:* ROM: PC-1360 LPRINT routine: is XOUT raised before sending?
 
 ### Remote OFF in the SEL1/SEL2 scheme
@@ -75,7 +78,8 @@ Lehmayr: 3800 b0 drives 15-pin pin 4 (RS) and 11-pin pin 4 [S:LEHMAYR-PC-1360-E-
 
 ### PC-1403/1460 11-pin ACK input address (PC-1403 settled: 3C00 b7 [ROM:pc1403/introm.bin@0A68])
 The PC-1460 service-manual scan reproduced by Schulze shows ACK on gate-array input IN1 and IB b4–b7 as read-back inputs [S:SCHULZE-1403-SPB p.279]; Kainka writes "iP8 + Schalt." for pin 9 [S:KAINKA-HW p.88]. The IN1 address and the PC-1460 SIO line bits (PAK/PRQ) are illegible or missing.
-*Test:* DOC: a better PC-1460/1403 service-manual scan; ROM: the ACK wait in the PC-1403 ROM.
+For the PC-1403 the ROM reads ACK as 3C00 b7 and the pins back on IB b4–b7 [ROM:pc1403/extrom09.bin@4A82] [ROM:pc1403/extrom0a.bin@6707]; only the PC-1460 remains.
+*Test:* DOC: a better PC-1460 service-manual scan; ROM: a PC-1460 dump.
 
 ### CE-126P old-scheme timing values
 The select chart marks 1.6 ms, 22 ms, 1.5 ms and ~30 ms, the data chart 500 µs and 480 µs; the edges they refer to are unclear in the scan [S:CE-126P-SERVICE-MANUAL-PARTIAL-12P p.2].
@@ -93,15 +97,16 @@ Schulze: "eight areas of 32 KB, four used" [S:SCHULZE-1403-SPB p.185]. Schematic
 
 ### PC-1403 RAM expansion steps (24 KB)
 Schulze lists system RAM at A000 for a 24 KB machine [S:SCHULZE-1403-SPB p.204]; the ROM's probe tests only F800, F000, E000, C000, 8000 [ROM:pc1403/extrom0a.bin@4507].
-*Test:* ROM: trace extrom0a 4507 to the store into FF1F and introm 1173; EMU with 24 KB.
+The probe is now read: five sizes only, the lowest block that returns its own test pattern is the base, and its code goes to FF1F [ROM:pc1403/extrom0a.bin@4507] [ROM:pc1403/extrom0a.bin@41D6]. A 24 KB machine would be taken as 16 KB (base C000) unless 8000 answers as real RAM; what Schulze's A000 figure rests on is open.
+*Test:* EMU with 24 KB at A000–FFFF; DOC: Schulze's source for A000.
 
 ### PC-1403 GOSUB level byte FF36
 PC-1401: level byte 104 (0 levels) … 124 (10), low byte of a pointer into the 6068 stack [S:FISCHEL-1401-SH p.79-80]. PC-1403: Schulze gives 172 = 1 … 192 = 10, return addresses FFAC–FFBF [S:SCHULZE-1403-SPB p.209-210]; by the PC-1401 pattern 172 (AC) would mean 0 levels.
 *Test:* HW/EMU: `PEEK &FF36` with no GOSUB and inside one.
 
 ### WAIT flag value
-PC-1401 46D8: 2 = WAIT on, 6 = off [S:FISCHEL-1401-SH p.78]. PC-1403 FF13: 2 = off, 6 = on [S:SCHULZE-1403-SPB p.207]; Hrast: bit value 4 = WAIT [S:HRAST-1403-NOTES p.12].
-*Test:* HW/EMU: PEEK after `WAIT` and after `WAIT 0` on each machine.
+Settled for the PC-1403: FF13 b2 set = `WAIT` without argument (PRINT waits for ENTER, also after RUN), clear = `WAIT n` with n in FF47 [ROM:pc1403/extrom09.bin@5ADD] [ROM:pc1403/extrom0a.bin@472F]; Hrast's "bit value 4 = WAIT" [S:HRAST-1403-NOTES p.12] agrees, Schulze's "2 off, 6 on" [S:SCHULZE-1403-SPB p.207] names the states the other way round. Open for the PC-1401 46D8: 2 = WAIT on, 6 = off [S:FISCHEL-1401-SH p.78], which would match if "WAIT on" means `WAIT n`.
+*Test:* ROM: the PC-1401 WAIT handler; HW: PEEK 18136 after `WAIT` and after `WAIT 0`.
 
 ### PC-1401 I/O buffer bounds
 Saretz: 47B0–47FF [S:FISCHEL-1401-SH p.80]; Gindhart: 47AF–47FE [S:FISCHEL-1401-SH p.24]. The ROM loads 47B0 [ROM:pc1401/cpu-1401.rom@026C], favouring Saretz.
@@ -130,11 +135,38 @@ open: what sets FF57 bit 6 (a dot is then no abbreviation) around [ROM:pc1403/ex
 *Test:* ROM: search all banks for reads of the length byte that keep the high nibble; trace the code before 699C.
 EMU: watch FF57 while typing, loading and merging.
 
-### PC-1403 OPEN, CLOSE, SAVE, LOAD
-Most serial-port words, such as `SAVE` and `LOAD`, are blocked with error messages on the PC-1403; which ones he does
-not say [S:SCHULZE-1403-SPB p.218]. In the emulator `OPEN`, `SAVE`, `LOAD` typed alone give
-ERROR 1 and `LOAD "A"` ERROR 8, but `CLOSE` and `SAVE "A"` return without an error [EMU:c1403-serial-words].
-*Test:* ROM: read the handlers 416E, 419E, 417E, 417A in bank 08; HW: the same lines on a PC-1403H.
+### CE-140F select code 45
+At every cold start, before MEM_PACK_OFF powers down and on the internal ROM's power-off path, the PC-1403 closes the
+serial port and selects code 45 with no command byte, ignoring any error [ROM:pc1403/extrom0a.bin@7C5D]
+[ROM:pc1403/extrom0a.bin@43C4] [ROM:pc1403/introm.bin@1D6A]. What does the
+drive do with it (reset, motor off, close all files)?
+*Test:* DOC: CE-140F service manual [S:SM-CE140F p.4]; HW: logic analyser on the 11-pin port during power-on with the
+drive attached.
+
+### CE-140F parameter 01, file type 21 and statuses 01–0F
+Commands 0F, 12, 16 and 17 send a parameter byte 00 or 01 (01 for CHAIN, LOAD M and the ASCII and byte reads) whose
+meaning is unknown; command 0E answers type 20 or 21 and SAVE writes 21 in its header, SAVE M 10; statuses 01–0F are
+accepted and passed back to the caller (EOF reads them as 1) [ROM:pc1403/extrom0a.bin@6EA4]
+[ROM:pc1403/extrom0a.bin@7026] [ROM:pc1403/extrom0a.bin@7E05]. Also unknown: why the CE-126P gets data byte 0F after
+its select [ROM:pc1403/extrom09.bin@4B63], and what the 0E it gets after the 0D at the end of every line does
+[ROM:pc1403/extrom09.bin@4CC6].
+*Test:* HW: CE-140F with a logic analyser: LOAD, CHAIN, LOAD M, EOF at the end of a file; DOC: the CE-140F service manual.
+
+### PC-1403 FF00 bit 0
+When FF00 b0 is set, CSAVE M, CLOAD, CLOAD M and RUN give ERROR 1, CE-140F LOAD and SAVE do nothing, MEM_PACK_OFF
+gives error 9 and the power-on check is short [ROM:pc1403/extrom0a.bin@5734] [ROM:pc1403/extrom0a.bin@4705]
+[ROM:pc1403/extrom0a.bin@4190] (see [PC-140x/PC-140x-System-RAM.md](PC-140x/PC-140x-System-RAM.md)). The only
+write found is in unreviewed bank-0B code that also sets the password bit FF14 b5: it sets b0 when the quoted string
+is followed by `;` [ROM:pc1403/extrom0b.bin@7933], so it looks like an undocumented `PASS "…";` that locks the
+machine harder (unverified).
+*Test:* ROM: review bank 0B 78C0–7936; HW/EMU: `PASS "AB";`, then `PEEK &FF00`, `CLOAD`, `RUN`.
+
+### PC-1403 FF16 bit 7: Japanese version link
+Every start sets FF16 b7 (Japanese printer mode) when the gate array's OUT5 reads back on IA8
+[ROM:pc1403/extrom0a.bin@4138]; the service manual calls OUT5 "Japan/Export version selection"
+[S:SCHULZE-1403-SPB p.277]. Is there a jumper or diode from OUT5 to IA8 on Japanese boards, and does the export
+PC-1403 lack it?
+*Test:* HW: check the PCB for a link OUT5–IA8; `PEEK &FF16` after power-on (expect b7 clear on an export machine).
 
 ## Tape and BASIC formats
 
@@ -144,6 +176,7 @@ Legend and flowcharts: 20/21/24/26 [S:SHARP-1250A-TAPE p.3-4]; the worked CSAVE 
 
 ### New-series data-file ID 74 vs 24
 Legend and §1-7: 74 [S:SHARP-1260-TAPE p.2, p.14] [S:SHARP-1350-MLRM p.171]; data flowcharts: 24 [S:SHARP-1260-TAPE p.6] [S:SHARP-1350-MLRM p.173].
+The PC-1403 writes 74 and reads 24 as an old-series data file (see [Shared/Tape-Format.md](Shared/Tape-Format.md)), so 74 is the new-series value there; open for the PC-1350/1260 documents' 24.
 *Test:* ROM: PRINT# in `bas-1350.rom` near the header writer 9CF5; HW: record a PRINT# file.
 
 ### Checksum directly before FF FF
@@ -182,21 +215,13 @@ PocketTools puts MDF at 80 for "PC-1401 version 1"; the PC-1401 dump in `roms/` 
 Fischel's new-ROM `CALL 44654` (AE6E) and `CALL 37102` (90EE) [S:FISCHEL-1401-SH p.41] [S:FISCHEL-1401-SH p.71] start inside instructions [ROM:pc1401/bas-1401.rom@AE6D] [ROM:pc1401/bas-1401.rom@90ED]. Do they switch the display on reliably, or only by side effect?
 *Test:* EMU: `POKE 24576,127: CALL 44654` and `CALL 37102`, trace to the control-port write.
 
-### Hrast: 1593 copies 38/39 → X, or X → 38/39?
-Hrast: "(38,39) → X" for 1593 [S:HRAST-1403-NOTES p.8] [S:HRAST-1403-NOTES p.11]. The code is `LP 38; LIQ 04; MVB` = X → 38/39 [ROM:pc1403/introm.bin@1593], as Lehmayr's PC-1401 "LD R38,X" [S:LEHMAYR-1401-ROM p.1].
-*Test:* EMU: X=1234, (38/39)=0, `CALL &1593`, read both.
-
 ### Which power-off CALL needs BRK to come back?
 Fischel: `CALL 53` (0035) powers off, only BRK switches back on without losing the program [S:FISCHEL-1401-SH p.41]. Schulze says this of 04E3 and calls 0035 just "power off" [S:SCHULZE-1403-SPB p.181-182]. 0035 ends in the reset code [ROM:pc1403/introm.bin@0035]; 04E3 writes the power-off bit [ROM:pc1403/introm.bin@04E3].
 *Test:* EMU: `CALL 53` and `CALL 1251`, press ON or BRK, check the program.
 
-### Schulze's 65429 (FF95) in the bank-switch program
-Schulze gives 65423 (FF8F) and 65429 (FF95) [S:SCHULZE-1403-SPB p.189]; the ROM writes `JP 40jj` to FF8C–FF8E and the bank to FF8F [ROM:pc1403/introm.bin@1D89] [ROM:pc1403/introm.bin@1D4C]. Is FF95 used?
-*Test:* ROM: grep for FF95; EMU: watch FF8C–FF95 during a far call.
-
 ### Is the PC-1403 table at 1E80 a public interface?
-The `JP` slots 1E80–1EAC are never called by the ROM [ROM:pc1403/introm.bin@1E80]. Who uses them (CE-140F/peripheral ROMs, Sharp ML docs)? What do 13FB/1410 wait for, and what do the "bank 0C–0E" stubs at 1E72 do [ROM:pc1403/introm.bin@1E72]?
-*Test:* ROM: 1E80-range calls in the PC-1425/1450 dumps; EMU: does LPRINT use 13FB/1410?
+The `JP` slots 1E80–1EAC are never called by the ROM [ROM:pc1403/introm.bin@1E80]. Who uses them (CE-140F/peripheral ROMs, Sharp ML docs)? What do the "bank 0C–0E" stubs at 1E72 do [ROM:pc1403/introm.bin@1E72]? (13FB and 1410 are the serial-port waits for CS and CD [ROM:pc1403/introm.bin@13FB].)
+*Test:* ROM: 1E80-range calls in the PC-1425/1450 dumps.
 
 ### PC-1401 arithmetic operand order
 8433/844A/8454/845E are assumed to compute Y+X, Y−X, X·Y, Y/X → X by analogy with the PC-1403 [ROM:pc1401/bas-1401.rom@8433].

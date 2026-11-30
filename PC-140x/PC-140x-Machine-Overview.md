@@ -3,7 +3,7 @@
 Summary: Model differences and chips of the PC-1401, 1402, 1403, 1403H and 1421.
 Scope: PC-1401 (old and new ROM), PC-1402, PC-1421 (= EL-5510), PC-1403, PC-1403H, EL-5500II, EL-5500III. Memory maps are in [PC-1401-Memory-Map.md](PC-1401-Memory-Map.md) and [PC-1403-Memory-Map.md](PC-1403-Memory-Map.md), system variables in [PC-140x-System-RAM.md](PC-140x-System-RAM.md).
 Sources: OM-1401-EN, OM-1403-EN, EL-5500II-PC-1401-INSTRUCTION-MANUAL-EN-OCR, EL-5500III-OPERATION-MANUAL-EN, EL-5510-PC-1421-INSTRUCTION-MANUAL-EN, FISCHEL-1401-SH, SCHULZE-1403-SPB (incl. its reprint of the Sharp PC-1403/04 service manual pages), LAUE-1403-SH, CT-1987-10, EDGAR-PUE-ARTROMVERS, POCKETTOOLS-EN, WIKIPEDIA-EN-SHARP-PC-1401, WIKIPEDIA-EN-SHARP-PC-1403, ROM:pc1401, ROM:pc1403, ROM:pc1421
-Status: cited (PC-1403 hardware from Sharp's service-manual pages reprinted by Schulze; PC-1401/1402 hardware from web sources only).
+Status: cited; the PC-1403 serial and 11-pin line use ROM-verified (PC-1403 hardware from Sharp's service-manual pages reprinted by Schulze; PC-1401/1402 hardware from web sources only).
 
 Two hardware generations share the case and most of the keyboard:
 
@@ -88,7 +88,21 @@ Gate-array pins of interest [S:SCHULZE-1403-SPB p.277]:
 | 45–48 | EXT1–EXT4 | out | 11-pin outputs, latched from data bits 0–3 |
 | 41–44 | SD, RS, RR, ER | — | serial-port pins, "not used" (Schulze wires them out as an RS-232 port [S:SCHULZE-1403-SPB p.221-222]) |
 
-FO1, FO2, FO4 and IB2 are tied between CPU and gate array only for static protection [S:SCHULZE-1403-SPB p.277].
+The service manual says FO1, FO2, FO4 and IB2 are tied between CPU and gate array only for static protection
+[S:SCHULZE-1403-SPB p.277]. The ROM drives them as the serial port of the PC-1460 (the lines Schulze wires out):
+
+| CPU line | Bit | Serial signal | Dir | Source |
+|---|---|---|---|---|
+| FO1 | FO b0 | ER | out | [ROM:pc1403/introm.bin@1436] [ROM:pc1403/extrom0a.bin@50D0] |
+| FO2 | FO b1 | RR | out | [ROM:pc1403/introm.bin@1436] |
+| FO4 | FO b3 | SD | out | [ROM:pc1403/extrom0a.bin@4875] |
+| IB1 | IB b0 | CD | in | [ROM:pc1403/introm.bin@13FB] |
+| IB2 | IB b1 | RS | out | [ROM:pc1403/introm.bin@1424] |
+| IB3 | IB b2 | CS | in | [ROM:pc1403/introm.bin@13FB] |
+| IB4 | IB b3 | RD | in | [ROM:pc1403/extrom0a.bin@47B1] |
+
+Only LPRINT, LLIST and the printer probe reach this code from BASIC; details in
+[../Shared/15-Pin-Serial.md](../Shared/15-Pin-Serial.md).
 
 The PC-1403H RAM: a rebuild of the PC-1403 swaps the HM6264 for an HM62256 (32 KB). Because the 6264 is selected
 on its high-active CS2 and the 62256 has only a low-active /CS, an inverter (HEF4049BT) is added; the two extra
@@ -149,8 +163,11 @@ PC-1403 wiring from the service-manual connector page (pin, name, internal signa
 | 11 | Din2 | gate array EXT1 |
 
 The pin states come back to the CPU on IB5–IB8 through transistors (CPU pin list: IB8 = Din, IB7 = Dout, IB6 = Dout2,
-IB5 = Din2) [S:SCHULZE-1403-SPB p.274] [S:SCHULZE-1403-SPB p.277]. The EXT-to-pin pairing above is read off the
-drawing order and is (unverified). The PC-1403 also has unused serial-port pads (15-pin "SIO" on the PC-1460);
+IB5 = Din2) [S:SCHULZE-1403-SPB p.274] [S:SCHULZE-1403-SPB p.277]. The ROM confirms part of the pairing: CE-126P
+data go out on 3A00 b2 (EXT3, Dout, pin 5) and the printer's error line is read on IB b7 (IB8, Din, pin 8)
+[ROM:pc1403/extrom09.bin@4A13]; the CE-140F nibbles go out on 3A00 b0–b3 and come back on IB b4–b7 in the same
+order, so EXTn and IB(n+4) share a pin [ROM:pc1403/extrom0a.bin@6672] [ROM:pc1403/extrom0a.bin@6707]. Which of
+EXT1/EXT2 is pin 11 or pin 10 is read off the drawing order (unverified). The PC-1403 also has unused serial-port pads (15-pin "SIO" on the PC-1460);
 Schulze describes wiring them out [S:SCHULZE-1403-SPB p.218-222].
 
 ## What is banked
