@@ -170,8 +170,9 @@ Control-port bit b0 (DIS) switches the LCD; the RAM keeps its contents [S:SHARP-
   RAM bit; this is why the ROM sets the bit just before it turns the LCD on briefly (4DD1), so BUSY does not drop out.
   BUSY then looks fainter than the other symbols do when lit; whether it is that faint in normal operation is not
   known [HW:2026-11-29 PC-1403H]. Power-off (control port 08) blanks the whole panel.
-- Response time of the glass, filmed in slow motion (iPhone, 240 fps, exported at 30 fps with 120 frames per real
-  second in the slow part) while a program switches DIS every second (`10 POKE &FB00,18,95,97,1,223,55,18,95,96,254,
+- Response time of the glass, filmed in slow motion (iPhone set to 240 fps, in low light capturing about 176 fps on
+  average; exported at 30 fps with about 120 frames per real second in the slow part, the time base taken from the
+  program's own phases, 115–123 frames each) while a program switches DIS every second (`10 POKE &FB00,18,95,97,1,223,55,18,95,96,254,
   223,55 / 20 WAIT 0:PRINT "888888888888888888888888" / 30 CALL &FB06:FOR I=1 TO 150:NEXT I / 40 CALL &FB00:FOR I=1
   TO 150:NEXT I / 50 GOTO 30`, about 1 s off and 1 s on): the 8s darken from 10 % to 90 % in about 230–350 ms and
   clear from 90 % to 10 % in about 130–210 ms; clearing starts fast (about half in 35 ms) and then fades slowly.
