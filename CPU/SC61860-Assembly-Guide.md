@@ -119,7 +119,7 @@ The control port latch is internal RAM 5F; change one bit and copy it out with `
 |---|---|---|---|
 | PC-1350 | between the BASIC program (from 6030) and the variable area (growing down from 6C2F); Sharp suggests 6900 if the program stays below it | `CALL &6900`; window 6DF0 | [S:SHARP-1350-MLRM p.38-39, p.50] |
 | PC-1401/1402 | below the BASIC area: raise the start pointer 46E1 (low, high byte; default 3800 on the PC-1401, 2000 on the PC-1402) with `POKE`, then `NEW`; the bytes between the old and the new start are free | `CALL addr`; when BASIC calls, X holds the interpreter's program position (PC-1403, probably the same) | [S:FISCHEL-1401-SH p.54] [S:SCHULZE-1403-SPB p.258] |
-| PC-1403/1403H | same with the pointer FF01: `POKE &FF01,&30,&E8: NEW` moves the BASIC start from E030 to E830 and frees E030–E82F (2 KB); on the 1403H the default start is 8030 | `CALL addr`; X holds the interpreter's program position | [S:PC14XX-INTERNALS] [S:SCHULZE-1403-SPB p.258] |
+| PC-1403/1403H | same with the pointer FF01: `POKE &FF01,&30,&E8` in RUN mode, then `NEW` in PRO mode (two separate entries: a direct command joined with `:` gives ERROR 1 [HW:2026-11-30 maintainer's SC61860 machines]) moves the BASIC start from E030 to E830 and frees E030–E82F (2 KB); on the 1403H the default start is 8030 | `CALL addr`; X holds the interpreter's program position | [S:PC14XX-INTERNALS] [S:SCHULZE-1403-SPB p.258] |
 
 ## Assembling on a PC
 

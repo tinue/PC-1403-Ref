@@ -44,6 +44,11 @@ The PC-1401 exists with two ROMs. The old one spells two keywords `DEC` and `FAC
 Commands that work only from the keyboard: `CONT`, `LIST`, `LLIST`, `NEW`, `RUN`, `PASS`, `CLOAD`, `CLOAD?`, (`CSAVE`, `MERGE`,
 `RENUM`, `DELETE` on the PC-1403) [S:OM-1401-EN p.109] [S:OM-1403-EN p.118].
 
+**A command typed without a line number is one statement only.** Joining statements with `:` in RUN mode
+(`POKE &FF01,&30,&E8: NEW`) gives ERROR 1 on every Sharp pocket computer checked so far [HW:2026-11-30 maintainer's SC61860 machines].
+Type each statement on its own line. `:` joins statements only inside a numbered program line, and this example
+cannot be one either, because `NEW` is keyboard-only.
+
 ## Variables
 
 | Kind | Name | Holds | Storage | Source |
@@ -319,7 +324,7 @@ Useful addresses (decimal in brackets):
 | Printer present | `PEEK 18104`: 0 = on, 15 = off/absent | FF52: 0 on, 15 off | [S:FISCHEL-1401-SH p.46] [S:SCHULZE-1403-SPB p.209] |
 | Power off | `CALL 53` (= &0035) | `CALL &0035` | [S:FISCHEL-1401-SH p.41] [S:SCHULZE-1403-SPB p.181] |
 
-Reserving room for machine code: move the BASIC start up, then `NEW`. PC-1403: `POKE &FF01,&30,&E8: NEW` frees
+Reserving room for machine code: move the BASIC start up, then `NEW`. PC-1403: in RUN mode type `POKE &FF01,&30,&E8` (ENTER), switch to PRO mode, type `NEW` (ENTER); this frees
 E030–E82F and MEM drops from 6878 to 4830 [S:PC14XX-INTERNALS]. PC-1401: raise 46E1/46E2 the same way [S:FISCHEL-1401-SH p.54].
 
 ## Pitfalls
@@ -351,6 +356,8 @@ E030–E82F and MEM drops from 6878 to 4830 [S:PC14XX-INTERNALS]. PC-1401: raise
 18. **No CURSOR, GPRINT, POINT, INSTR, DEF FN, ON ERROR** [ROM:pc1401/bas-1401.rom@AA91] [ROM:pc1403/extrom08.bin@446E].
 19. **Programs share line numbers**: a new line silently replaces an old one with the same number [S:OM-1401-EN p.89].
 20. **PC-1250-family POKE/CALL programs** do not work and can lock the keyboard [S:OM-1403-EN p.219].
+21. **No `:` in direct commands**: `POKE &FF01,&30,&E8: NEW` typed without a line number gives ERROR 1; enter the
+    statements one at a time [HW:2026-11-30 maintainer's SC61860 machines]. Books print such one-liners; they are meant as two keyboard entries.
 
 ## Example
 

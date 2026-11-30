@@ -20,8 +20,9 @@ operand in the dump, which confirms that the system uses it, not what it means.
 | `NEW` | writes FF behind the start marker and sets end = start + 1; the old program stays in RAM | | same | [S:FISCHEL-1401-SH p.20] [S:SCHULZE-1403-SPB p.148] |
 | Reserving machine-code space | set the start pointer higher (low/high byte), then `NEW` | | `POKE &FF01,…` then `NEW` | [S:FISCHEL-1401-SH p.54] [S:PC14XX-INTERNALS] [S:POCKETTOOLS-EN p.38] |
 
-Example for the PC-1403: `POKE &FF01,&30,&E8: NEW` moves the BASIC start from E030 to E830 and leaves E030–E82F (2 KB)
-free; MEM drops from 6878 to 4830 [S:PC14XX-INTERNALS].
+Example for the PC-1403: in RUN mode type `POKE &FF01,&30,&E8` (ENTER), switch to PRO mode, type `NEW` (ENTER). This moves the BASIC start from E030 to E830 and leaves E030–E82F
+(2 KB) free; MEM drops from 6878 to 4830 [S:PC14XX-INTERNALS]. Typed as one line, `POKE &FF01,&30,&E8: NEW`
+gives ERROR 1: a direct command takes one statement only [HW:2026-11-30 maintainer's SC61860 machines].
 
 ## PC-1401 / PC-1402 (system area 46A0–47FF)
 
