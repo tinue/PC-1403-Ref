@@ -93,6 +93,13 @@ followed by printable codes, and what the glyphs 06, 07, 17 and 95–97 stand fo
 *Test:* HW: print `0` + code + `X` lines for 00, 08, 0A, 0E, 0F with the raw-print routine and compare column positions;
 DOC: a CE-126P or MTP-201/SC6994 code table, a Japanese CE-126P/CE-125 manual.
 
+### CE-126P line length and feed key
+The PC-1403 ROM always sends 24 codes before 0D [ROM:pc1403/extrom09.bin@4C63]. What a 25th code before 0D does
+(dropped, printed as a new line, overwrites the last position) is not known; nor whether the paper-feed key feeds one
+line per press or keeps feeding while held [HW:2026-12-01 CE-126P].
+*Test:* HW: the raw-print routine of [Shared/CE-126P.md](Shared/CE-126P.md#printing-raw-codes-from-basic-pc-1403) with
+K := 29 (30 codes); hold the feed key for 5 s and count the lines.
+
 ## PC-140x
 
 ### PC-1403 bank latch width and read-back
