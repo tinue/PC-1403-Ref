@@ -160,6 +160,15 @@ its select [ROM:pc1403/extrom09.bin@4B63], and what the 0E it gets after the 0D 
 [ROM:pc1403/extrom09.bin@4CC6].
 *Test:* HW: CE-140F with a logic analyser: LOAD, CHAIN, LOAD M, EOF at the end of a file; DOC: the CE-140F service manual.
 
+### CE-140F on-disk format
+The CE-140F's disk is a 2.5" pocket disk of two sides, 16 tracks × 8 sectors × 512 bytes each, with 62 464 bytes in
+122 units of 512 and 48 files per side [S:CE-140F-OPERATION-MANUAL-EN-DE-FR p.37] [S:CE-140F-OPERATION-MANUAL-EN-DE-FR p.33].
+Those are exactly the figures of the PC-1600's 64 KB floppy layout (media ID F2H: boot sector, two FAT copies, 48
+directory entries in sectors 3–5, data from sector 6, MAXCLS 7B; PC-1600-Ref `Storage/PC-1600-Filesystem.md` §5). Does
+the CE-140F write that layout, so that a CE-140F disk reads in a CE-1600F and back? Calc-U-1403's emulated CE-140F
+assumes so (unverified).
+*Test:* HW: dump a disk the CE-140F formatted and wrote (or read it in a CE-1600F); compare its sectors 0–6.
+
 ### PC-1403 FF00 bit 0
 When FF00 b0 is set, CSAVE M, CLOAD, CLOAD M and RUN give ERROR 1, CE-140F LOAD and SAVE do nothing, MEM_PACK_OFF
 gives error 9 and the power-on check is short [ROM:pc1403/extrom0a.bin@5734] [ROM:pc1403/extrom0a.bin@4705]
