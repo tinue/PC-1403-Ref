@@ -207,7 +207,38 @@ fix), so the operand roles are taken over from the PC-1403 (unverified on the PC
 10C0 and 10D5 for + and − [S:HRAST-1403-NOTES p.8]; those are 2–3 bytes earlier (a `JRC` to the string path,
 a `JPC` to error 9) and work only with C = 0 on entry [ROM:pc1403/introm.bin@10C0] [ROM:pc1403/introm.bin@10D5].
 ffxx68 lists further bank-08 maths entries (4A52, 4A5A, 4A62, 4A69, vectors 40C0, 40B1, 40AE) as unverified
-[S:FFXX68-EXTROM08] [ROM:pc1403/extrom08.bin@4A52].
+[S:FFXX68-EXTROM08] [ROM:pc1403/extrom08.bin@4A52]. The reviewed disassembly confirms them: 4A5A … 4B07 are the BASIC
+one-operand functions with their own frame (02DD puts the floatX sign into (31) b0 and sets FF46, the core runs, 0300
+restores the sign; error 2 returns C from the frame); V08_2A–V08_3F (407E–40BD, also AND, OR, NOT and the string functions) and V08_40 (40C0, the power
+operator 4A52) point at these wrappers, but nothing in the ROM calls those vectors [ROM:pc1403/extrom08.bin@4A5A]
+[ROM:pc1403/extrom08.bin@4000].
+
+### PC-1403 function cores (bank 08)
+
+The bare cores behind the vectors V08_05, V08_07 and V08_0D–V08_1F; bank 0B's CAL mode calls them through the far call
+(B0B 4090–40DC) [ROM:pc1403/extrom08.bin@4000]. In: floatX = x (10–17) with its sign already in (31) b0; out: floatX,
+sign in (31) b0, NC. They have no frame of their own: call them inside the 02DD/0300 frame (or use the 4A5A … wrappers),
+since an error 2 exits through FF46 [ROM:pc1403/extrom08.bin@4A5A] [ROM:pc1403/extrom08.bin@5768]. Far call: J = the
+vector's low byte, `CALL 1D48`.
+
+| Vector (J) | Core | Function | Vector (J) | Core | Function |
+|---|---|---|---|---|---|
+| V08_05 (0F) | 5154 | INT | V08_15 (3F) | 5634 | SIN |
+| V08_07 (15) | 5330 | FACT | V08_16 (42) | 563A | COS |
+| V08_0D (27) | 5227 | DECI | V08_17 (45) | 5630 | TAN |
+| V08_0E (2A) | 5764 | LN | V08_18 (48) | 57E6 | ASN |
+| V08_0F (2D) | 5768 | LOG | V08_19 (4B) | 57E2 | ACS |
+| V08_10 (30) | 517C | SQR | V08_1A (4E) | 57DE | ATN |
+| V08_11 (33) | 5715 | EXP | V08_1B (51) | 560E | DEG (d.mmss → decimal) |
+| V08_12 (36) | 5719 | TEN | V08_1C (54) | 55EC | DMS |
+| V08_13 (39) | 54E4 | CUR | V08_1D (57) | 543B | REC |
+| V08_14 (3C) | 539D | POL (floatY = x, floatX = y, signs in (31) b1/b0) | V08_1E (5A) | 52AD | HEX |
+| V08_00 (00) | 5466 | floatY ^ floatX (307F b0 set: ROT) | V08_1F (5D) | 5515 | HSN … AHT (A = token 8A–8F) |
+
+Trig and EXP/TEN/LN/LOG/ATN reduce in BCD and run 13 pseudo-division steps on the 0796 constants (about 12 digits
+before the final 10-digit rounding) [ROM:pc1403/extrom08.bin@586A] [ROM:pc1403/extrom08.bin@5995].
+
+Evaluator stacks, operator codes and binding classes: [PC-140x-System-RAM.md](PC-140x-System-RAM.md) (FF37, FF38).
 
 Register helpers (all B+R unless marked):
 
@@ -371,7 +402,7 @@ number, 5 nesting, 6 memory overflow, 7 PRINT USING, 8 I/O device, 9 other) [S:O
 | Machine | Addr | Dec | Function | In → Out | Ev. | Source |
 |---|---|---|---|---|---|---|
 | PC-1401 | BAEC | 47852 | find a BASIC line: line number already evaluated → start address in 3A/3B (3C/3D line number); save X first with 123E | X | B+R | [S:LEHMAYR-1401-ROM p.3] [ROM:pc1401/bas-1401.rom@BAEC] |
-| PC-1403 | 6FB6, bank 08 (vector 4066) | 28598 | line address for the line number in X (10–17) → 3A/3B | | B+R | [S:HRAST-1403-NOTES p.11] [ROM:pc1403/extrom08.bin@6FB6] [ROM:pc1403/extrom08.bin@4066] |
+| PC-1403 | 6FB6, bank 08 (vector 4066, V08_22) | 28598 | FIND_LINE: line address for the line number in X (10–17) → 3A/3B (3C/3D its number); a string in X goes to the label search 7014. A direct command ((36) b1) searches from the block start, a running program from the current line on; C and 34 = 4 when missing | | B+R | [S:HRAST-1403-NOTES p.11] [ROM:pc1403/extrom08.bin@6FB6] [ROM:pc1403/extrom08.bin@4066] |
 | PC-1403 | 75CF, bank 08 (vector 4078) | 30159 | same, +2 → 3A/3B, keeps X (swaps X with 38/39 via 0D4A) | | B+R | [S:HRAST-1403-NOTES p.11] [ROM:pc1403/extrom08.bin@75CF] |
 | PC-1401 | 1643 | 5699 | BASIC start pointer (46E1) → X | A, B, P, Q, DP | B+R | [S:LEHMAYR-1401-ROM p.3] [ROM:pc1401/cpu-1401.rom@1643] |
 | PC-1403 | 15A5 | 5541 | FF98 (start of the current program block) → X; Hrast: "begin of program → X" | | B+R | [S:HRAST-1403-NOTES p.11] [ROM:pc1403/introm.bin@15A5] |
@@ -382,7 +413,12 @@ number, 5 nesting, 6 memory overflow, 7 PRINT USING, 8 I/O device, 9 other) [S:O
 | PC-1403 | 64C2 / 64C7, bank 08 | 25794 / 25799 | store X (10–17) to the last used variable (FF2E) / to Y+1…Y+8 (LET) | | B+R | [S:HRAST-1403-NOTES p.11] [ROM:pc1403/extrom08.bin@64C2] |
 | PC-1401 | C1B9, D031, C373 | 49593, 53297, 50035 | RESTORE / clear RETURN and NEXT stacks / CLEAR arrays | | B+R | [S:LEHMAYR-1401-ROM p.3] [ROM:pc1401/bas-1401.rom@C1B9] |
 | PC-1401 | AEAC | 44716 | clear the input buffer | A, DP, I | B+R | [S:LEHMAYR-1401-ROM p.2] [ROM:pc1401/bas-1401.rom@AEAC] |
-| PC-1403 | 5BF3, bank 08 (vector 4006) | 23539 | the BASIC interpreter loop (Schulze) | | B+R | [S:SCHULZE-1403-SPB p.189] [ROM:pc1403/extrom08.bin@4006] |
+| PC-1403 | 5BF3, bank 08 (vector 4006, V08_02) | 23539 | Schulze: "the BASIC interpreter loop"; it is the **expression evaluator** EVAL_LOOP (the expression at X+1 → floatX, number or string descriptor (14) = D0). Enter through 0B28/0B31, which set up its stacks (FF37 := C0, FF38 := 40, FF3A := 01, (37) := 01); C and 34 = error | X → X at the last byte | B+R | [S:SCHULZE-1403-SPB p.189] [ROM:pc1403/extrom08.bin@4006] [ROM:pc1403/extrom08.bin@5BF3] |
+| PC-1403 | 6658, bank 08 | 26200 | the statement loop EXEC_STMT: runs the statements from X+1 (a leading label skipped); permission bits, BRK and the power switch tested before every statement; reached from the key loop, RUN/CONT, DEF keys, no vector | X | R | [ROM:pc1403/extrom08.bin@6658] |
+| PC-1403 | 6E1D, bank 08 (vector 4075, V08_27) | 28189 | tokenize the text at X+1 into Y+1 up to the CR (in place with Y = X); 6E0E is the line-entry form (FF57 b6 := 0, (33) b0/b1 := 0, FF34 := start) | X, Y → on the CR | R | [ROM:pc1403/extrom08.bin@6E1D] [ROM:pc1403/extrom08.bin@6E0E] |
+| PC-1403 | 6AF6 / 6AFA / 6AF0, bank 08 (vectors 4012 V08_06, 4018 V08_08, 401B V08_09) | 27382 / 27386 / 27376 | expand tokenized text at X+1 into internal RAM from K (up to 27): to the CR / the next items (FF6B as it is) / to DISP_END (FF6C); tokens as keyword names with blanks | X, K | R | [ROM:pc1403/extrom08.bin@6AF0] [ROM:pc1403/extrom08.bin@6AF6] [ROM:pc1403/extrom08.bin@6AFA] |
+| PC-1403 | 6FC3, bank 08 (vector 4060, V08_20) | 28611 | search the current program block (FF98) from its start for the line number in 18/19 (low first) → 3A/3B, 3C/3D | | R | [ROM:pc1403/extrom08.bin@6FC3] |
+| PC-1403 | 7014, bank 08 (vector 4063, V08_21) | 28692 | find the line that starts with the label string in floatX: current block first, then all blocks; C and 34 = 4 when missing | floatX → 3A/3B | R | [ROM:pc1403/extrom08.bin@7014] |
 
 Pointer helpers, PC-1403 (B+R unless marked R): 0398 = BA → Y, 039D = BA → X, 03AE = BA − 1 → Y, 03A6 = BA − 1 → X
 (A = low, B = high), 03A2 = FEAF → X (input buffer − 1), 03AA = FEAF → Y, 0D4A = X ⇄ 38/39, 1589 = X → Y,

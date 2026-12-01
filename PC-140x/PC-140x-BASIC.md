@@ -3,7 +3,7 @@
 Summary: How to write BASIC for the PC-1401/1402/1403(H): dialect, limits, errors, pitfalls (self-contained prompt document).
 Scope: BASIC of the PC-1401 (old and new ROM), PC-1402, EL-5500II, PC-1403, PC-1403H, EL-5500III. The PC-1421 (= EL-5510) shares the dialect but adds financial functions that are not covered here. This page is meant to be pasted into an AI chat on its own; it repeats what it needs from the other PC-140x pages.
 Sources: OM-1401-EN, OM-1403-EN, EL-5500II-PC-1401-INSTRUCTION-MANUAL-EN-OCR, EL-5500III-OPERATION-MANUAL-EN, FISCHEL-1401-SH, SCHULZE-1403-SPB, LAUE-1403-SH, PC14XX-INTERNALS, CT-1987-10, ROM:pc1401/bas-1401.rom, ROM:pc1401/cpu-1401.rom, ROM:pc1403/introm.bin, ROM:pc1403/extrom08.bin, ROM:pc1403/extrom09.bin
-Status: cited (keyword sets ROM-verified against the keyword tables; the PC-1403 disk words ROM-verified; the PC-1403 abbreviation rule ROM- and emulator-verified; how the PC-1403 stores a typed line emulator-verified; behaviour from the operation manuals and period books, not run on a machine).
+Status: cited (keyword sets ROM-verified against the keyword tables; the PC-1403 disk words ROM-verified; the PC-1403 abbreviation rule ROM- and emulator-verified; how the PC-1403 stores a typed line emulator-verified; behaviour from the operation manuals and period books, not run on a machine; the PC-1403 corrections cited `ROM:pc1403/extrom08.bin` are read from the reviewed bank-08 disassembly and not yet tested on hardware).
 
 PDF page numbers are cited. The PC-1401 manual's printed page = PDF − 4, the PC-1403 manual's printed page = PDF − 6
 (both read off the page footers, e.g. [S:OM-1401-EN p.180] [S:OM-1403-EN p.199]).
@@ -34,7 +34,7 @@ The PC-1401 exists with two ROMs. The old one spells two keywords `DEC` and `FAC
 | Every program line starts with a line number 1–65279; several statements on one line are separated by `:` | [S:OM-1401-EN p.89] [S:OM-1403-EN p.104] |
 | Lines are executed in line-number order; entering a line with an existing number replaces the old line (also across "different" programs in memory) | [S:OM-1401-EN p.89] |
 | Several programs may live in memory; end each with `END` so execution does not run into the next | [S:OM-1401-EN p.130] |
-| A label is a one-character string at the start of a line: `10 "A": PRINT "FIRST"`. `DEF` + that key starts the program there (like `GOTO`, variables kept). Allowed label keys: A S D F G H J K L, the key after L (printed `=`?, unverified), Z X C V B N M and SPC | [S:OM-1401-EN p.98] [S:OM-1403-EN p.107] |
+| A label is a one-character string at the start of a line: `10 "A": PRINT "FIRST"`. `DEF` + that key starts the program there (like `GOTO`, variables kept). Allowed label keys: A S D F G H J K L, the key after L (printed `=`?, unverified), Z X C V B N M and SPC. The PC-1403 ROM takes exactly these letters, SPC and `,` (whether `,` is the key after L is unverified) | [S:OM-1401-EN p.98] [S:OM-1403-EN p.107] [ROM:pc1403/extrom08.bin@6384] [ROM:pc1403/extrom08.bin@4342] |
 | Labels also work as jump targets: `GOSUB "DEC"` jumps to the line beginning `"DEC":` (longer label strings are used this way in Laue's listings) | [S:LAUE-1403-SH p.9] |
 | `AREAD v` on the first line after a label takes the value typed before `DEF`+key (no quotes needed for strings); elsewhere it is ignored. After a PRINT it reads the displayed value | [S:OM-1401-EN p.122-123] |
 | `REM` ends the line: everything after it is a comment | [S:OM-1401-EN p.157] |
@@ -43,6 +43,17 @@ The PC-1401 exists with two ROMs. The old one spells two keywords `DEC` and `FAC
 
 Commands that work only from the keyboard: `CONT`, `LIST`, `LLIST`, `NEW`, `RUN`, `PASS`, `CLOAD`, `CLOAD?`, (`CSAVE`, `MERGE`,
 `RENUM`, `DELETE` on the PC-1403) [S:OM-1401-EN p.109] [S:OM-1403-EN p.118].
+
+PC-1403: each keyword record carries a "direct" and a "program" permission bit, tested before the handler runs
+(else ERROR 1) [ROM:pc1403/extrom08.bin@66D3] [ROM:pc1403/extrom08.bin@67BE]:
+
+| Permission | Keywords |
+|---|---|
+| Direct command only | `RUN`, `CONT`, `PASS`, `LIST`, `LLIST`, `CLOAD`, `MERGE`, and every `EF` statement (`DELETE`, `RENUM`, `COPY`, `INIT`, `KILL`, `NAME`, `SET`, `FILES`, `LFILES`) |
+| Program only | `ON`, `IF`, `FOR`, `LET`, `REM`, `END`, `NEXT`, `STOP`, `READ`, `DATA`, `PAUSE`, `GOSUB`, `AREAD`, `RETURN`, `RESTORE`, `CHAIN` |
+
+An expression alone as a program statement (`10 A`) is ERROR 9; typed directly it is a calculation and shows the
+value [ROM:pc1403/extrom08.bin@68A3] [ROM:pc1403/extrom08.bin@68AA].
 
 **A command typed without a line number is one statement only.** Joining statements with `:` in RUN mode
 (`POKE &FF01,&30,&E8: NEW`) gives ERROR 1 on every Sharp pocket computer checked so far [HW:2026-11-30 maintainer's SC61860 machines].
@@ -95,7 +106,11 @@ Rules:
 | 6 | `*` `/` | |
 | 7 | `+` `-` | |
 | 8 | `<` `<=` `=` `<>` `>=` `>` | |
-| 9 | `AND` `OR` (`NOT` exists as a keyword) | [S:OM-1401-EN p.189] [ROM:pc1401/bas-1401.rom@AC19] |
+| 9 | `AND` `OR` (`NOT` exists as a keyword); PC-1403 also `XOR` | [S:OM-1401-EN p.189] [ROM:pc1401/bas-1401.rom@AC19] [ROM:pc1403/extrom08.bin@5F24] |
+
+PC-1403 evaluator binding classes, tightest first: 01 `MDF` `REC` `POL` `DECI` `HEX`; 02 the other functions and
+`NOT`; 03 `^` `ROT` (right to left); 04 signs; 05 `*` `/`; 06 `+` `-`; 07 relations; 08 `AND` `OR` `XOR`
+[ROM:pc1403/extrom08.bin@5F24]. So `MDF`, `REC`, `POL`, `DECI` and `HEX` bind tighter than the other functions.
 
 - Within level 3/4, the later entry binds tighter: `-2^4` = −(2⁴) [S:OM-1401-EN p.190].
 - Function arguments need no parentheses: `LOG 100+100` = `(LOG 100)+100`. Functions with two or more arguments need them
@@ -116,19 +131,20 @@ Rules:
 | `IF … THEN` | `IF cond THEN statement` or `IF cond statement`; **no ELSE**. The statement after THEN may be another IF. Unless it jumps (`GOTO`, `END`, `ON…GOTO`) execution continues with the next statement either way | T. | [S:OM-1401-EN p.136] [ROM:pc1401/bas-1401.rom@AA91] |
 | | Books also write `IF cond THEN 320` and `IF cond GOTO 10` | | [S:FISCHEL-1401-SH p.70] [S:LAUE-1403-SH p.14] |
 | `GOTO`, `GOSUB` | `GOTO expr`, `GOSUB expr`; target 1–65279 or ERROR 4; no comma inside the expression; label strings allowed | G. / GOS. | [S:OM-1401-EN p.133-134] |
-| `ON … GOTO/GOSUB` | `ON k GOTO 100,200,300`; k ≤ 0 or > count: falls through to the next **line** | O. | [S:OM-1401-EN p.146-147] |
+| | PC-1403 (ROM reading, not yet tested on hardware): in a program `GOTO`, `ON … GOTO` and `RETURN` must end the line: the CR must follow the target (`10 GOTO 30:END` is ERROR 1); `GOSUB` may be followed by `:` | | [ROM:pc1403/extrom08.bin@7321] [ROM:pc1403/extrom08.bin@730B] [ROM:pc1403/extrom08.bin@7338] |
+| `ON … GOTO/GOSUB` | `ON k GOTO 100,200,300`; manual: k ≤ 0 or > count falls through to the next **line**. PC-1403 ROM: k out of range (0, negative, above 80, or more than there are targets) continues after the ON statement (after a `:` on the same line, else the next line) | O. | [S:OM-1401-EN p.146-147] [ROM:pc1403/extrom08.bin@7298] |
 | `RETURN` | without GOSUB: ERROR 5 | RE. | [S:OM-1401-EN p.159] |
 | `FOR … TO … STEP` / `NEXT v` | test at NEXT, so the body runs at least once; STEP 0 loops forever; nesting ≤ 5; `NEXT` must name the variable; leave a loop only through NEXT (set the variable past the limit) | F. / N. | [S:OM-1401-EN p.131-132] [S:OM-1401-EN p.145] |
 | `END`, `STOP` | STOP shows `BREAK IN n`; `CONT` resumes | E. / S. | [S:OM-1401-EN p.130] [S:OM-1401-EN p.160] |
 | `DIM`, `CLEAR` | see Variables | D. / CL. | [S:OM-1401-EN p.125] [S:OM-1401-EN p.128] |
-| `DATA`, `READ`, `RESTORE [n]` | RESTORE n goes to the first DATA line > n (manual wording) | DA. / REA. / RES. | [S:OM-1401-EN p.126] [S:OM-1401-EN p.156] [S:OM-1401-EN p.158] |
+| `DATA`, `READ`, `RESTORE [n]` | RESTORE n goes to the first DATA line > n (manual wording). PC-1403 ROM: line n must exist (else ERROR 4) and READ searches from line n itself; only a `DATA` at the start of a line (after an optional label and `:`) counts | DA. / REA. / RES. | [S:OM-1401-EN p.126] [S:OM-1401-EN p.156] [S:OM-1401-EN p.158] [ROM:pc1403/extrom08.bin@740D] [ROM:pc1403/extrom08.bin@7392] |
 | `INPUT` | `INPUT A`, `INPUT "A=";A` (cursor after prompt), `INPUT "A=",A` (prompt cleared at first key), several groups per statement; ENTER alone keeps the old value | I. | [S:OM-1401-EN p.137-138] |
 | `PRINT`, `PAUSE`, `WAIT`, `USING` | see Display | P. / PAU. / W. / U. | below |
 | `LPRINT` | like PRINT on the CE-126P printer (24 columns; two-item form: two 12-column halves); no wait | LP. | [S:OM-1401-EN p.143] |
 | `BEEP n` | n beeps of about 4 kHz (integer part; negative: none, no error) | B. | [S:OM-1401-EN p.124] |
 | `DEGREE`, `RADIAN`, `GRAD` | angle unit for SIN/COS/TAN/ASN/ACS/ATN/POL/REC | DE. / RAD. / GR. | [S:OM-1401-EN p.127] [S:OM-1401-EN p.135] [S:OM-1401-EN p.154] |
 | `RANDOM` | new random seed (otherwise RND repeats after power-on) | RA. | [S:OM-1401-EN p.155] |
-| `TRON`, `TROFF` | trace: stops after each statement, ↓ continues | TR. / TROF. | [S:OM-1401-EN p.161-162] |
+| `TRON`, `TROFF` | trace: stops after each statement, ↓ continues (manual). PC-1403 ROM: it stops (`nnn:`) at each line end and after each jump, not at a `:` | TR. / TROF. | [S:OM-1401-EN p.161-162] [ROM:pc1403/extrom08.bin@7470] |
 | `CSAVE`, `CLOAD`, `CLOAD?` | `CSAVE "name","pass"`; CLOAD replaces the program in memory | CS. / CLO. | [S:OM-1401-EN p.112-115] |
 | `PRINT #`, `INPUT #` | data to/from tape: `PRINT # "F";A,B,X$`, `D*` = D…Z and A(27)…, `B(*)` = whole array; simple variables and arrays must exist before `INPUT #` | P.# / I.# | [S:OM-1401-EN p.139-141] [S:OM-1401-EN p.152-153] |
 | `PASS "x"` | password of up to 7 characters: no LIST, no edit, no CSAVE until `PASS` with the same word (or NEW on the PC-1401) | PA. | [S:OM-1401-EN p.120] [S:OM-1403-EN p.133] |
@@ -142,9 +158,9 @@ Rules:
 | `CHAIN ["name"][,line]` | loads a program from tape and runs it | [S:OM-1403-EN p.140-141] |
 | `MERGE ["name"]` | appends a tape program to the one in memory | [S:OM-1403-EN p.118] [S:OM-1403-EN p.121] |
 | `RENUM [new][,[old][,step]]` | PRO mode; defaults 10,first,10; renumbers GOTO/GOSUB/THEN/ON/RESTORE targets but not computed ones (`GOTO 2*A`) | [S:OM-1403-EN p.134] |
-| `DELETE [from][,[to]]` | PRO mode; deletes line ranges | [S:OM-1403-EN p.125] |
+| `DELETE [from][,[to]]` | PRO mode, direct command only; deletes line ranges. ROM: bare `DELETE`, `,` alone, `,,`, to before from or text after the numbers is ERROR 1; from and to must be existing lines (ERROR 4); works only in the last merged program block (`from,` to its end, `,to` from its first line) | [S:OM-1403-EN p.125] [ROM:pc1403/extrom08.bin@77C6] |
 | `OPEN`, `CLOSE`, `SAVE`, `LOAD` | CE-140F disk commands (the PC-1460 serial-port versions are in the ROM but no keyword reaches them): `OPEN "X:name" FOR INPUT\|OUTPUT\|APPEND AS #n` (n one digit 2–7, drive X: or Y: required); `CLOSE [#n[,#n…]]`; `SAVE "[X:]name[.ext]"[,A]` and `SAVE M`; `LOAD "[X:]name[.ext]"[,R]` (direct command only) and `LOAD M`; `MERGE`/`CHAIN` with a drive load from disk. Default drive X:, extension .BAS. No drive: ERROR 8 (CLOSE alone, RUN and END close all files and stay quiet); bad syntax ERROR 1; SAVE of a protected or empty program does nothing | [ROM:pc1403/extrom08.bin@4634] [ROM:pc1403/extrom0a.bin@7B12] [ROM:pc1403/extrom0a.bin@7BF8] [ROM:pc1403/extrom0a.bin@729B] [ROM:pc1403/extrom0a.bin@6E41] [ROM:pc1403/extrom0a.bin@4705] |
-| `EF`-prefixed words: `APPEND AS COPY DSKF DELETE EOF FILES INIT KILL LOF LOC LFILES NAME OUTPUT RENUM SET XOR` | second keyword table. `DELETE`, `RENUM` documented; `COPY`, `NAME`, `SET`, `KILL`, `INIT`, `FILES`, `LFILES` and the functions `EOF`, `LOC`, `LOF`, `DSKF` are working CE-140F code; `APPEND`, `AS`, `OUTPUT` belong to `OPEN`. `XOR` goes to the function dispatch (not traced) | [ROM:pc1403/extrom08.bin@485A] [ROM:pc1403/extrom0a.bin@4000] [ROM:pc1403/extrom0a.bin@7A05] [ROM:pc1403/extrom0a.bin@7E05] |
+| `EF`-prefixed words: `APPEND AS COPY DSKF DELETE EOF FILES INIT KILL LOF LOC LFILES NAME OUTPUT RENUM SET XOR` | second keyword table. `DELETE`, `RENUM` documented; `COPY`, `NAME`, `SET`, `KILL`, `INIT`, `FILES`, `LFILES` and the functions `EOF`, `LOC`, `LOF`, `DSKF` are working CE-140F code; `APPEND`, `AS`, `OUTPUT` belong to `OPEN`. `XOR` is a binary operator: 16-bit bitwise exclusive or, operator code 21 (token `EF A1`), binding like `AND`/`OR` | [ROM:pc1403/extrom08.bin@485A] [ROM:pc1403/extrom0a.bin@4000] [ROM:pc1403/extrom0a.bin@7A05] [ROM:pc1403/extrom0a.bin@7E05] [ROM:pc1403/extrom08.bin@4CDD] [ROM:pc1403/extrom08.bin@5F24] |
 
 ## Functions
 
@@ -157,8 +173,8 @@ Rules:
 | Hyperbolic | `HSN`, `HCS`, `HTN`, `AHS`, `AHC`, `AHT` | | [S:OM-1401-EN p.168-170] |
 | Angles | `DEG` (d.mmss → decimal), `DMS` (decimal → d.mmss) | 55°10'44.5" = 55.10445 | [S:OM-1401-EN p.169] |
 | Coordinates | `POL(x,y)`, `REC(r,θ)` | results go to **Y and Z** (overwrites them) | [S:OM-1401-EN p.171-172] |
-| Strings | `ASC`, `CHR$`, `LEN`, `LEFT$(s,n)`, `MID$(s,start,n)` (start at 1), `RIGHT$(s,n)`, `STR$`, `VAL` | VAL of a non-number is 0; VAL stops at the first character that is not a digit, sign or E | [S:OM-1401-EN p.175-176] |
-| Undocumented | `PEEK`, `HEX`, `DECI` | `HEX` is used in print lists to show values in hex (`PRINT HEX A`); `DECI` exact behaviour unknown | [S:SCHULZE-1403-SPB p.144] [ROM:pc1401/bas-1401.rom@AB87] |
+| Strings | `ASC`, `CHR$`, `LEN`, `LEFT$(s,n)`, `MID$(s,start,n)` (start at 1), `RIGHT$(s,n)`, `STR$`, `VAL` | VAL of a non-number is 0; VAL stops at the first character that is not a digit, sign or E. PC-1403 ROM: blanks and any number of `+` and `-` before the number are skipped, an odd count of `-` makes it negative (`VAL "--5"` = 5) | [S:OM-1401-EN p.175-176] [ROM:pc1403/extrom08.bin@4E1C] |
+| Undocumented | `PEEK`, `HEX`, `DECI` | `HEX` is used in print lists to show values in hex (`PRINT HEX A`). PC-1403 ROM: HEX gives up to 10 hex digits (top digit F = negative) and marks the result as pending (FF13 b4); it is turned back into its value as soon as it is used in a further operation. `DECI` converts such a HEX result back to the decimal number | [S:SCHULZE-1403-SPB p.144] [ROM:pc1401/bas-1401.rom@AB87] [ROM:pc1403/extrom08.bin@4A47] [ROM:pc1403/extrom08.bin@4AB6] |
 | PC-1403 only | `MDF` | | [ROM:pc1403/extrom08.bin@4611] |
 
 `RND x`: 0 ≤ x < 1 gives 0 ≤ r < 1; integer x ≥ 1 gives an integer 1…x; non-integer x ≥ 1 gives 1…⌈x⌉
@@ -176,13 +192,13 @@ yet; its table has a per-letter index too (unverified that it works the same).
 
 | Item | Rule | Source |
 |---|---|---|
-| Main table | 97 entries at 446E–475E in bank 08, grouped by first letter (A…W); the byte F0 at 475F ends it. Entry: `[flags<<4 \| length] name token handler(hi lo)`, no bank byte | [ROM:pc1403/extrom08.bin@446E] |
+| Main table | 97 entries at 446E–475E in bank 08, grouped by first letter (A…W); the byte F0 at 475F ends it. Entry: `[flags<<4 \| length] name token handler(hi lo)`, no bank byte. Flags: b4 starts a letter group (in the record itself), b5/b6 are the program/direct permission of the record **before** it (read through the byte after that record's handler), b7 always set | [ROM:pc1403/extrom08.bin@446E] |
 | Second table | 17 entries at 485A–48E4, the same layout, F0 at 48E5. A program stores its tokens behind the prefix `EF` (`RENUM` = `EF A8`) | [ROM:pc1403/extrom08.bin@485A] [ROM:pc1403/extrom08.bin@6F9B] |
 | Indexes | per letter A–Z, a pointer to the first name character of the letter's first entry (00 00: no entry): main 435C, second 4760. Per token from 80, a pointer to the name: main 4390, second 4794 (used by `LIST`) | [ROM:pc1403/extrom08.bin@6E46] [ROM:pc1403/extrom08.bin@5A0B] |
-| Flag bit 4 (bit 0 of the high nibble) | set on the first entry of each letter group; the tokenizer stops scanning a letter at the next entry with this bit. Bits 5–7 are not read by the tokenizer, `LIST` or the statement dispatch, and do not follow the kind (`COS` E, `SIN` A); their meaning is open | [ROM:pc1403/extrom08.bin@6E91] [ROM:pc1403/extrom08.bin@6F80] |
+| Flag bits | b4 (bit 0 of the high nibble) is set on the first entry of each letter group; the tokenizer stops scanning a letter at the next entry with this bit. b5 and b6 **are** read, by the statement dispatch: after the handler address it reads the next record's length byte, so b5 (allowed in a program) and b6 (allowed as a direct command) of a record belong to the keyword before it; a missing permission is ERROR 1. That is why the nibble does not follow the kind (`COS` E, `SIN` A). Direct only and program only: see [Program structure](#program-structure) | [ROM:pc1403/extrom08.bin@6E90] [ROM:pc1403/extrom08.bin@66CB] [ROM:pc1403/extrom08.bin@66D3] [ROM:pc1403/extrom08.bin@67BE] |
 | Matching | the tokenizer looks up the first letter, then tries that letter's entries in table order: the main table first, the second table only when no main entry matches. A keyword is taken as soon as its whole name has matched, whatever follows (no longest match): `TOTAL` becomes `TO` + `TAL`. Spaces inside a keyword are skipped: `P R I N T` is `PRINT`, `AS N` is `ASN`. Lower case is compared as upper case | [ROM:pc1403/extrom08.bin@6E0E] [EMU:c1403-keyword-abbrev] |
 | Abbreviation | a dot takes the first entry (in that order) whose name starts with the letters typed so far. `D.` = `DIM`, `DE.` = `DEGREE` (not `DEG` or `DELETE`), `CO.` = `CONT`, `AS.` = `ASN`, `RE.` = `RETURN`, `REN.` = `RENUM`, `DEL.` = `DELETE`; letters without a main entry go to the second table: `K.` = `KILL`, `X.` = `XOR`. A word complete before the dot is stored as it is, and the dot stays (`PI.` lists as `PI .`) | [ROM:pc1403/extrom08.bin@6EF0] [EMU:c1403-keyword-abbrev] |
-| Dot as a character | the tokenizer's usual entry clears FF57 bit 6; while it is set, a dot is an ordinary character. The code around 699C sets it and enters the tokenizer at 6E1D; what it serves is open | [ROM:pc1403/extrom08.bin@6E0E] [ROM:pc1403/extrom08.bin@699C] |
+| Dot as a character | the tokenizer's usual entry clears FF57 bit 6; while it is set, a dot is an ordinary character (and a line is cut at 78 bytes). Only 699C sets it: the re-tokenizer of the PC-1425's BASIC/TEXT commands, which no keyword or jump reaches on the PC-1403, so a dot always abbreviates | [ROM:pc1403/extrom08.bin@6E0E] [ROM:pc1403/extrom08.bin@699C] [ROM:pc1403/extrom08.bin@6975] |
 | Statement or expression word | the statement dispatch takes main tokens 80–AF and `EF` tokens 80–A7 as expression words (functions, operators), the rest as statements. `TO`, `STEP`, `THEN`, `OUTPUT`, `APPEND`, `AS` have the handler 0D77: ERROR 1 when they start a statement | [ROM:pc1403/extrom08.bin@668B] [ROM:pc1403/extrom08.bin@66B4] [ROM:pc1403/introm.bin@0D77] |
 
 The emulator check typed every prefix of every keyword with a dot (194 lines: `10 A.`, `20 AR.` …) and read the lines
@@ -252,6 +268,9 @@ USING limits on the PC-1401: more than 16 mask columns in `PRINT x` is ERROR 7; 
 
 - `INKEY$` returns the last key pressed as a one-character string; ENTER, CL, SHIFT, DEF, the arrow keys (and on the
   PC-1403 the scientific function keys) return the empty string [S:OM-1401-EN p.166] [S:OM-1403-EN p.182].
+  PC-1403 ROM: INKEY$ scans the keys held down at that moment, once, without waiting or debouncing, and looks the key up
+  in the unshifted table whatever SHIFT or SML say; only a value 20–5F gives a character, anything else (no key,
+  control keys, function tokens) gives `""` [ROM:pc1403/extrom08.bin@5FFF]. So a key must be held while INKEY$ runs.
 - Right after a PRINT or PAUSE, INKEY$ reads the display instead of a key (PC-1401 manual) [S:OM-1401-EN p.166].
 - In a program started with `DEF`+key, the first INKEY$ may return the start key [S:OM-1403-EN p.182].
 - The manual's own loop uses `ASC A$=0` as the "no key" test [S:OM-1401-EN p.166].
@@ -285,7 +304,15 @@ with the cursor at the fault [S:OM-1401-EN p.178].
 
 PC-1403 RENUM adds: 1 = bad syntax or missing jump target; 3 = new number > 65279 or a line > 79 bytes; 4 = old line or
 target missing; 6 = not enough memory; 9 = not in PRO mode, order would change, computed target
-[S:OM-1403-EN p.201].
+[S:OM-1403-EN p.201]. The ROM differs in detail [ROM:pc1403/extrom08.bin@7933] [ROM:pc1403/extrom08.bin@7CF5]:
+
+| Code | RENUM cause (ROM) |
+|---|---|
+| 1 | syntax; `GOTO`, `GOSUB` or `THEN` without a target |
+| 3 | step 0 or above 65279; a computed new number above 65279; new-number digits + line bytes (with the CR) above 80 |
+| 4 | a typed new or old of 0 or above 65279 (not ERROR 3); old line or a jump target not in the block |
+| 6 | no room for the work table or the longer program |
+| 9 | not PRO mode; new not above the line before old; a computed target (`GOTO A`, `GOTO 10+A`); a statement after `THEN` that RENUM does not accept (`LOAD`, the `EF` statements, a variable: `THEN A=1`) |
 
 ## Memory use
 

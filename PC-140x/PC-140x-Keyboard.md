@@ -291,24 +291,34 @@ The matrix code indexes a 1-byte-per-key table; the interpreter acts on the resu
 | shifted | 42EC | 826E | SHIFT bit (303D / 603D bit 2) | [ROM:pc1403/extrom08.bin@4F95] [ROM:pc1401/cpu-1401.rom@1452] |
 | CAL mode | 4508 (bank 0B) | 81C4 | CAL mode | [ROM:pc1403/extrom0b.bin@480F] [ROM:pc1401/cpu-1401.rom@04FA] |
 
-Values below 20 in the unshifted tables are control functions (from the PC-1403 matrix, ROM tables above):
+Values below 20 in the PC-1403 tables are control functions (ROM tables above; the handlers in bank 08
+[ROM:pc1403/extrom08.bin@4F56] [ROM:pc1403/extrom08.bin@6043]):
 
 | Value | Key | Value | Key |
 |---|---|---|---|
 | 01 | no function | 10 | SHIFT |
-| 02 | C·CE | 11 | hyp |
-| 04 | ↑ | 12 | DEF |
-| 05 | ↓ | 15 | SML |
-| 07 | BRK | 1A | +/− |
-| 08 | BASIC | 1B | x→M |
-| 09 | CAL | 1C | RM |
-| 0D | ENTER | 1D | M+ |
-| 0E | ▶ | 1F | EXP |
+| 02 | C·CE (clear the line) | 11 | hyp |
+| 03 | CA (resets the BASIC work state, ROM 0984) | 12 | DEF |
+| 04 | ↑ | 13 | DRG (cycle DEG/RAD/GRAD) |
+| 05 | ↓ | 14 | KANA (Japanese units: katakana mark) |
+| 06 | SHIFT+ENTER, P↔NP: toggles the PRINT mark; it comes on only when a printer or serial device answers | 15 | SML |
+| 07 | BRK | 16 | SHIFT lock on/off (FF8B b0; matrix code 1A, a key this panel lacks) |
+| 08 | BASIC (RUN ↔ PRO) | 1A | +/− |
+| 09 | CAL | 1B | x→M |
+| 0B | INS | 1C | RM |
+| 0C | DEL | 1D | M+ |
+| 0D | ENTER | 1F | EXP |
+| 0E | ▶ | | |
 | 0F | ◀ | | |
+
+Codes 05–0D and 14–16 are ignored while an error is shown (FF55 b1) [ROM:pc1403/extrom08.bin@60D5]; the P↔NP handler is
+at 5A32 [ROM:pc1403/extrom08.bin@5A32].
 
 Values 80 and up are BASIC function tokens (e.g. 95 `SIN`, FC `√`) [S:LAUE-1403-SH p.106]. `INKEY$` scans once and
 looks the code up in the unshifted table [ROM:pc1403/extrom08.bin@6007] [ROM:pc1401/cpu-1401.rom@0D3B]; on the
-PC-1401 it returns an empty string unless the value is 20–5F [ROM:pc1401/cpu-1401.rom@0D55].
+PC-1401 it returns an empty string unless the value is 20–5F [ROM:pc1401/cpu-1401.rom@0D55]. The PC-1403 does the same:
+one scan of the keys held at that moment (no wait, no debounce), the unshifted table whatever SHIFT or SML say, and a
+character only for a value 20–5F; no key, control keys and function tokens give `""` [ROM:pc1403/extrom08.bin@5FFF].
 
 ### PC-1403 shifted characters
 

@@ -3,7 +3,7 @@
 Summary: PC-140x system variables, BASIC pointers, buffers, variable area, reserving machine-code space.
 Scope: PC-1401 (= EL-5500II), PC-1402, PC-1421 (= EL-5510), PC-1403, PC-1403H (= EL-5500III). Region overview in [PC-1401-Memory-Map.md](PC-1401-Memory-Map.md) and [PC-1403-Memory-Map.md](PC-1403-Memory-Map.md).
 Sources: FISCHEL-1401-SH, SCHULZE-1403-SPB, LAUE-1403-SH, HRAST-1403-NOTES, PC14XX-INTERNALS, POCKETTOOLS-EN, SHARPER-CLUBZEITSCHRIFT-02-1986, FFXX68-EXTROM09, ROM:pc1401, ROM:pc1403, ROM:pc1421
-Status: cited; ROM-verified: the small system RAM and the PC-1403 rows that cite the ROM disassembly's reviewed ranges (FF00–FF1F, FF40–FF57, FF71–FF8F, FF94–FFAA); entries marked "ROM" in the last column are also referenced by `LIDP` in the ROM dumps (the meaning is from the book unless stated).
+Status: cited; ROM-verified: the small system RAM and the PC-1403 rows that cite the ROM disassembly's reviewed ranges (FF00–FF1F, FF2C–FF3A, FF40–FF65, FF71–FF8F, FF94–FFAA, FFAC–FFBF, internal RAM 35/36); entries marked "ROM" in the last column are also referenced by `LIDP` in the ROM dumps (the meaning is from the book unless stated).
 
 Pointers are 2 bytes, **low byte first** [S:FISCHEL-1401-SH p.47] [S:SCHULZE-1403-SPB p.206]. Fischel's authors
 give decimal addresses; they are converted here. "ROM" in a source column means the address appears as an `LIDP`
@@ -114,7 +114,7 @@ two FF markers, the array chain ending at FB0F) and installed. Any failure ends 
 | FC40 | 12 | result of the matrix determinant operation (unverified) | [S:PC14XX-INTERNALS] |
 | FC50 | 176 | "probably for disk operations" (unverified) | [S:PC14XX-INTERNALS] |
 | FD60 | 24 | display buffer: character codes of the 24 positions shown (Schulze: FD60–FD78) | [S:SCHULZE-1403-SPB p.205] [S:PC14XX-INTERNALS] ROM |
-| FE06 | 5 × 18 | FOR stack, loops 1–5 at FE06, FE18, FE2A, FE3C, FE4E; each: loop-variable address − 1 (2), end value (7), STEP (7), address − 1 of the statement after the FOR (2) | [S:SCHULZE-1403-SPB p.205-206] [S:HRAST-1403-NOTES p.12] |
+| FE06 | 5 × 18 | FOR stack, loops 1–5 at FE06, FE18, FE2A, FE3C, FE4E; each: +0 loop-variable address − 1 (2, low first), +2 end value (7: float bytes 0–6, the guard byte dropped), +9 STEP (7; 1 without STEP), +16 address of the byte before the statement after the FOR (2, low first: the `:`, the next line's length byte or the CR) | [S:SCHULZE-1403-SPB p.205-206] [S:HRAST-1403-NOTES p.12] [ROM:pc1403/extrom08.bin@70ED] |
 | FE60 | 78–80 | string buffer: strings, PRINT and USING format (Schulze FE60–FEAD, PC14XX FE60–FEAF) | [S:SCHULZE-1403-SPB p.206] [S:PC14XX-INTERNALS] |
 | FEB0 | 80 | input/output buffer: every key typed; the interpreter reads direct commands from here | [S:SCHULZE-1403-SPB p.206] [S:HRAST-1403-NOTES p.12] [ROM:pc1403/introm.bin@03A2] |
 | FF00 | 1 | flags: b0 (meaning unknown, see [Open-Questions.md](../Open-Questions.md#pc-1403-ff00-bit-0)) makes CSAVE M, CLOAD, CLOAD M and RUN give ERROR 1 (CLEAR in a program too), CE-140F LOAD and SAVE do nothing, MEM_PACK_OFF refuse (error 9) and the power-on check short; b1/b2 = 16 KB / 8 KB packed image; b4 set at every cold start; b6 INPUT# running | [ROM:pc1403/extrom0a.bin@4190] [ROM:pc1403/extrom0a.bin@5734] [ROM:pc1403/extrom0a.bin@4705] [ROM:pc1403/extrom0a.bin@4221] [ROM:pc1403/extrom0a.bin@5E96] |
@@ -125,7 +125,7 @@ two FF markers, the array chain ending at FB0F) and installed. Any failure ends 
 | FF09 | 8 | password: FF09 = F5, FF0A–FF10 up to 7 characters (00-terminated) | [S:SCHULZE-1403-SPB p.207] [S:LAUE-1403-SH p.26] |
 | FF11 | 1 | state of the variable area at power-on: 01 valid (ALL RESET sets it), 00 clear the variables, other values below 80 move the variable area (FF1C), 80 or more: `MEMORY ALL CLEAR O.K.?` (Hrast: 128 = prompt pending) | [S:HRAST-1403-NOTES p.12] [ROM:pc1403/extrom0a.bin@41D2] [ROM:pc1403/extrom0a.bin@432F] [ROM:pc1403/extrom0a.bin@4435] |
 | FF12 | 1 | flags: b3 PRINT=LPRINT (Schulze: 8 on, 0 off); b2 output goes to the printer; b0 set: a failed 11-pin select is not reported; b7 the program has merged blocks (FF05 above the start) | [S:SCHULZE-1403-SPB p.207] [S:HRAST-1403-NOTES p.12] [ROM:pc1403/extrom09.bin@4D3A] [ROM:pc1403/extrom09.bin@494E] [ROM:pc1403/extrom0a.bin@6312] [ROM:pc1403/extrom0a.bin@11F1] |
-| FF13 | 1 | flags: b2 set = `WAIT` without argument, PRINT stops until ENTER (also set by RUN); `WAIT n` clears it and stores n in FF47; b3 the A() extension beyond Z exists; b6, b7 cleared with the arrays; b5 set by the evaluator entry 0B28 (meaning not traced). Hrast: bit value 4 = WAIT (Schulze p.207 reads 2 as "off", 6 as "on") | [S:HRAST-1403-NOTES p.12] [ROM:pc1403/extrom09.bin@5ADD] [ROM:pc1403/extrom0a.bin@472F] [ROM:pc1403/extrom0a.bin@5356] [ROM:pc1403/introm.bin@0B28] |
+| FF13 | 1 | flags: b2 set = `WAIT` without argument, PRINT stops until ENTER (also set by RUN); `WAIT n` clears it and stores n in FF47; b1 the next READ must search for a DATA statement first (set by RESTORE and at the start); b3 the A() extension beyond Z exists; b4 floatX holds a pending HEX result, turned back into its value (CHK_FF13B4 → DECI) as soon as it is used; b6, b7 cleared with the arrays; b5 set by the evaluator entry 0B28 (meaning not traced). Hrast: bit value 4 = WAIT (Schulze p.207 reads 2 as "off", 6 as "on") | [S:HRAST-1403-NOTES p.12] [ROM:pc1403/extrom09.bin@5ADD] [ROM:pc1403/extrom0a.bin@472F] [ROM:pc1403/extrom0a.bin@5356] [ROM:pc1403/introm.bin@0B28] [ROM:pc1403/extrom08.bin@740D] [ROM:pc1403/extrom08.bin@7392] [ROM:pc1403/extrom08.bin@4A4D] |
 | FF14 | 1 | password protection active when bit 5 (32) is set | [S:SCHULZE-1403-SPB p.208] [S:LAUE-1403-SH p.26-27] ROM |
 | FF15 | 1 | power-on check flags: 10 after ALL RESET; b4 clear = pointers of a packed image still A0 pages low; b5, b6 or b7 set = prompt | [ROM:pc1403/extrom0a.bin@41D9] [ROM:pc1403/extrom0a.bin@4192] [ROM:pc1403/extrom0a.bin@432F] |
 | FF16 | 1 | mode: 0 BASIC, 64 TEXT (b6), 128 Japanese printer mode (b7; with 303C bit 0, codes A0–DF show katakana); every start drives OUT5 high, then clears b7 when IA8 follows it and sets b7 when IA8 stays low (0F3B, called from the common end of every cold start, is the only writer of b7). A PC-1403H (export) reads `PEEK &FF16` = 00 after power-on: the OUT5–IA8 link is present there, and b7 is set only on units without it | [S:SCHULZE-1403-SPB p.208] [S:HRAST-1403-NOTES p.12] [HW:2026-12-01 PC-1403H] [ROM:pc1403/introm.bin@0F3B] [ROM:pc1403/extrom0a.bin@4138] [ROM:pc1403/extrom0a.bin@4A9C] [ROM:pc1403/extrom09.bin@4B90] |
@@ -134,11 +134,16 @@ two FF markers, the array chain ending at FB0F) and installed. Any failure ends 
 | FF1E | 1 | power-off marker: its copy must read A5 or 5A at power-on (5A also keeps the RND seed); cleared at start (Hrast: saved stack pointer R) | [S:HRAST-1403-NOTES p.12] [ROM:pc1403/extrom0a.bin@4198] [ROM:pc1403/extrom0a.bin@4131] |
 | FF1F | 1 | RAM-size code from the probe: 01, 02, 04, 08, 10 = 2, 4, 8, 16, 32 KB; converted to the RAM base F8/F0/E0/C0/80 | [ROM:pc1403/extrom0a.bin@4507] [ROM:pc1403/introm.bin@1173] |
 | FF2C | 2 | RESTORE/READ pointer | [S:SCHULZE-1403-SPB p.208] ROM |
-| FF2E | 2 | address − 1 of the last used fixed variable | [S:SCHULZE-1403-SPB p.208] [S:HRAST-1403-NOTES p.12] ROM |
-| FF30 | 1 | type of that variable: 0 string, 136 numeric | [S:SCHULZE-1403-SPB p.208] |
+| FF2E | 2 | address − 1 of the data of the last variable assigned by LET, READ or an implicit assignment (Schulze: the last used fixed variable; the ROM notes any variable) | [S:SCHULZE-1403-SPB p.208] [S:HRAST-1403-NOTES p.12] [ROM:pc1403/extrom08.bin@64A1] |
+| FF30 | 1 | kind of that variable: 88 (136) number, 00 fixed string (A$–Z$, A$(n): F5 + 7 characters), else the element size of a two-letter or array string | [S:SCHULZE-1403-SPB p.208] [ROM:pc1403/extrom08.bin@64A1] |
 | FF31 | 2 | address − 1 of the variable last read by INPUT or AREAD | [S:SCHULZE-1403-SPB p.208] [S:HRAST-1403-NOTES p.12] ROM |
-| FF35 | 1 | FOR level: 6, 24, 42, 60, 78, 96 = 0…5 | [S:SCHULZE-1403-SPB p.209] [S:HRAST-1403-NOTES p.12] ROM |
-| FF36 | 1 | GOSUB level: 172 = 1, 174 = 2, … 192 = 10 (Schulze) | [S:SCHULZE-1403-SPB p.209] ROM |
+| FF33 | 1 | room of the string variable a pending INPUT or AREAD fills (0 = fixed variable, F5 + 7 characters) | [ROM:pc1403/extrom08.bin@651C] |
+| FF34 | 1 | low byte (page FE) of the start of the text in the input buffer: the start of the line being tokenized, or the end of the INPUT prompt where the entry begins | [ROM:pc1403/extrom08.bin@6E0E] [ROM:pc1403/extrom08.bin@5A4E] [ROM:pc1403/extrom08.bin@651C] |
+| FF35 | 1 | FOR level: 6, 24, 42, 60, 78, 96 = 0…5; low byte of the pointer FE06 + 12h·n (06 empty, 60 full). Every FOR takes a new level, also for a variable with an open loop | [S:SCHULZE-1403-SPB p.209] [S:HRAST-1403-NOTES p.12] [ROM:pc1403/extrom08.bin@70ED] |
+| FF36 | 1 | GOSUB level: low byte of the pointer FFAC + 2·n: AC (172) = empty (RETURN gives ERROR 5), AE = 1 … C0 (192) = 10 levels, full. Schulze's "172 = 1" is one off | [S:SCHULZE-1403-SPB p.209] [ROM:pc1403/extrom08.bin@7338] [ROM:pc1403/extrom08.bin@70AE] |
+| FF37 | 1 | evaluator value-stack pointer, low byte in page FD: C0 empty, 8 slots of 8 bytes (FDC0–FDFF) | [ROM:pc1403/extrom08.bin@5BF3] [ROM:pc1403/extrom08.bin@48E6] |
+| FF38 | 1 | evaluator operator-stack pointer, low byte in page 30: 40 empty (3040–304F). Codes on that stack: 2B + 2D − 2A * 2F / 5E ^ 83 ROT, 3C < 3D = 3E > 61 >= 62 <= 63 <>, 64/65 unary + −, A1 AND, A2 OR, 21 XOR (token EF A1), function tokens, 00–03 EOF DSKF LOF LOC; binding classes, tightest first: 01 MDF REC POL DECI HEX, 02 other functions, 03 ^ ROT (right to left), 04 signs, 05 * /, 06 + −, 07 relations, 08 AND OR XOR, 09 `)` `,`, 0A `(` | [ROM:pc1403/extrom08.bin@5BF3] [ROM:pc1403/extrom08.bin@48E6] [ROM:pc1403/extrom08.bin@5F24] |
+| FF3A | 1 | argument count of the function being evaluated (commas + 1; 01 at the start) | [ROM:pc1403/extrom08.bin@5BF3] [ROM:pc1403/extrom08.bin@5DEE] |
 | FF3B | 1 | character code of the last DEF key used | [S:SCHULZE-1403-SPB p.209] |
 | FF40 | 1 | USING: b3 = `^` in the mask (E notation) | [ROM:pc1403/extrom09.bin@52C4] |
 | FF41 | 1 | USING: integer columns, the sign included (at most 11; 2 with `^`). Schulze: digits before the point | [S:SCHULZE-1403-SPB p.209] [ROM:pc1403/extrom09.bin@52C4] |
@@ -152,12 +157,16 @@ two FF markers, the array chain ending at FB0F) and installed. Any failure ends 
 | FF52 | 1 | shift register of the byte being sent on the 11-pin port: select code, CE-126P data byte, CE-140F byte (Schulze p.209 reads it as "printer: 0 on, 15 off") | [ROM:pc1403/extrom09.bin@4A13] [ROM:pc1403/extrom0a.bin@6317] [ROM:pc1403/extrom0a.bin@659C] [ROM:pc1403/extrom0a.bin@667A] |
 | FF53 | 1 | column (00–4F) in the input buffer while a PRINT/LPRINT line is built | [ROM:pc1403/extrom09.bin@4F3D] |
 | FF54 | 1 | key flags: b0 key held, b1 auto-repeat allowed, b2 blink the cursor, b3 no repeat (the release is reported to bank 08), b4 the cursor block is shown (blink phase) | [ROM:pc1403/introm.bin@149A] [ROM:pc1403/introm.bin@14BF] [ROM:pc1403/extrom09.bin@450E] |
-| FF57 | 1 | peripheral flags: b0 cut instead of round, once (the rounding routine 033C clears it; bank 08 sets it at 5302 and 5604); b2 CE-126P ready (select 0F answered, then select 20 and data byte 0F sent); b3 a serial device answered; b4 the serial device reports its port open; b5 serial device error (ERROR 8) | [ROM:pc1403/introm.bin@033C] [ROM:pc1403/extrom08.bin@5302] [ROM:pc1403/extrom08.bin@5604] [ROM:pc1403/extrom09.bin@4B43] [ROM:pc1403/extrom09.bin@4BA8] |
+| FF55 | 1 | input-line state: b0 a result is shown; b1 an error is shown (most keys ignored; probable); b2 a program line is in the input buffer for editing (after ↑/↓, BREAK or an error); b5 a line is being edited or an entry typed (cursor on); b6 the line is not a plain number (a function key then does not apply to it at once) | [ROM:pc1403/extrom08.bin@6043] [ROM:pc1403/extrom08.bin@6161] [ROM:pc1403/extrom08.bin@5B7E] [ROM:pc1403/extrom08.bin@5B14] [ROM:pc1403/extrom08.bin@65CD] |
+| FF57 | 1 | peripheral flags: b0 cut instead of round, once (the rounding routine 033C clears it; bank 08 sets it at 5302 and 5604); b2 CE-126P ready (select 0F answered, then select 20 and data byte 0F sent); b3 a serial device answered; b4 the serial device reports its port open; b5 serial device error (ERROR 8); b6 conversion mode of the tokenizer (`.` no abbreviation, lines cut at 78 bytes), set only by the PC-1425 re-tokenizer at 699C, which nothing reaches on the PC-1403 | [ROM:pc1403/introm.bin@033C] [ROM:pc1403/extrom08.bin@5302] [ROM:pc1403/extrom08.bin@5604] [ROM:pc1403/extrom09.bin@4B43] [ROM:pc1403/extrom09.bin@4BA8] [ROM:pc1403/extrom08.bin@699C] |
+| FF58 | 2 | program pointer at the end of the last finished statement; ERROR and BREAK messages take the line number from it, ↑/↓ put the cursor there | [ROM:pc1403/extrom08.bin@66ED] [ROM:pc1403/extrom08.bin@5B7E] |
 | FF5E | 1 | key code stored by `CALL &14BF` / `CALL &149A` | [S:SCHULZE-1403-SPB p.209] [S:SCHULZE-1403-SPB p.214] ROM |
+| FF65 | 2 | where a halted program stopped (BREAK, STOP, BRK key, single step, TRON); CONT and ↓ continue from it | [ROM:pc1403/extrom08.bin@6598] [ROM:pc1403/extrom08.bin@6658] |
 | FF69 | 2 | cursor position at ERROR | [S:SCHULZE-1403-SPB p.209] |
 | FF6C | 2 | pointer to the end of the display string (secondary source) | [S:FFXX68-EXTROM09] ROM |
 | FF71 | 1 | P only, kept there by the far call on the way in and on the way back (the bank is on the bank stack) | [ROM:pc1403/introm.bin@1D84] |
 | FF72 | 2 | pointer of the far-call bank stack (address of its last byte); FF73 when empty. Frames of 3 bytes from FF74 up: the old 3C00 value, then the caller's return address. Only 7 frames fit (FF74–FF88): an 8th ends on the flag byte FF8B, a 9th overwrites the jump at FF8C; nothing checks the depth | [ROM:pc1403/extrom0a.bin@4201] [ROM:pc1403/introm.bin@1D84] |
+| FF8B | 1 | b0 SHIFT lock (control value 16); b1 the logarithm is multiplied by the power's exponent (operator `^`, 575B); b2 a RENUM scan is running (errors then show as ERROR n IN line) | [ROM:pc1403/extrom08.bin@4F56] [ROM:pc1403/extrom08.bin@575B] [ROM:pc1403/extrom08.bin@7ED4] [ROM:pc1403/extrom08.bin@694F] |
 | FF8C | 3 | jump `JP 40jj` (79 40 jj) that the far call builds and `CALL`s to enter the bank | [ROM:pc1403/introm.bin@1D84] [ROM:pc1403/introm.bin@1E2A] |
 | FF8F | 1 | target bank of the far call (written by the bank-specific entries; AND 0F goes to 3C00) | [ROM:pc1403/introm.bin@1D4C] [ROM:pc1403/introm.bin@1DAD] |
 | FF94 | 1 | scratch flags of the 11-pin and CE-140F code: b0 = select needs an answer (code 0F), and per command string / array mode, LFILES; b1 MERGE or whole array; b2 CHAIN; b5, b6 status or checksum byte being received, b6 also no drive; b7 a name of only "d:" | [ROM:pc1403/extrom09.bin@4A72] [ROM:pc1403/extrom0a.bin@6707] [ROM:pc1403/extrom0a.bin@6E41] [ROM:pc1403/extrom0a.bin@77A7] |
@@ -174,7 +183,7 @@ two FF markers, the array chain ending at FB0F) and installed. Any failure ends 
 | FFA2 | 1 | serial transfer flags: b7 a 00 byte ends the text (string), b6 receive (LOAD, INPUT #1; else send), b3 first line | [ROM:pc1403/extrom0a.bin@4A8E] [ROM:pc1403/extrom0a.bin@4CD4] [ROM:pc1403/extrom0a.bin@4DF3] |
 | FFA3 | 1 | low byte of the start of the current LPRINT item in the buffer; FFA4: low byte of its end | [ROM:pc1403/extrom09.bin@4F55] [ROM:pc1403/extrom09.bin@5AD0] |
 | FFA7 | 4 | bytes still arriving after RR went off, FF after them | [ROM:pc1403/extrom0a.bin@4E37] [ROM:pc1403/extrom0a.bin@5494] |
-| FFAC | 20 | GOSUB return addresses 1–10 | [S:SCHULZE-1403-SPB p.210] |
+| FFAC | 20 | GOSUB return addresses 1–10: 2 bytes each, the address before the statement after the GOSUB | [S:SCHULZE-1403-SPB p.210] [ROM:pc1403/extrom08.bin@7338] |
 | FFE8 | 8 | calculator memory M | [S:SCHULZE-1403-SPB p.210] [S:HRAST-1403-NOTES p.12] [ROM:pc1403/introm.bin@040A] |
 | FFF0 | 8 | last calculation | [S:HRAST-1403-NOTES p.12] |
 | FFF8 | 8 | last value computed or assigned ("answer") | [S:SCHULZE-1403-SPB p.210] [S:HRAST-1403-NOTES p.12] [ROM:pc1403/introm.bin@1218] |
@@ -182,8 +191,8 @@ two FF markers, the array chain ending at FB0F) and installed. Any failure ends 
 - Schulze writes the 2-byte entries as e.g. "65285-65286 &FF04-&FF05" for the MERGE pointer and "&FE0E-&FE15" for the
   STEP value; his decimal figures (FF05–FF06, FE0F–FE15) are taken here [S:SCHULZE-1403-SPB p.205-206].
 - The FOR level byte is the low byte of a pointer into the FOR stack (FE06 + 18·n), as on the PC-1401 (derived).
-  For GOSUB the PC-1401 pattern (68 + 2·n, stack at 6068) would give AC + 2·n for a stack at FFAC, i.e. 172 = 0 levels;
-  Schulze writes 172 = 1 (open question).
+  For GOSUB the ROM confirms the PC-1401 pattern: AC + 2·n for the stack at FFAC, so 172 = 0 levels and 192 = 10
+  (Schulze writes 172 = 1) [ROM:pc1403/extrom08.bin@7338].
 - Display memory, status bits and the bank-switch scratch at 3000–30BF are in
   [PC-1403-Memory-Map.md](PC-1403-Memory-Map.md#display-ram-and-scratch-3000-30bf).
 
@@ -220,5 +229,8 @@ No catalogued source documents how these ROMs use 30–3F; the CPU page only say
 | PC-1403: an orderly power-off leaves A5 in (20–27); the cold start keeps its findings in (30): b0 marker missing, b1 key held at power-on, b4 RND seed kept | [ROM:pc1403/extrom0a.bin@4159] |
 | When BASIC `CALL`s machine code, X (04, 05) holds the interpreter's current position in the program | [S:SCHULZE-1403-SPB p.258] |
 | The BCD operation registers 10–2F are the numeric work area (used by the PC-1403 maths entry points) | [S:FFXX68-EXTROM08] |
+| PC-1403 (35), the program state: b0 halted at FF65 (BREAK, STOP, BRK key, step, TRON; CONT or ↓ resumes), b1/b2 INPUT waits for a number/string, b3 PRINT waits for ENTER, b4 a program is active (running or halted), b5 BREAK requested | [ROM:pc1403/extrom08.bin@6658] |
+| PC-1403 (36), the statement loop: b0 single step, b1 direct command, b2 TRON, b3 jump pending (continue at (3A-3B)), b4 start at (3A-3B), b5 END done, b6 THEN, b7 ON … GOTO | [ROM:pc1403/extrom08.bin@6658] |
+| PC-1403 statement loop: (3A-3B) where the loop continues, (3C-3D) the current line number (high byte first), (38-39) the text pointer | [ROM:pc1403/extrom08.bin@6658] [ROM:pc1403/extrom08.bin@6FB6] |
 
 Mapping the individual bytes is ROM work for a later phase.

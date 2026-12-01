@@ -2,7 +2,7 @@
 
 Summary: Memory map of the PC-1403/1403H: gate array 3800-3FFF, ROM banks, RAM placement.
 Scope: PC-1403, PC-1403H, EL-5500III (not PC-1401/1402/1421: see [PC-1401-Memory-Map.md](PC-1401-Memory-Map.md)). System variables in detail: [PC-140x-System-RAM.md](PC-140x-System-RAM.md).
-Sources: SCHULZE-1403-SPB (incl. the reprinted Sharp service-manual pages 273–277), LAUE-1403-SH, CT-1987-10, PC14XX-INTERNALS, HRAST-1403-NOTES, POCKETTOOLS-EN, FFXX68-INTROM, ROM:pc1403/introm.bin, ROM:pc1403/extrom08.bin … extrom0b.bin
+Sources: SCHULZE-1403-SPB (incl. the reprinted Sharp service-manual pages 273–277), LAUE-1403-SH, CT-1987-10, PC14XX-INTERNALS, HRAST-1403-NOTES, POCKETTOOLS-EN, FFXX68-INTROM, ROM:pc1403/introm.bin, ROM:pc1403/extrom08.bin … extrom0b.bin, ROM:pc1425/b1-1425.bin
 Status: cited; region boundaries, bank latch use, RAM probe and RAM placement ROM-verified; gate-array read-back behaviour and mirrors outside RAM only partly verified.
 
 ## 64 KB map
@@ -32,6 +32,7 @@ row (3E00) show it is 3C00–3DFF [S:SCHULZE-1403-SPB p.212].
 |---|---|---|---|
 | 3000 | 307B | LCD columns of the 24 characters, in a non-linear block order (positions 1–6 at 3000–301D, 7–9 at 302D–303B, 10–12 at 301E–302C, 13–15 at 305E–306C, 16–18 at 306D–307B, 19–24 at 3040–305D, the last three groups right-to-left) | [S:PC14XX-INTERNALS] [S:LAUE-1403-SH p.28] |
 | 303C, 303D, 307C | | status segments (303C: SML, STAT, MATRIX, kana…; 303D: BUSY, DEF, SHIFT, HYP, PRO, RUN, CAL; 307C: E, M, (), RAD, G, DE, PRINT) | [S:LAUE-1403-SH p.31-32] [S:PC14XX-INTERNALS] |
+| 307F | | operator or function code being applied (bank 08: the power routine tells `ROT` from `^` by b0, the hyperbolic core keeps its token here) | [ROM:pc1403/extrom08.bin@4A09] [ROM:pc1403/extrom08.bin@5546] |
 | 3080 | 309F | 8-byte BCD scratch registers of the CPU ROM (3080, 3088, 3090) | [ROM:pc1403/introm.bin@03F6] [ROM:pc1403/introm.bin@0414] |
 | 3098 | 309F | RND seed | [S:HRAST-1403-NOTES p.12] [S:PC14XX-INTERNALS] [ROM:pc1403/introm.bin@0605] |
 | 30B9 | | temporary byte of the bank-switch code | [ROM:pc1403/introm.bin@1D48] |
@@ -71,7 +72,7 @@ numbers them "Bank 1–4" and found by experiment that only the low two bits mat
 
 | Latch | Dump | Schulze | Known content | Source |
 |---|---|---|---|---|
-| 08 | `extrom08.bin` | Bank 1 | BASIC interpreter and most statement entry points; keyword table 446E–475F (length, name, token, handler high/low; F0 ends it) with a per-letter index at 435C and a per-token index at 4390; keyword table for the `EF`-prefixed tokens 485A–48E5, indexes at 4760 and 4794 (see [PC-140x-BASIC.md](PC-140x-BASIC.md#keyword-tables-and-abbreviations-pc-1403)); error text `BREAK IN ERROR` at 5AAA | [S:SCHULZE-1403-SPB p.189-197] [ROM:pc1403/extrom08.bin@446E] [ROM:pc1403/extrom08.bin@485A] [ROM:pc1403/extrom08.bin@5AAA] |
+| 08 | `extrom08.bin` | Bank 1 | BASIC interpreter and most statement entry points; keyword table 446E–475F (length, name, token, handler high/low; F0 ends it) with a per-letter index at 435C and a per-token index at 4390; keyword table for the `EF`-prefixed tokens 485A–48E5, indexes at 4760 and 4794 (see [PC-140x-BASIC.md](PC-140x-BASIC.md#keyword-tables-and-abbreviations-pc-1403)); error text `BREAK IN ERROR` at 5AAA. No 55 marker: 7FFE–7FFF = FF FF (the cold start does not check this bank). DELETE and RENUM (77C6–7EE3) are the PC-1425's bank-09 code 5C96–63B3 moved up by 1B30 (addresses relocated); 6975 and 69FA are the PC-1425's BASIC and TEXT commands, relocated and unreachable (no keyword or jump leads there) | [S:SCHULZE-1403-SPB p.189-197] [ROM:pc1403/extrom08.bin@446E] [ROM:pc1403/extrom08.bin@485A] [ROM:pc1403/extrom08.bin@5AAA] [ROM:pc1403/extrom08.bin@7FFE] [ROM:pc1403/extrom08.bin@77C6] [ROM:pc1403/extrom08.bin@7933] [ROM:pc1425/b1-1425.bin@5C96] [ROM:pc1403/extrom08.bin@6975] [ROM:pc1403/extrom08.bin@69FA] |
 | 09 | `extrom09.bin` | Bank 2 | character generator 4105–4460 (5 bytes per character from `!`), matrix-mode symbols 4461–4488; string-to-LCD routine 4587; version bytes 7FFE = 55, 7FFF = 03 | [S:SCHULZE-1403-SPB p.198-199] [S:PC14XX-INTERNALS] [ROM:pc1403/extrom09.bin@4105] [ROM:pc1403/extrom09.bin@7FFE] |
 | 0A | `extrom0a.bin` | Bank 3 | cold-start code (the CPU ROM jumps to 4000 here), RAM-size detection 4507, `MEMORY ALL CLEAR O.K.?` in display order at 468F, ALL RESET without the prompt at 4262 | [S:SCHULZE-1403-SPB p.199-200] [S:SCHULZE-1403-SPB p.204] [ROM:pc1403/extrom0a.bin@4507] [ROM:pc1403/extrom0a.bin@468F] |
 | 0B | `extrom0b.bin` | Bank 4 | matrix mode: texts from 62A7 (`*inv`, `IMPOSS…`), presumably the matrix code; version bytes 7FFE = 55, 7FFF = 03 | [S:SCHULZE-1403-SPB p.201-202] [ROM:pc1403/extrom0b.bin@62A7] [ROM:pc1403/extrom0b.bin@7FFE] |

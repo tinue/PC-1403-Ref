@@ -118,10 +118,6 @@ Schulze lists system RAM at A000 for a 24 KB machine [S:SCHULZE-1403-SPB p.204];
 The probe is now read: five sizes only, the lowest block that returns its own test pattern is the base, and its code goes to FF1F [ROM:pc1403/extrom0a.bin@4507] [ROM:pc1403/extrom0a.bin@41D6]. A 24 KB machine would be taken as 16 KB (base C000) unless 8000 answers as real RAM; what Schulze's A000 figure rests on is open.
 *Test:* EMU with 24 KB at A000–FFFF; DOC: Schulze's source for A000.
 
-### PC-1403 GOSUB level byte FF36
-PC-1401: level byte 104 (0 levels) … 124 (10), low byte of a pointer into the 6068 stack [S:FISCHEL-1401-SH p.79-80]. PC-1403: Schulze gives 172 = 1 … 192 = 10, return addresses FFAC–FFBF [S:SCHULZE-1403-SPB p.209-210]; by the PC-1401 pattern 172 (AC) would mean 0 levels.
-*Test:* HW/EMU: `PEEK &FF36` with no GOSUB and inside one.
-
 ### WAIT flag value
 Settled for the PC-1403: FF13 b2 set = `WAIT` without argument (PRINT waits for ENTER, also after RUN), clear = `WAIT n` with n in FF47 [ROM:pc1403/extrom09.bin@5ADD] [ROM:pc1403/extrom0a.bin@472F]; Hrast's "bit value 4 = WAIT" [S:HRAST-1403-NOTES p.12] agrees, Schulze's "2 off, 6 on" [S:SCHULZE-1403-SPB p.207] names the states the other way round. Open for the PC-1401 46D8: 2 = WAIT on, 6 = off [S:FISCHEL-1401-SH p.78], which would match if "WAIT on" means `WAIT n`.
 *Test:* ROM: the PC-1401 WAIT handler; HW: PEEK 18136 after `WAIT` and after `WAIT 0`.
@@ -144,14 +140,20 @@ Schulze calls the factory 32 KB PC-1403 the "1404"; the reprinted service manual
 Schulze: EXT1–4 readable at 3A00 b0–3 [S:SCHULZE-1403-SPB p.183]; the service manual draws them as outputs only [S:SCHULZE-1403-SPB p.277]. The pin-to-EXT pairing in the overview is read off the drawing order [S:SCHULZE-1403-SPB p.274] (unverified).
 *Test:* HW: write 0–F to 3A00, read back, measure pins 5, 8, 10, 11.
 
-### PC-1403 keyword-table flags and bank byte
-The high nibble of an entry's length byte: bit 4 marks the first entry of a letter group [ROM:pc1403/extrom08.bin@6E91];
-bits 5–7 are not read by the tokenizer, `LIST` or the statement dispatch [ROM:pc1403/extrom08.bin@6E0E]
-[ROM:pc1403/extrom08.bin@5A0B] [ROM:pc1403/extrom08.bin@668B], and they do not follow the kind. Schulze gives each
-entry a bank-code byte [S:SCHULZE-1403-SPB p.187]; the bank-08 tables have none [ROM:pc1403/extrom08.bin@446E]. Also
-open: what sets FF57 bit 6 (a dot is then no abbreviation) around [ROM:pc1403/extrom08.bin@699C].
-*Test:* ROM: search all banks for reads of the length byte that keep the high nibble; trace the code before 699C.
-EMU: watch FF57 while typing, loading and merging.
+### PC-1403 keyword-table bank byte
+Settled for the flags: bit 4 of the high nibble marks the first entry of a letter group [ROM:pc1403/extrom08.bin@6E90];
+bits 5 and 6 are read by the statement dispatch as the program/direct permission of the entry before
+[ROM:pc1403/extrom08.bin@66CB] [ROM:pc1403/extrom08.bin@66D3] [ROM:pc1403/extrom08.bin@67BE]; FF57 bit 6 is set
+only by the unreachable PC-1425 re-tokenizer [ROM:pc1403/extrom08.bin@699C]. Still open: Schulze gives each entry a
+bank-code byte [S:SCHULZE-1403-SPB p.187]; the bank-08 tables have none [ROM:pc1403/extrom08.bin@446E].
+*Test:* DOC: which model's tables Schulze's description fits (compare the PC-1425 and PC-1460 keyword tables).
+
+### PC-1403 GOTO/RETURN followed by ':'
+The ROM requires the CR right after the target of `GOTO`, `ON … GOTO` and after `RETURN` in a running program, else
+ERROR 1 [ROM:pc1403/extrom08.bin@7321]; the manuals show no such rule. Also from the ROM, untested: `ON` with k out of
+range continues after the statement [ROM:pc1403/extrom08.bin@7298]; `TRON` stops per line, not per statement
+[ROM:pc1403/extrom08.bin@7470]; `RESTORE n` needs line n and reads from it [ROM:pc1403/extrom08.bin@740D].
+*Test:* HW: `10 GOTO 30:END` / `30 PRINT 1` → RUN; `10 GOSUB 30:END` / `30 RETURN:END`; `ON 5 GOTO 10,20:PRINT "X"`.
 
 ### CE-140F select code 45
 At every cold start, before MEM_PACK_OFF powers down and on the internal ROM's power-off path, the PC-1403 closes the
