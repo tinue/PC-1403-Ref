@@ -351,7 +351,8 @@ The on-disk format is the CE-1600F's: the PC-1600's 64 KB floppy layout, media I
 48 directory entries in sectors 3–5, data from sector 6; PC-1600-Ref `Storage/PC-1600-Filesystem.md` §5). The CE-140F's
 published figures match it: 16 tracks × 8 sectors × 512 bytes per side, 62 464 bytes in 122 units of 512, 48 files
 per side [S:CE-140F-OPERATION-MANUAL-EN-DE-FR p.37] [S:CE-140F-OPERATION-MANUAL-EN-DE-FR p.33]; and a user reported in
-December 2026 that a disk written in a CE-1600F reads in a CE-140F. The sector layout itself is not covered here.
+December 2026 that disks go both ways: a disk written in a CE-1600F reads in a CE-140F and one written in a CE-140F
+reads in a CE-1600F, so the CE-140F writes this layout itself. The sector details are not covered here.
 
 ## Remote relay
 

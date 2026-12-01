@@ -110,7 +110,7 @@ two FF markers, the array chain ending at FB0F) and installed. Any failure ends 
 | Address | Size | Meaning | Source |
 |---|---|---|---|
 | FB10 | 208 | fixed variables Z…A | [S:SCHULZE-1403-SPB p.205] [S:LAUE-1403-SH p.17] ROM |
-| FC00 | 2 | ROM version bytes written by `CALL &1FD0` (FC00 from bank 09, FC01 from bank 0B; 1 = 0223, 2 = 0229, 3 = 0233) | [S:SCHULZE-1403-SPB p.205] [ROM:pc1403/introm.bin@1FD0] |
+| FC00 | 2 | ROM version bytes written by `CALL &1FD0` (FC00 from bank 09, FC01 from bank 0B; 1 = 0223, 2 = 0229, 3 = 0233). FC00–FC14 is also the number-to-text buffer of `PRINT#` to the CE-140F: 1C53 writes `+d.dddE+dd` there (FC00–FC13 spaces, FC14 = 00), overwriting the version bytes | [S:SCHULZE-1403-SPB p.205] [ROM:pc1403/introm.bin@1FD0] [ROM:pc1403/introm.bin@1C53] [ROM:pc1403/extrom0a.bin@68FB] |
 | FC40 | 12 | result of the matrix determinant operation (unverified) | [S:PC14XX-INTERNALS] |
 | FC50 | 176 | "probably for disk operations" (unverified) | [S:PC14XX-INTERNALS] |
 | FD60 | 24 | display buffer: character codes of the 24 positions shown (Schulze: FD60–FD78) | [S:SCHULZE-1403-SPB p.205] [S:PC14XX-INTERNALS] ROM |
@@ -128,7 +128,7 @@ two FF markers, the array chain ending at FB0F) and installed. Any failure ends 
 | FF13 | 1 | flags: b2 set = `WAIT` without argument, PRINT stops until ENTER (also set by RUN); `WAIT n` clears it and stores n in FF47; b3 the A() extension beyond Z exists; b6, b7 cleared with the arrays; b5 set by the evaluator entry 0B28 (meaning not traced). Hrast: bit value 4 = WAIT (Schulze p.207 reads 2 as "off", 6 as "on") | [S:HRAST-1403-NOTES p.12] [ROM:pc1403/extrom09.bin@5ADD] [ROM:pc1403/extrom0a.bin@472F] [ROM:pc1403/extrom0a.bin@5356] [ROM:pc1403/introm.bin@0B28] |
 | FF14 | 1 | password protection active when bit 5 (32) is set | [S:SCHULZE-1403-SPB p.208] [S:LAUE-1403-SH p.26-27] ROM |
 | FF15 | 1 | power-on check flags: 10 after ALL RESET; b4 clear = pointers of a packed image still A0 pages low; b5, b6 or b7 set = prompt | [ROM:pc1403/extrom0a.bin@41D9] [ROM:pc1403/extrom0a.bin@4192] [ROM:pc1403/extrom0a.bin@432F] |
-| FF16 | 1 | mode: 0 BASIC, 64 TEXT (b6), 128 Japanese printer mode (b7; with 303C bit 0, codes A0–DF show katakana); every start sets b7 when OUT5 reads back on IA8 (Japanese version?, unverified) | [S:SCHULZE-1403-SPB p.208] [S:HRAST-1403-NOTES p.12] [ROM:pc1403/extrom0a.bin@4138] [ROM:pc1403/extrom0a.bin@4A9C] [ROM:pc1403/extrom09.bin@4B90] |
+| FF16 | 1 | mode: 0 BASIC, 64 TEXT (b6), 128 Japanese printer mode (b7; with 303C bit 0, codes A0–DF show katakana); every start drives OUT5 high, then clears b7 when IA8 follows it and sets b7 when IA8 stays low (what the link marks is unverified) | [S:SCHULZE-1403-SPB p.208] [S:HRAST-1403-NOTES p.12] [ROM:pc1403/introm.bin@0F3B] [ROM:pc1403/extrom0a.bin@4138] [ROM:pc1403/extrom0a.bin@4A9C] [ROM:pc1403/extrom09.bin@4B90] |
 | FF1A | 2 | BASIC start (base + 30), set with FF01 by ALL RESET (use not traced) | [ROM:pc1403/extrom0a.bin@41E2] |
 | FF1C | 2 | top of the variable area (FB10); at power-on an old value other than FB10 makes the ROM move arrays and variables to FB10 | [ROM:pc1403/extrom0a.bin@45B4] [ROM:pc1403/extrom0a.bin@4447] [ROM:pc1403/extrom0a.bin@4114] |
 | FF1E | 1 | power-off marker: its copy must read A5 or 5A at power-on (5A also keeps the RND seed); cleared at start (Hrast: saved stack pointer R) | [S:HRAST-1403-NOTES p.12] [ROM:pc1403/extrom0a.bin@4198] [ROM:pc1403/extrom0a.bin@4131] |
@@ -140,16 +140,19 @@ two FF markers, the array chain ending at FB0F) and installed. Any failure ends 
 | FF35 | 1 | FOR level: 6, 24, 42, 60, 78, 96 = 0…5 | [S:SCHULZE-1403-SPB p.209] [S:HRAST-1403-NOTES p.12] ROM |
 | FF36 | 1 | GOSUB level: 172 = 1, 174 = 2, … 192 = 10 (Schulze) | [S:SCHULZE-1403-SPB p.209] ROM |
 | FF3B | 1 | character code of the last DEF key used | [S:SCHULZE-1403-SPB p.209] |
-| FF41 | 1 | USING: digits before the point | [S:SCHULZE-1403-SPB p.209] |
-| FF42 | 1 | USING: digits after the point | [S:SCHULZE-1403-SPB p.209] |
-| FF43 | 1 | USING: string width | [S:SCHULZE-1403-SPB p.209] |
+| FF40 | 1 | USING: b3 = `^` in the mask (E notation) | [ROM:pc1403/extrom09.bin@52C4] |
+| FF41 | 1 | USING: integer columns, the sign included (at most 11; 2 with `^`). Schulze: digits before the point | [S:SCHULZE-1403-SPB p.209] [ROM:pc1403/extrom09.bin@52C4] |
+| FF42 | 1 | USING: decimals + 1, the point counted (0 = no point). Schulze: digits after the point | [S:SCHULZE-1403-SPB p.209] [ROM:pc1403/extrom09.bin@52C4] |
+| FF43 | 1 | USING: width of the `&` (string) field. The mask parser writes FF40–FF42 only when the mask has a numeric field and FF43 only when it has an `&` field; an empty mask clears all four (all 0 = no USING). The number and string formatter reads them | [S:SCHULZE-1403-SPB p.209] [ROM:pc1403/extrom09.bin@52C4] [ROM:pc1403/extrom09.bin@4FD4] |
+| FF46 | 1 | stack level R + 2 stored by the arithmetic prologue (02CE, the level of the routine that called it); the calculation-error exit 0D60 reloads R from it, so ERROR 2 returns from the whole calculation | [ROM:pc1403/introm.bin@02CE] [ROM:pc1403/introm.bin@0D60] |
 | FF47 | 2 | WAIT interval n (0–65535), the PRINT pause in ticks of 16.95 ms | [S:SCHULZE-1403-SPB p.209] [S:PC14XX-INTERNALS] [ROM:pc1403/extrom09.bin@5ADD] |
 | FF49 | 2 | X saved for the error exit of the I/O routines (FF51 := the caller's stack level) | [ROM:pc1403/introm.bin@0AC9] |
-| FF4F | 2 | cursor/display coordinates (Hrast's note is hard to read; unverified) | [S:HRAST-1403-NOTES p.12] ROM |
+| FF4F | 1 | first array subscript i of the element being located; read with FF50 by the array lookup at 178C (Hrast's note, hard to read, gives "cursor/display coordinates") | [ROM:pc1403/introm.bin@1A33] [ROM:pc1403/introm.bin@178C] [S:HRAST-1403-NOTES p.12] |
+| FF50 | 1 | second array subscript j; 0 for a one-dimensional array | [ROM:pc1403/introm.bin@1A4A] [ROM:pc1403/introm.bin@178C] |
 | FF52 | 1 | shift register of the byte being sent on the 11-pin port: select code, CE-126P data byte, CE-140F byte (Schulze p.209 reads it as "printer: 0 on, 15 off") | [ROM:pc1403/extrom09.bin@4A13] [ROM:pc1403/extrom0a.bin@6317] [ROM:pc1403/extrom0a.bin@659C] [ROM:pc1403/extrom0a.bin@667A] |
 | FF53 | 1 | column (00–4F) in the input buffer while a PRINT/LPRINT line is built | [ROM:pc1403/extrom09.bin@4F3D] |
 | FF54 | 1 | key flags: b0 key held, b1 auto-repeat allowed, b2 blink the cursor, b3 no repeat (the release is reported to bank 08) | [ROM:pc1403/introm.bin@149A] [ROM:pc1403/introm.bin@14BF] |
-| FF57 | 1 | peripheral flags: b2 CE-126P ready (select 0F answered, then select 20 and data byte 0F sent); b3 a serial device answered; b4 the serial device reports its port open; b5 serial device error (ERROR 8) | [ROM:pc1403/extrom09.bin@4B43] [ROM:pc1403/extrom09.bin@4BA8] |
+| FF57 | 1 | peripheral flags: b0 cut instead of round, once (the rounding routine 033C clears it; bank 08 sets it at 5302 and 5604); b2 CE-126P ready (select 0F answered, then select 20 and data byte 0F sent); b3 a serial device answered; b4 the serial device reports its port open; b5 serial device error (ERROR 8) | [ROM:pc1403/introm.bin@033C] [ROM:pc1403/extrom08.bin@5302] [ROM:pc1403/extrom08.bin@5604] [ROM:pc1403/extrom09.bin@4B43] [ROM:pc1403/extrom09.bin@4BA8] |
 | FF5E | 1 | key code stored by `CALL &14BF` / `CALL &149A` | [S:SCHULZE-1403-SPB p.209] [S:SCHULZE-1403-SPB p.214] ROM |
 | FF69 | 2 | cursor position at ERROR | [S:SCHULZE-1403-SPB p.209] |
 | FF6C | 2 | pointer to the end of the display string (secondary source) | [S:FFXX68-EXTROM09] ROM |
