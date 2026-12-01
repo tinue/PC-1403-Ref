@@ -2,7 +2,7 @@
 
 Summary: The 11-pin peripheral port: pinout, per-model port bits, CE-126P and CE-140F protocols.
 Scope: the 11-pin connector on the left side of the SC61860 pocket computers (PC-125x, PC-126x, PC-1350, PC-1360/1475/1280, PC-140x/1425/1460) and the protocols spoken over it by CE-125, CE-126P, CE-129P and CE-140F. The 15-pin serial port is in [15-Pin-Serial.md](15-Pin-Serial.md); peripheral hardware in [Peripherals.md](Peripherals.md); the CPU ports themselves in [../CPU/SC61860-IO-and-Timers.md](../CPU/SC61860-IO-and-Timers.md).
-Sources: SM-1250, SM-1260, SM-1350, SM-1360, SM-1475, SHARP-1350-MLRM, GH-SHARPMANAGER, GH-SC61BOX, SM-CE126P, CE-126P-SERVICE-MANUAL-PARTIAL-12P, SM-CE129P, SM-CE140F, CE-125-SERVICE-MANUAL, KAINKA-HW, SCHULZE-1403-SPB, PC14XX-INTERNALS, LEHMAYR-PC-1360-E-INTERFACES, EDGAR-PUE-HWCE126P, ROM:pc1250/bas-1250.rom, ROM:pc1350/cpu-1350.rom, ROM:pc1401/cpu-1401.rom, ROM:pc1403/introm.bin, ROM:pc1403/extrom09.bin, ROM:pc1403/extrom0a.bin
+Sources: SM-1250, SM-1260, SM-1350, SM-1360, SM-1475, SHARP-1350-MLRM, GH-SHARPMANAGER, GH-SC61BOX, SM-CE126P, CE-126P-SERVICE-MANUAL-PARTIAL-12P, SM-CE129P, SM-CE140F, CE-140F-OPERATION-MANUAL-EN-DE-FR, CE-125-SERVICE-MANUAL, KAINKA-HW, SCHULZE-1403-SPB, PC14XX-INTERNALS, LEHMAYR-PC-1360-E-INTERFACES, EDGAR-PUE-HWCE126P, ROM:pc1250/bas-1250.rom, ROM:pc1350/cpu-1350.rom, ROM:pc1401/cpu-1401.rom, ROM:pc1403/introm.bin, ROM:pc1403/extrom09.bin, ROM:pc1403/extrom0a.bin
 Status: cited; ROM-verified: the PC-1403 device select, CE-126P output and CE-140F byte layer and frames. Port lines of the other PC-14xx models and the PC-1350 printer protocol rest on books/web pages or inference; time-outs in seconds assume latching TEST flags (unverified).
 
 Bit numbers are **0-based** (b0 = LSB). Sharp's service manuals name port lines 1-based: `IB8` = IB b7, `FO2` = FO b1.
@@ -347,7 +347,11 @@ Details [ROM:pc1403/extrom0a.bin@79B4] [ROM:pc1403/extrom0a.bin@7A05] [ROM:pc140
 - Suspected ROM bug: an ASCII file whose first byte is CR or 1A makes LOAD wait for a sum and status that frame 17
   does not send [ROM:pc1403/extrom0a.bin@6F34] (unverified on hardware).
 
-The on-disk format (sectors, directory, FAT) is not covered here.
+The on-disk format is the CE-1600F's: the PC-1600's 64 KB floppy layout, media ID F2H (boot sector, two FAT copies,
+48 directory entries in sectors 3–5, data from sector 6; PC-1600-Ref `Storage/PC-1600-Filesystem.md` §5). The CE-140F's
+published figures match it: 16 tracks × 8 sectors × 512 bytes per side, 62 464 bytes in 122 units of 512, 48 files
+per side [S:CE-140F-OPERATION-MANUAL-EN-DE-FR p.37] [S:CE-140F-OPERATION-MANUAL-EN-DE-FR p.33]; and a user reported in
+December 2026 that a disk written in a CE-1600F reads in a CE-140F. The sector layout itself is not covered here.
 
 ## Remote relay
 
