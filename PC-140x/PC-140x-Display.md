@@ -236,15 +236,16 @@ PC-1403 (bank 09 must be selected; see [PC-1403-Memory-Map.md](PC-1403-Memory-Ma
 |---|---|---|
 | FD60–FD77 | display buffer: the 24 character codes that `PRINT` builds; FF6C points to the end of the string | [S:SCHULZE-1403-SPB p.205] [S:FFXX68-LCD-OUTPUT] [ROM:pc1403/extrom09.bin@4CED] |
 | 4CED | pads the buffer with spaces after (FF6C), then copies FD60–FD77 to internal RAM 10–27 | [ROM:pc1403/extrom09.bin@4CED] |
-| 4587 | renders the 24 codes in internal RAM 10–27 into 3000–307B (checks flags at FF54/FF55 first; the cursor character, `_` 5F or `■` F9, is substituted at the position in FF3E; details not traced) | [ROM:pc1403/extrom09.bin@4587] [S:PC14XX-INTERNALS] |
+| 4587 | renders the 24 codes in internal RAM 10–27 into 3000–307B with the cursor: with FF55 b0 clear and b5 set, the code at the internal-RAM address in FF3E becomes `_` (5F) if it is 00, else `■` (F9); the code under the block is saved in FF3D and FF54 b2 set (blink wanted), FF54 b4 := 1 (block shown). The renderer then replaces FF3E with the display-RAM low byte of that position. Otherwise FF54 b2 := 0 and the codes are drawn as they are | [ROM:pc1403/extrom09.bin@4587] [ROM:pc1403/extrom09.bin@44FD] [S:PC14XX-INTERNALS] |
 | 45B1 | the bare renderer: K = first internal-RAM address, writes 6 + 3 + 3 + 3 + 3 + 6 characters; jump vector 406F | [ROM:pc1403/extrom09.bin@45B1] [ROM:pc1403/extrom09.bin@406F] |
 | 4489 | X = end + 1 of the glyph of the code in A | [ROM:pc1403/extrom09.bin@4489] |
-| 453F | writes 24 codes from internal RAM 10 in RAM order (3000–303B ascending, 307B–3040 descending), not in display order; use unknown; vector 4072 | [ROM:pc1403/extrom09.bin@453F] |
-| 450E | draws one character (code in FF3D, or F9) at the column offset (FF3E) + 1; vector 4000 (probably the cursor, unverified) | [ROM:pc1403/extrom09.bin@450E] |
+| 453F | writes 24 codes from internal RAM 10 in RAM order (3000–303B ascending, 307B–3040 descending), not in display order, no cursor test; vector 4072, reached from bank 0A 4688 through 1E5F | [ROM:pc1403/extrom09.bin@453F] |
+| 450E | the cursor blink, vector 4000: called from the key wait (14FF, 1577) on the 512 ms tick while FF54 b2 is set. FF54 b4 toggles: set → clear it and draw the saved code (FF3D); clear → set it and draw the block F9. The 5 columns go from 30(FF3E)+1 upwards when the position is in 3000–303B, from 30(FF3E)−1 downwards in 3040–307B | [ROM:pc1403/extrom09.bin@450E] [ROM:pc1403/introm.bin@14FF] [ROM:pc1403/introm.bin@1577] |
 
-`4587` always draws 24 positions; codes below 20 come out blank [ROM:pc1403/extrom09.bin@45B1]
-[ROM:pc1403/extrom09.bin@4493]. PC14XX-INTERNALS instead describes the input as a 0-terminated string whose
-missing terminator could crash the machine [S:PC14XX-INTERNALS] (conflict, see the report).
+`4587` always draws all 24 codes and needs no terminator; codes below 20 come out blank [ROM:pc1403/extrom09.bin@4587]
+[ROM:pc1403/extrom09.bin@45B1] [ROM:pc1403/extrom09.bin@4493]. PC14XX-INTERNALS describes the input as a
+0-terminated string whose missing terminator could crash the machine [S:PC14XX-INTERNALS]; the ROM code has no such
+test (a 00 shows as a blank).
 
 PC-1401:
 

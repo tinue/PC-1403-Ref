@@ -2,7 +2,7 @@
 
 Summary: Every SC61860 opcode: encoding, bytes, cycles, flags and aliases, merged from four sources.
 Scope: SC61860 (ESR-H, "old SC") in every Sharp PC-12xx/13xx/14xx/2500. Not the SC62015 (ESR-L) nor the 4-bit SC61720.
-Sources: SHARP-1350-MLRM (Sharp's own list), UTZ82-ISA, YT2FSG-ISA, TOLIAS-ISA, MAME scdasm.cpp; diffed by `tools/isa_diff.py`; ROM:pc1403/extrom0a.bin (LOOP)
+Sources: SHARP-1350-MLRM (Sharp's own list), UTZ82-ISA, YT2FSG-ISA, TOLIAS-ISA, MAME scdasm.cpp; diffed by `tools/isa_diff.py`; ROM:pc1403/extrom0a.bin (LOOP), ROM:pc1403/introm.bin (PUSH, I/J after block instructions)
 Status: cited. Undocumented opcodes are not yet checked against ROM code (phase 4).
 
 The opcode data lives in [`data/sc61860-opcodes.csv`](data/sc61860-opcodes.csv), one row per opcode, which is the
@@ -24,6 +24,10 @@ The opcode data lives in [`data/sc61860-opcodes.csv`](data/sc61860-opcodes.csv),
   J (the `…B` instructions `MVB`, `EXB`). The instruction processes **d+1** bytes; d = 0 means one byte
   [S:SHARP-1350-MLRM p.84]. d = FF therefore processes 256 bytes. Sharp's ROMs never do that, and PockEmul got it wrong until
   2025 [S:POCKEMUL-SC61860-BUG-SINCE-25-YEARS]. `7/4` = condition true/false. For the length of a cycle see *Timing* below.
+  The block instructions leave I and J unchanged, so one `LII`/`LIJ` serves several of them. The PC-1403 ROM relies on
+  this: 060C runs `MVWD` with the I = 07 left by a preceding `MVW` or `EXWD`, without a `LII` of its own
+  [ROM:pc1403/introm.bin@060C], and the far call sets J = 01 once for four `EXBD`s [ROM:pc1403/introm.bin@1D84]
+  (shown for `MVW`, `EXWD`, `EXBD`; assumed for the others).
 - **Flags**: `c`/`z` = set by the result, `-` = unchanged, `0`/`1` = forced (from utz82's `cz` column, which agrees with the
   MLRM's per-instruction "Flags" lines where both exist).
 - **Operation**: `(P)` = internal RAM at P, `(DP)` = external memory at DP, `[P+1;P]` = a 16-bit pair, low byte at P.
@@ -250,7 +254,7 @@ The PC-1403 ROM relies on this: the 11-pin select loops pop the counter on an ex
 | **OUTC** | `DF` | 1 | 2 | -- | (5F)→C-PORT | doc |  |  |
 | **OUTF** | `5F` | 1 | 3 | -- | (5E)→F0-Port, 5E→Q (?) | doc |  |  |
 | **POP** | `5B` | 1 | 2 | -- | (R)→A, R+1→R | doc |  |  |
-| **PUSH** | `34` | 1 | 3 | -- | A→(R), R-1→R | doc | DO (MLRM) |  |
+| **PUSH** | `34` | 1 | 3 | -- | R-1→R, A→(R) | doc | DO (MLRM) | R is decremented first [S:SHARP-1350-MLRM p.119]: R points at the byte last pushed, which the PC-1403 ROM reads at R+4 under 4 later stack bytes [ROM:pc1403/introm.bin@182A] |
 | **RC** | `D1` | 1 | 2 | 01 | 0→c, 1→z | doc |  |  |
 | **RTN** | `37` | 1 | 4 | -- | (R-1,R-2)→PC, R+2→R, PC-H→H | doc |  |  |
 | **SBB** | `15` | 1 | 5 | cz | (P)-A→(P), (P+1)-B-c→(P+1), P+1→P | doc |  |  |

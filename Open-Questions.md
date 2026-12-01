@@ -31,7 +31,10 @@ Settled for the PC-140x: 3 crystal periods per cycle at both 768 kHz (PC-1403H) 
 Is TEST mask 40 the RESET input? Only the research report says so [R:report-cpu]. ffxx68 comments `TEST 40` in the
 PC-1403 reset path as "Test Xin" [S:FFXX68-INTROM], but Sharp puts Xin at mask 80 [S:SHARP-1350-MLRM p.127]. Both
 PC-1401 and PC-1403 reset routines loop on `TEST 40` and enter the external ROM when it is 0 [ROM:pc1401/cpu-1401.rom@000D]
-[ROM:pc1403/introm.bin@000D], which fits a RESET-button input better than Xin.
+[ROM:pc1403/introm.bin@000D], which fits a RESET-button input better than Xin. The path taken when it is set (two reads)
+is a factory test: with IA = 01 a display and RAM pattern test stepped with DEF, else the byte at external address 0000
+picks a control-port state; both wait for `TEST 40` to drop and restart [ROM:pc1403/introm.bin@0000]. So it may be a
+test-jig input rather than the RESET button.
 *Test:* EMU/HW: hold the RESET button at power-on and watch which path the reset routine takes.
 
 ### PC-14xx buzzer bits
@@ -176,13 +179,6 @@ is followed by `;` [ROM:pc1403/extrom0b.bin@7933], so it looks like an undocumen
 machine harder (unverified).
 *Test:* ROM: review bank 0B 78C0–7936; HW/EMU: `PASS "AB";`, then `PEEK &FF00`, `CLOAD`, `RUN`.
 
-### PC-1403 FF16 bit 7: Japanese version link
-Every start sets FF16 b7 (Japanese printer mode) when the gate array's OUT5 reads back on IA8
-[ROM:pc1403/extrom0a.bin@4138]; the service manual calls OUT5 "Japan/Export version selection"
-[S:SCHULZE-1403-SPB p.277]. Is there a jumper or diode from OUT5 to IA8 on Japanese boards, and does the export
-PC-1403 lack it?
-*Test:* HW: check the PCB for a link OUT5–IA8; `PEEK &FF16` after power-on (expect b7 clear on an export machine).
-
 ## Tape and BASIC formats
 
 ### PC-1250A tape paper: type 20 or 80?
@@ -231,8 +227,8 @@ Fischel's new-ROM `CALL 44654` (AE6E) and `CALL 37102` (90EE) [S:FISCHEL-1401-SH
 *Test:* EMU: `POKE 24576,127: CALL 44654` and `CALL 37102`, trace to the control-port write.
 
 ### Which power-off CALL needs BRK to come back?
-Fischel: `CALL 53` (0035) powers off, only BRK switches back on without losing the program [S:FISCHEL-1401-SH p.41]. Schulze says this of 04E3 and calls 0035 just "power off" [S:SCHULZE-1403-SPB p.181-182]. 0035 ends in the reset code [ROM:pc1403/introm.bin@0035]; 04E3 writes the power-off bit [ROM:pc1403/introm.bin@04E3].
-*Test:* EMU: `CALL 53` and `CALL 1251`, press ON or BRK, check the program.
+Fischel: `CALL 53` (0035) powers off, only BRK switches back on without losing the program [S:FISCHEL-1401-SH p.41]. Schulze says this of 04E3 and calls 0035 just "power off" [S:SCHULZE-1403-SPB p.181-182]. The ROM code at 0035 (the same in both ROMs) never sets the OFF bit: it restarts through the reset code [ROM:pc1403/introm.bin@0035] [ROM:pc1401/cpu-1401.rom@0035]. 04E3 returns at once while ON/BRK is held, else writes FF1E := 5A, saves FF00–FF1F and writes the power-off bit [ROM:pc1403/introm.bin@04E3]; the cold start keeps the program after 5A. Open: what the books saw after `CALL 53` (the restart, or the prompt `MEMORY ALL CLEAR O.K.?`), and whether ON alone wakes the PC-1403 after 04E3.
+*Test:* EMU/HW: `CALL 53` and `CALL 1251`, press ON or BRK, check the program.
 
 ### Is the PC-1403 table at 1E80 a public interface?
 The `JP` slots 1E80–1EAC are never called by the ROM [ROM:pc1403/introm.bin@1E80]. Who uses them (CE-140F/peripheral ROMs, Sharp ML docs)? What do the "bank 0C–0E" stubs at 1E72 do [ROM:pc1403/introm.bin@1E72]? (13FB and 1410 are the serial-port waits for CS and CD [ROM:pc1403/introm.bin@13FB].)
@@ -253,14 +249,6 @@ symbols when lit [HW:2026-11-29 PC-1403H]. Open: is BUSY that faint also when th
 DIS high, i.e. is the difference the drive or the segment?
 *Test:* HW: compare BUSY during `10 GOTO 10` (DIS low) with BUSY in a poke that sets 303D bit 0 with DIS high
 (`POKE &303D,PEEK &303D OR 1` at the prompt, if the ROM does not redraw it away).
-
-### Cursor test in the PC-1403 LCD writer
-The mapper at 44FD compares K with M and, when equal, loads the byte at FF3E [ROM:pc1403/extrom09.bin@44FD]. Which M is safe when calling 45AD/45B1 directly?
-*Test:* EMU: call 45AD with M=12 and M=F9, compare.
-
-### PC-1403 ROM 4587: string terminator
-PC14XX-INTERNALS: the input at IRAM 10 is a 0-terminated string, and a missing terminator can crash [S:PC14XX-INTERNALS]. The ROM always draws 24 positions; codes below 20 come out blank [ROM:pc1403/extrom09.bin@45B1] [ROM:pc1403/extrom09.bin@4493].
-*Test:* EMU: IRAM 10–27 = 41 with 00 at 14, bank 09, `CALL 4587`; expect `AAAA` + blank + `AAAA…`, no crash.
 
 ### 303C bits 5/6: which unlabelled bar
 PC14XX-INTERNALS: b5 = bar right of PRO, b6 = bar left of CAL [S:PC14XX-INTERNALS]; Laue only says "no label" [S:LAUE-1403-SH p.32]; the service manual lists no symbol on S61 H6/H7 [S:SCHULZE-1403-SPB p.277].

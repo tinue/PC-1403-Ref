@@ -19,10 +19,10 @@ The annotated disassemblies the ROM pages cite are not published yet.
 | [PC-1401-Memory-Map.md](PC-1401-Memory-Map.md) | 140x | cited | 7 | Memory map of the PC-1401/1402/1421. |
 | [PC-1403-Memory-Map.md](PC-1403-Memory-Map.md) | 140x | cited | 12 | Memory map of the PC-1403/1403H: gate array 3800-3FFF, ROM banks, RAM placement. |
 | [PC-140x-BASIC.md](PC-140x-BASIC.md) | 140x | cited | 33 | How to write BASIC for the PC-1401/1402/1403(H): dialect, limits, errors, pitfalls (self-contained prompt document). |
-| [PC-140x-Display.md](PC-140x-Display.md) | 140x | cited | 21 | PC-140x LCD: RAM-to-dot mapping, status symbols, character generator, display routines. |
+| [PC-140x-Display.md](PC-140x-Display.md) | 140x | cited | 22 | PC-140x LCD: RAM-to-dot mapping, status symbols, character generator, display routines. |
 | [PC-140x-Keyboard.md](PC-140x-Keyboard.md) | 140x | cited | 22 | PC-140x keyboard: key matrix, scan routines, key codes, power switch. |
 | [PC-140x-Machine-Overview.md](PC-140x-Machine-Overview.md) | 140x | cited | 13 | Model differences and chips of the PC-1401, 1402, 1403, 1403H and 1421. |
-| [PC-140x-ROM-Disassembly.md](PC-140x-ROM-Disassembly.md) | 140x | draft | 8 | State of the PC-1401/1403 ROM disassembly and the ledger of open paths. |
-| [PC-140x-ROM-Routines.md](PC-140x-ROM-Routines.md) | 140x | cited | 44 | PC-140x ROM routines callable from machine code, with entry conditions, and PC-1403 far calls between banks. |
-| [PC-140x-System-RAM.md](PC-140x-System-RAM.md) | 140x | cited | 24 | PC-140x system variables, BASIC pointers, buffers, variable area, reserving machine-code space. |
+| [PC-140x-ROM-Disassembly.md](PC-140x-ROM-Disassembly.md) | 140x | draft | 9 | State of the PC-1401/1403 ROM disassembly and the ledger of open paths. |
+| [PC-140x-ROM-Routines.md](PC-140x-ROM-Routines.md) | 140x | cited | 46 | PC-140x ROM routines callable from machine code, with entry conditions, and PC-1403 far calls between banks. |
+| [PC-140x-System-RAM.md](PC-140x-System-RAM.md) | 140x | cited | 26 | PC-140x system variables, BASIC pointers, buffers, variable area, reserving machine-code space. |
 <!-- files:end -->

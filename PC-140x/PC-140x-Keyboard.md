@@ -376,7 +376,7 @@ PC-1403 loop, read off the code [ROM:pc1403/introm.bin@149A] [ROM:pc1403/introm.
 
 | Signal | Effect | Source |
 |---|---|---|
-| OUT5 (gate array, 3E00 bit 7) "Japan/Export version selection" | the ROM writes 80 to 3E00, reads IA8, and sets FF16 bit 7 (Japanese mode) when IA8 is high: a factory link from OUT5 to IA8 marks the Japanese model (interpretation unverified) | [S:SCHULZE-1403-SPB p.277] [ROM:pc1403/introm.bin@0F3B] |
+| OUT5 (gate array, 3E00 bit 7) "Japan/Export version selection" | the ROM writes 80 to 3E00, reads IA8, and clears FF16 bit 7 (Japanese mode) when IA8 is high, sets it when IA8 stays low: a missing link from OUT5 to IA8 selects the Japanese mode. An export PC-1403H has the link: FF16 reads 00 after power-on | [S:SCHULZE-1403-SPB p.277] [ROM:pc1403/introm.bin@0F3B] [HW:2026-12-01 PC-1403H] |
 | Reset button | CPU pin RES; with a key held keeps the program, alone leads to `MEMORY ALL CLEAR O.K.?` | [S:SCHULZE-1403-SPB p.275] [S:LAUE-1403-SH p.108] |
 
 ## Emulator model

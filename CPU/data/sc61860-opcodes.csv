@@ -51,7 +51,7 @@ op,mnemonic,operand,bytes,cycles,flags,operation,status,aliases,src,notes
 31,STQ,,1,2,--,"A→Q, A→H",doc,,MLRM;UTZ82,
 32,STR,,1,2,--,"A→R, A→H",doc,,MLRM;UTZ82,
 33,STH,,1,2,--,A→H (theory: A→S),undoc,STS,UTZ82,YT2FSG and MAME's header comment list 33 as NOPT
-34,PUSH,,1,3,--,"A→(R), R-1→R",doc,DO (MLRM),MLRM;UTZ82,
+34,PUSH,,1,3,--,"R-1→R, A→(R)",doc,DO (MLRM),MLRM;UTZ82,"R is decremented first [S:SHARP-1350-MLRM p.119]: R points at the byte last pushed, which the PC-1403 ROM reads at R+4 under 4 later stack bytes [ROM:pc1403/introm.bin@182A]"
 35,DATA,,1,11+4d,--,(BA)..(BA+I)→(P).. ; reads internal ROM 0000-1FFF too,undoc,MVWP,UTZ82;MAME;YT2FSG,the only block read of internal ROM
 36,?,,,,,unknown,unknown,,UTZ82,
 37,RTN,,1,4,--,"(R-1,R-2)→PC, R+2→R, PC-H→H",doc,,MLRM;UTZ82,

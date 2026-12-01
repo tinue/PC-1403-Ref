@@ -2,7 +2,7 @@
 
 Summary: How to write BASIC for the PC-1401/1402/1403(H): dialect, limits, errors, pitfalls (self-contained prompt document).
 Scope: BASIC of the PC-1401 (old and new ROM), PC-1402, EL-5500II, PC-1403, PC-1403H, EL-5500III. The PC-1421 (= EL-5510) shares the dialect but adds financial functions that are not covered here. This page is meant to be pasted into an AI chat on its own; it repeats what it needs from the other PC-140x pages.
-Sources: OM-1401-EN, OM-1403-EN, EL-5500II-PC-1401-INSTRUCTION-MANUAL-EN-OCR, EL-5500III-OPERATION-MANUAL-EN, FISCHEL-1401-SH, SCHULZE-1403-SPB, LAUE-1403-SH, PC14XX-INTERNALS, CT-1987-10, ROM:pc1401/bas-1401.rom, ROM:pc1403/extrom08.bin
+Sources: OM-1401-EN, OM-1403-EN, EL-5500II-PC-1401-INSTRUCTION-MANUAL-EN-OCR, EL-5500III-OPERATION-MANUAL-EN, FISCHEL-1401-SH, SCHULZE-1403-SPB, LAUE-1403-SH, PC14XX-INTERNALS, CT-1987-10, ROM:pc1401/bas-1401.rom, ROM:pc1401/cpu-1401.rom, ROM:pc1403/introm.bin, ROM:pc1403/extrom08.bin, ROM:pc1403/extrom09.bin
 Status: cited (keyword sets ROM-verified against the keyword tables; the PC-1403 disk words ROM-verified; the PC-1403 abbreviation rule ROM- and emulator-verified; how the PC-1403 stores a typed line emulator-verified; behaviour from the operation manuals and period books, not run on a machine).
 
 PDF page numbers are cited. The PC-1401 manual's printed page = PDF − 4, the PC-1403 manual's printed page = PDF − 6
@@ -279,7 +279,7 @@ with the cursor at the fault [S:OM-1401-EN p.178].
 | 4 | line number error | target line missing, line > 65279 | [S:OM-1401-EN p.181] [S:OM-1403-EN p.200] |
 | 5 | nesting error | GOSUB > 10, FOR > 5, RETURN without GOSUB, NEXT without FOR, READ without DATA, buffer overflow | same |
 | 6 | memory overflow | DIM too large, program too large | same |
-| 7 | PRINT USING error | bad mask, value does not fit the mask | same |
+| 7 | PRINT USING error | value does not fit the mask (too many integer digits, longer than 24). The manuals also list a bad mask here, but the PC-1403 ROM gives ERROR 1 for a bad mask (a character other than `#` `&` `^` `.`, or a wrong order) | same; [ROM:pc1403/extrom09.bin@52C4] [ROM:pc1403/extrom09.bin@515A] |
 | 8 | I/O device error | printer / cassette problem | same |
 | 9 | other error | type mismatch (`A$` read after `A=…`), NEW in RUN mode, `CHR$` of an illegal code | same; [S:OM-1401-EN p.119] [S:OM-1401-EN p.178] |
 
@@ -322,7 +322,7 @@ Useful addresses (decimal in brackets):
 | PRINT=LPRINT flag | `POKE 18135,58` on, `,0` off | FF12: 8 on, 0 off | [S:FISCHEL-1401-SH p.40] [S:SCHULZE-1403-SPB p.207] |
 | Password lock | `POKE 18137,0` off | FF14 bit 5 | [S:FISCHEL-1401-SH p.40] [S:SCHULZE-1403-SPB p.208] |
 | Printer present | `PEEK 18104`: 0 = on, 15 = off/absent | FF57 bit 2 = CE-126P ready, set when LLIST/LPRINT find the printer (FF52 is only the 11-pin send register; Schulze p.209 reads it as 0 on, 15 off) | [S:FISCHEL-1401-SH p.46] [ROM:pc1403/extrom09.bin@4B43] [ROM:pc1403/extrom09.bin@4A13] |
-| Power off | `CALL 53` (= &0035) | `CALL &0035` | [S:FISCHEL-1401-SH p.41] [S:SCHULZE-1403-SPB p.181] |
+| Power off | books: `CALL 53` (= &0035); the ROM code there does not power off but restarts through the reset code | books: `CALL &0035` (restarts, as on the PC-1401); `CALL &04E3` powers off unless BRK is held | [S:FISCHEL-1401-SH p.41] [S:SCHULZE-1403-SPB p.181] [ROM:pc1401/cpu-1401.rom@0035] [ROM:pc1403/introm.bin@0035] [ROM:pc1403/introm.bin@04E3] |
 
 Reserving room for machine code: move the BASIC start up, then `NEW`. PC-1403: in RUN mode type `POKE &FF01,&30,&E8` (ENTER), switch to PRO mode, type `NEW` (ENTER); this frees
 E030–E82F and MEM drops from 6878 to 4830 [S:PC14XX-INTERNALS]. PC-1401: raise 46E1/46E2 the same way [S:FISCHEL-1401-SH p.54].

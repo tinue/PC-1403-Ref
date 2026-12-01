@@ -84,8 +84,10 @@ numbers them "Bank 1–4" and found by experiment that only the low two bits mat
   to the latch [S:SCHULZE-1403-SPB p.187]. The two keyword tables in bank 08 have no such byte: an entry is length,
   name, token and handler high/low, and the tokenizer and `LIST` step over it that way
   [ROM:pc1403/extrom08.bin@446E] [ROM:pc1403/extrom08.bin@6E89] (see [Open-Questions.md](../Open-Questions.md)). In the CPU ROM the target bank is kept at FF8F, masked with 0F and written to 3C00; a
-  3-byte jump `JP 40xx` is built at FF8C–FF8E in RAM and jumped to; the previous bank is saved at FF71/FF72 and
-  restored on return [ROM:pc1403/introm.bin@1D4C] [ROM:pc1403/introm.bin@1DAD] [ROM:pc1403/introm.bin@1E2A].
+  3-byte jump `JP 40xx` is built at FF8C–FF8E in RAM and called; the previous 3C00 value and the caller's return
+  address go as a 3-byte frame onto a bank stack in RAM (pointer FF72–FF73, frames from FF74; FF71 only keeps P) and
+  are restored on return [ROM:pc1403/introm.bin@1D4C] [ROM:pc1403/introm.bin@1D84] [ROM:pc1403/introm.bin@1E2A]. See
+  [PC-140x-ROM-Routines.md](PC-140x-ROM-Routines.md) for the depth limit.
 - Calling a banked routine from your own code: read 3C00 and save it, write the bank, `CALL`, then write the saved value
   back [S:PC14XX-INTERNALS]. Schulze restores the constant 0B instead, the value he found in the latch while a BASIC
   `CALL` runs [S:SCHULZE-1403-SPB p.186-188]. `CALL &1FD0` in the CPU ROM does the save/restore itself

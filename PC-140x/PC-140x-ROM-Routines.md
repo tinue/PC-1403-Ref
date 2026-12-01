@@ -3,7 +3,7 @@
 Summary: PC-140x ROM routines callable from machine code, with entry conditions, and PC-1403 far calls between banks.
 Scope: PC-1401 (new ROM = the dump; old-ROM addresses only where a book gives them), PC-1402 and EL-5500II (same ROM as the new PC-1401), PC-1403, PC-1403H, EL-5500III. PC-1421 not covered (own ROM). Memory maps: [PC-1401-Memory-Map.md](PC-1401-Memory-Map.md), [PC-1403-Memory-Map.md](PC-1403-Memory-Map.md); system variables: [PC-140x-System-RAM.md](PC-140x-System-RAM.md).
 Sources: SCHULZE-1403-SPB, FISCHEL-1401-SH, LAUE-1403-SH, LEHMAYR-1401-ROM, HRAST-1403-NOTES, PC14XX-INTERNALS, FFXX68-INTROM, FFXX68-EXTROM08, FFXX68-EXTROM09, EDGAR-PUE-HWCE126P, OM-1403-EN, ROM:pc1401/cpu-1401.rom, ROM:pc1401/bas-1401.rom, ROM:pc1403/introm.bin, ROM:pc1403/extrom08.bin, ROM:pc1403/extrom09.bin, ROM:pc1403/extrom0a.bin, ROM:pc1403/extrom0b.bin, GH-LITTLEC, GH-SHARPTOOLS
-Status: cited; ROM-verified: the PC-1403 tape, 11-pin, CE-140F, serial and key-wait entries and the helpers at 13xx–15xx (read in the commented ROM disassembly); the other entries ROM-checked (code starts at the address and touches the named registers/addresses). No entry is emulator-verified yet.
+Status: cited; ROM-verified: the PC-1403 tape, 11-pin, CE-140F, serial and key-wait entries, the helpers at 13xx–15xx, the far call, the power entries, the conversions 15FA–160F, the constants 0796–0825 and the bank-09 LCD routines (read in the commented ROM disassembly); the other entries ROM-checked (code starts at the address and touches the named registers/addresses). No entry is emulator-verified yet.
 
 **Evidence column (Ev.)**: **B** = book or notes only; **B+R** = book, and the ROM dump confirms that an
 instruction starts there and does what is claimed in outline; **R** = found in the ROM only (by analogy with a
@@ -52,6 +52,7 @@ Two ways to reach a bank routine:
 | 1D6E | 7534 | 0A | same, bank 0A | [ROM:pc1403/introm.bin@1D6E] [S:HRAST-1403-NOTES p.11] |
 | 1D7A | 7546 | 0B | same, bank 0B | [ROM:pc1403/introm.bin@1D7A] [S:HRAST-1403-NOTES p.11] |
 | 1E05, 1E11 (via 1E1B) | 7685, 7697 | 0A, 0B | far **jump**: selects the bank and jumps to 40jj; no return path, the bank stays switched | [ROM:pc1403/introm.bin@1E1B] |
+| 1DED, 1DF9 | 7661, 7673 | 08, 09 | the same far jump for banks 08 and 09 (`FARJUMP_08/09`); nothing in the ROM uses them | [ROM:pc1403/introm.bin@1DED] [ROM:pc1403/introm.bin@1DF9] |
 | 1D36, 1D3A, 1D3E, 1D42, 1D46 | | 08 | preset J = 00, 06, 0C, 1E, 6F, then 1D48 | [ROM:pc1403/introm.bin@1D36] |
 
 How the trampoline works (ROM reading, 1D48–1DEC) [ROM:pc1403/introm.bin@1D4C] [ROM:pc1403/introm.bin@1D84]:
@@ -64,8 +65,13 @@ How the trampoline works (ROM reading, 1D48–1DEC) [ROM:pc1403/introm.bin@1D4C]
 - selects the bank (FF8F AND 0F → 3C00), restores P and A, and `CALL`s FF8C;
 - on return saves A/P again, pops the old bank and return address with X (X restored afterwards), reselects the old
   bank, restores A and P and returns.
-- Passed through unchanged: A, B, I, K–N, P, X, Y, carry. Clobbered: J (= the routine's value), DP, Q, Z flag,
-  30B9, FF71, FF72/73, FF8C–FF8F.
+- Passed through unchanged: A, B, I, K–N, P, X, Y, carry. Clobbered: J (= the routine's value), DP, Q, 30B9, FF71,
+  FF72/73, FF8C–FF8F. Z is always NZ on return (the last flag-setting step masks the saved, non-zero bank value).
+- The target must return with **J = 1**: the unwinding `EXBD`s move J + 1 bytes with the J the target left
+  [ROM:pc1403/introm.bin@1DCC].
+- Each nested call takes a 3-byte frame (old 3C00 value, return address) from FF74 up; only 7 frames fit before
+  the 8th reaches the flag byte FF8B and a 9th the jump at FF8C, and nothing checks the depth
+  [ROM:pc1403/introm.bin@1D84].
 
 Schulze mentions the self-built program and gives 65423 (FF8F) and 65429 (FF95) as its addresses, built by the
 internal ROM "from 7561" (1D89) [S:SCHULZE-1403-SPB p.189]; the ROM writes the `JP` to FF8C–FF8E and the bank to
@@ -103,14 +109,15 @@ Bytes 1E72–1E7D (`LIA 0C/0D/0E` + jump into the trampoline at 1D80) would sele
 
 | Machine | Addr | Dec | Function | In → Out / clobbers | Ev. | Source |
 |---|---|---|---|---|---|---|
-| both | 0035 | 53 | "power off": fills port latches 5C–5E with FF, outputs IA/IB/FO/control port, waits on `TEST 40`, then jumps to the reset code at 0000. Never returns | — | B+R | [S:FISCHEL-1401-SH p.41] [S:SCHULZE-1403-SPB p.181] [ROM:pc1401/cpu-1401.rom@0035] [ROM:pc1403/introm.bin@0035] |
+| both | 0035 | 53 | books: "power off". ROM: **not** a power-off. Fills I+1 port latches from 5C with FF (I is not loaded here), outputs IA, IB, FO and the control port, the latter from (5F) unchanged (no OFF bit), waits until `TEST 40` reads 0 and restarts through the reset code at 0000. On the PC-1403 no code calls it; only the `TEST 40` test branch of the reset code falls into it with I = 02 (disassembly name `PORTS_HI_RESET`). The code is the same in both ROMs. Never returns | I (in) | B+R | [S:FISCHEL-1401-SH p.41] [S:SCHULZE-1403-SPB p.181] [ROM:pc1401/cpu-1401.rom@0035] [ROM:pc1403/introm.bin@0035] |
 | PC-1401 | 059A | 1434 | "BYE": power off | | B+R | [S:LEHMAYR-1401-ROM p.2] [ROM:pc1401/cpu-1401.rom@059A] |
 | PC-1401 | 05CA | 1482 | read the slide switch: Z = 0 means the switch is at OFF | A, P | B+R | [S:LEHMAYR-1401-ROM p.2] [ROM:pc1401/cpu-1401.rom@05CA] |
-| PC-1403 | 04E3 | 1251 | power off; Schulze: switch on again only with BRK, otherwise the program memory is cleared. ROM: fills 20–27 with A5, returns at once if `TEST 08` is set, else far-calls bank 0A through 1D6A (J = 8D → 7C5D: serial port off, 11-pin code 45 for the CE-140F), writes 5A to FF1E, resets the ports (130E) and writes 08 (power-off bit) to the control port | — | B+R | [S:SCHULZE-1403-SPB p.181-182] [ROM:pc1403/introm.bin@04E3] [ROM:pc1403/extrom0a.bin@7C5D] |
+| PC-1403 | 04E3 | 1251 | power off; Schulze: switch on again only with BRK, otherwise the program memory is cleared. ROM: fills 20–27 with A5, returns at once if `TEST 08` is set, else far-calls bank 0A through 1D6A (J = 8D → 7C5D: serial port off, 11-pin code 45 for the CE-140F), writes 5A to FF1E, copies FF00–FF1F to the system copy at RAM base + 06 (11E0, `SYSRAM_SAVE`), resets the ports (130E) and writes 08 (power-off bit) to the control port | — | B+R | [S:SCHULZE-1403-SPB p.181-182] [ROM:pc1403/introm.bin@04E3] [ROM:pc1403/introm.bin@11E0] [ROM:pc1403/extrom0a.bin@7C5D] |
 | PC-1403 | 04DE | 1246 | "computer off": writes 08 to the control port 5F (bit 3) | A, P | B+R | [S:HRAST-1403-NOTES p.8-9] [ROM:pc1403/introm.bin@04DE] |
 
 Fischel gives the BRK warning for `CALL 53` on the PC-1401 [S:FISCHEL-1401-SH p.41]; Schulze gives it for 04E3 and
-calls 0035 just "power off (all Sharp PCs)" [S:SCHULZE-1403-SPB p.181-182].
+calls 0035 just "power off (all Sharp PCs)" [S:SCHULZE-1403-SPB p.181-182]. The ROM code of 0035 never sets the OFF
+bit; it restarts the machine through the reset code [ROM:pc1403/introm.bin@0035].
 
 ## Display
 
@@ -126,9 +133,9 @@ calls 0035 just "power off (all Sharp PCs)" [S:SCHULZE-1403-SPB p.181-182].
 | PC-1401 | A1AB | 41387 | display on and set the BUSY mark | A, DP, I | B+R | [S:LEHMAYR-1401-ROM p.2] [ROM:pc1401/bas-1401.rom@A1AB] |
 | PC-1401 | C53E | 50494 | show the current display as after PRINT with WAIT | A, B, P, K, L, Q | B+R | [S:LEHMAYR-1401-ROM p.2] [ROM:pc1401/bas-1401.rom@C53E] |
 | PC-1401 | 1609 | 5641 | graphics code: X+1 := start of the 5-byte column pattern for character A | A, B, W, X, Q, P | B+R | [S:LEHMAYR-1401-ROM p.2] [ROM:pc1401/cpu-1401.rom@1609] |
-| PC-1403 | 45AD, bank 09 (vector 4075) | 17837 | write 24 characters from internal RAM 10–27 to the LCD (character → 5 columns, the LCD's block order is handled) | in: M (0A) is compared with each character's address (cursor handling, unverified): set it outside 10–27, the ROM's own path sets F9; clobbers A, B, K, L, X, Y, P | R | [ROM:pc1403/extrom09.bin@45AD] [S:FFXX68-EXTROM09] |
+| PC-1403 | 45AD, bank 09 (vector 4075) | 17837 | write 24 characters from internal RAM 10–27 to the LCD (character → 5 columns, the LCD's block order is handled) | in: M (0A) = internal-RAM address of the cursor character: when the renderer reaches it, it stores that character's display position in FF3E (for the cursor blink). That is the only effect, so any M is safe; clobbers A, B, K, L, X, Y, N, P, Q, DP | R | [ROM:pc1403/extrom09.bin@45AD] [S:FFXX68-EXTROM09] |
 | PC-1403 | 45B1, bank 09 (vector 406F) | 17841 | same, first character at the internal-RAM address in K; Hrast: "prints text on the screen" | K, M as above | B+R | [S:HRAST-1403-NOTES p.11] [ROM:pc1403/extrom09.bin@45B1] |
-| PC-1403 | 4587, bank 09 | 17799 | display a 00-terminated string of up to 24 characters at internal RAM 10 (no length check). ROM: tests flags in FF55 first and may skip to 45AD | | B+R | [S:PC14XX-INTERNALS] [ROM:pc1403/extrom09.bin@4587] |
+| PC-1403 | 4587, bank 09 | 17799 | show internal RAM 10–27 with the cursor. ROM: always draws all 24 codes, no terminator (PC14XX-INTERNALS: a 00-terminated string). With FF55 b0 clear and b5 set, the code at the internal-RAM address in FF3E becomes `_` (5F) if it is 00, else the block F9 (the code is saved in FF3D and FF54 b2 set, so the key wait blinks it); then 45AD | FF3E (in) | B+R | [S:PC14XX-INTERNALS] [ROM:pc1403/extrom09.bin@4587] |
 | PC-1403 | 1D58 | 7512 | show the text in internal RAM 10–27 (24 characters): `LIJ 06`, then the bank-09 far call 1D5E to vector 4006 = `JP 457A` | | B+R | [S:GH-SHARPTOOLS] [ROM:pc1403/introm.bin@1D58] [ROM:pc1403/extrom09.bin@4006] |
 | PC-1403 | 60EB, bank 0B | 24811 | like 45B1 but the text starts at internal RAM 18, with a short pause afterwards | | B+R | [S:HRAST-1403-NOTES p.11] [ROM:pc1403/extrom0b.bin@60EB] |
 | PC-1403 | 612A, bank 0B | 24874 | as 60EB without the pause | | B+R | [S:HRAST-1403-NOTES p.9] [S:HRAST-1403-NOTES p.11] [ROM:pc1403/extrom0b.bin@612A] |
@@ -210,7 +217,8 @@ Register helpers (all B+R unless marked):
 | PC-1403 | 0169 | 361 | 1 → Y | [S:HRAST-1403-NOTES p.9] [ROM:pc1403/introm.bin@0169] |
 | PC-1403 | 01E6 / 01CA | 486 / 458 | X → Y / Y → X (ffxx68's comment on 01CA says the opposite; the `LP 10; LIQ 18; MVW` agrees with Hrast) | [S:HRAST-1403-NOTES p.8-9] [ROM:pc1403/introm.bin@01CA] [ROM:pc1403/introm.bin@01E6] |
 | PC-1403 | 027F | 639 | X ⇄ Y | [S:HRAST-1403-NOTES p.9] [S:FFXX68-INTROM] [ROM:pc1403/introm.bin@027F] |
-| PC-1403 | 0624, 06B0, 078A, 0790 | 1572, 1712, 1930, 1936 | constants into Y: 0.6, 0.9, 180/π, π | [S:HRAST-1403-NOTES p.8] [S:HRAST-1403-NOTES p.10] [ROM:pc1403/introm.bin@0624] |
+| PC-1403 | 0624, 077E, 078A, 0790 | 1572, 1918, 1930, 1936 | constants into Y: 0.6, log10 e (0.434294481903), 180/π, π. Hrast also lists 06B0 (1712) for 0.9; that is not an entry: it is the GRAD branch of 069D (angle factor), which ORs the digits of 0.9 into Y and gives 0.9 only because 069D has just cleared Y | [S:HRAST-1403-NOTES p.8] [S:HRAST-1403-NOTES p.10] [ROM:pc1403/introm.bin@0624] [ROM:pc1403/introm.bin@077E] [ROM:pc1403/introm.bin@06B0] |
+| PC-1403 | 0796–0825 | 1942–2085 | constant table, read with `DATA` (DP cannot reach the internal ROM): 20 mantissas of 6 bytes (12 digits, no exponent), 0796 + 6k = log10(1 + 10^−k) for k = 0–12 and 07E4 + 6k = atn(10^−k) in degrees for k = 0–6; then three 8-byte numbers: 080E log10 e, 0816 180/π, 081E π | [ROM:pc1403/introm.bin@0796] |
 | PC-1401 | 00F2 / 00FE / 0113 | 242 / 254 / 275 | 0 → Y / 0 → X / 1 → Y (same code as PC-1403 0143/014F/0169) (R) | [ROM:pc1401/cpu-1401.rom@00F2] [ROM:pc1401/cpu-1401.rom@0113] |
 | PC-1401 | 019A, 0180, 018C, 01A8, 01B6, 01C2, 01C7, 01DF | | 8-byte moves between 10, 18, 20, 28 (I = 7; P, Q) | [S:LEHMAYR-1401-ROM p.1] [ROM:pc1401/cpu-1401.rom@019A] |
 | PC-1401 | 01F3 | 499 | X ⇄ Y (same code as PC-1403 027F) (R) | [ROM:pc1401/cpu-1401.rom@01F3] |
@@ -220,9 +228,9 @@ Conversions:
 
 | Machine | Addr | Dec | Function | Ev. | Source |
 |---|---|---|---|---|---|
-| PC-1403 | 1609 | 5641 | BCD X → 16-bit binary in 18 (low) / 19 (high); error 3 (C = 1) when out of range or not an integer; error 9 for a string | B+R | [S:HRAST-1403-NOTES p.8-9] [ROM:pc1403/introm.bin@1609] [ROM:pc1403/introm.bin@1673] |
-| PC-1403 | 15FA | 5626 | same with mode 0C (Lehmayr's one-byte variant on the PC-1401) (unverified) | R | [ROM:pc1403/introm.bin@15FA] |
-| PC-1403 | 160F | 5647 | Hrast: BCD → signed binary −32768…32767 (entry after the mode byte is set; mode in 32 must be set by the caller) | B+R | [S:HRAST-1403-NOTES p.8] [ROM:pc1403/introm.bin@160F] |
+| PC-1403 | 1609 | 5641 | BCD X → 16-bit binary in 18 (low) / 19 (high), mode 08 (0–65535). The integer part is taken: a fraction is cut without an error (\|x\| < 1 gives 0). Error 3 (C = 1) when out of range or more than 5 integer digits; error 9 for a string | B+R | [S:HRAST-1403-NOTES p.8-9] [ROM:pc1403/introm.bin@1609] [ROM:pc1403/introm.bin@1673] |
+| PC-1403 | 15FA | 5626 | same with mode 0C (0–255; Lehmayr's one-byte variant on the PC-1401) | R | [ROM:pc1403/introm.bin@15FA] |
+| PC-1403 | 160F | 5647 | the same conversion with the mode already in (32) b0–b3. Modes: 01 1–65279 (line numbers), 04 1–255, 06 1–80, 08 0–65535, 0A −32768…32767 (two's complement, the only mode that takes a negative number), 0C 0–255, 0E 0–80. Hrast calls 160F the signed conversion; it is signed only with mode 0A in (32) | B+R | [S:HRAST-1403-NOTES p.8] [ROM:pc1403/introm.bin@160F] [ROM:pc1403/introm.bin@1609] |
 | PC-1403 | 144D | 5197 | signed binary in 18/19 → BCD X | B+R | [S:HRAST-1403-NOTES p.8-9] [S:FFXX68-INTROM] [ROM:pc1403/introm.bin@144D] |
 | PC-1403 | 0E35 | 3637 | binary → BCD step: for K + 1 bits of (0E), LSB first, adds the BCD weight in 1A–1C to the BCD sum in 12–14 when the bit is 1, doubling the weight each bit; then copies 1A–1C to 22–24. 144D calls it for the low byte (K = 07, weight 1 = (1C) := 10, units digit in the high nibble of 14) and again for the high byte | R | [ROM:pc1403/introm.bin@0E35] [ROM:pc1403/introm.bin@1464] |
 | PC-1403 | 1446 | 5190 | unsigned binary (0–65535) in 18/19 → BCD X; 144D is the signed entry | B+R | [S:FFXX68-INTROM] [S:GH-LITTLEC] [ROM:pc1403/introm.bin@1446] |
