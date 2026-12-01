@@ -89,9 +89,9 @@ The select chart marks 1.6 ms, 22 ms, 1.5 ms and ~30 ms, the data chart 500 µs 
 A test print of all 256 printer codes ([Shared/CE-126P.md](Shared/CE-126P.md#character-set)) showed 08 and 0A acting as
 controls (both drop what came before them on the line, 0A also feeds a line) and 00 printing nothing [HW:2026-12-01 CE-126P].
 Open: whether 00 advances the head, what 0E and 0F do, whether any other code below 20 is a control when it is not
-followed by printable codes, and what the glyphs 06, 07, 17 and 95–97 stand for, and whether 90–94 are the operators TRACE prints.
+followed by printable codes, and what the glyphs 06, 07 and 17 stand for (95–97 read as ⁻ ⁻¹ ₋; for 06/07 the theory of a character ROM shared with a dot-matrix Sharp desktop printer or cash register, memory empty / in use; not the type-wheel CS-2635H), and whether 90–94 are the operators TRACE prints.
 *Test:* HW: print `0` + code + `X` lines for 00, 08, 0A, 0E, 0F with the raw-print routine and compare column positions;
-DOC: a CE-126P or MTP-201/SC6994 code table, a Japanese CE-126P/CE-125 manual.
+DOC: a CE-126P or MTP-201/SC6994 code table, a Japanese CE-126P/CE-125 manual, the manual of a dot-matrix Sharp printing calculator or cash register of the same years.
 
 ### CE-126P line length and feed key
 The PC-1403 ROM always sends 24 codes before 0D [ROM:pc1403/extrom09.bin@4C63]. What a 25th code before 0D does

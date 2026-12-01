@@ -5,8 +5,8 @@ code,columns,rows,unicode,char,name,identified,note
 03,3E 7F 41 41 22,0E 19 18 18 18 19 0E,U+2102,ℂ,DOUBLE-STRUCK CAPITAL C,sure,"double-struck C (complex numbers), doubled left stroke"
 04,7F 7F 09 09 06,1E 19 19 1E 18 18 18,U+2119,ℙ,DOUBLE-STRUCK CAPITAL P,sure,"double-struck P, doubled left stroke"
 05,7F 7F 49 49 49,1F 18 18 1F 18 18 1F,U+1D53C,𝔼,MATHEMATICAL DOUBLE-STRUCK CAPITAL E,sure,"double-struck E, doubled left stroke"
-06,60 20 40 20 60,00 00 00 00 00 1B 15,,,,none,"tiny capital M in the bottom two rows, dot for dot the M of 8E/8F; meaning unknown"
-07,68 28 48 28 68,00 00 00 1F 00 1B 15,,,,none,the tiny M of 06 with a bar in row 3 above it; meaning unknown
+06,60 20 40 20 60,00 00 00 00 00 1B 15,,,,none,"tiny capital M in the bottom two rows, dot for dot the M of 8E/8F; meaning unknown (with 07 perhaps memory empty / in use, unverified)"
+07,68 28 48 28 68,00 00 00 1F 00 1B 15,,,,none,"the tiny M of 06 with a bar in row 3 above it; meaning unknown (with 06 perhaps memory empty / in use, unverified)"
 08,,,,,,none,control: the line printed without the label and space sent before it; the codes after it kept their columns
 09,41 7F 41 7F 41,1F 0A 0A 0A 0A 0A 1F,U+2161,Ⅱ,ROMAN NUMERAL TWO,likely,
 0A,,,,,,none,"control: one empty line was fed, and the line printed without the label and space sent before it"
@@ -148,9 +148,9 @@ code,columns,rows,unicode,char,name,identified,note
 92,11 0A 04 0A 11,11 0A 04 0A 11 00 00,U+00D7,×,MULTIPLICATION SIGN,likely,"the bitmap of 12 one row higher, same size; perhaps the operator shown by TRACE (unverified)"
 93,04 04 15 04 04,04 00 1F 00 04 00 00,U+00F7,÷,DIVISION SIGN,likely,"the bitmap of 13 one row higher, same size; perhaps the operator shown by TRACE (unverified)"
 94,10 08 04 02 01,01 02 04 08 10 00 00,U+002F,/,SOLIDUS,sure,"the bitmap of 2F one row higher, same size, like 90–93"
-95,00 00 04 04 04,00 00 07 00 00 00 00,,,,none,"short bar in the right half, row 2"
-96,04 04 04 00 1F,01 01 1D 01 01 00 00,,,,none,"short bar left, vertical bar right"
-97,00 00 10 10 10,00 00 00 00 07 00 00,,,,none,"short bar in the right half, row 4"
+95,00 00 04 04 04,00 00 07 00 00 00 00,U+207B,⁻,SUPERSCRIPT MINUS,likely,"short bar in the right half, row 2: the middle of the upper five rows that 80–89 use"
+96,04 04 04 00 1F,01 01 1D 01 01 00 00,U+207B U+00B9,⁻¹,SUPERSCRIPT MINUS + SUPERSCRIPT ONE,likely,"short bar in row 2 and a stroke in the upper five rows, read as a raised ""−1"" in one cell"
+97,00 00 10 10 10,00 00 00 00 07 00 00,U+208B,₋,SUBSCRIPT MINUS,likely,"short bar in the right half, row 4: the middle of the lower five rows"
 98,00 00 0E 11 00,02 04 04 04 02 00 00,U+207D,⁽,SUPERSCRIPT LEFT PARENTHESIS,likely,
 99,00 11 0E 00 00,08 04 04 04 08 00 00,U+207E,⁾,SUPERSCRIPT RIGHT PARENTHESIS,likely,
 9A,00 05 02 05 00,0A 04 0A 00 00 00 00,U+02E3,ˣ,MODIFIER LETTER SMALL X,likely,small x in the top three rows
