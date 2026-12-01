@@ -217,7 +217,7 @@ falls [S:SM-CE126P p.2] [S:SM-CE129P p.2] [S:GH-SHARPMANAGER] (`Arduino/Sharp.in
 not known), then FF57 b2 := 1 (printer ready). Without an answer to 0F, FF57 b2 stays 0 and no error is shown; LLIST,
 LPRINT in a direct command and LFILES call the init first.
 
-**Character conversion** [ROM:pc1403/extrom09.bin@4C7E] [ROM:pc1403/extrom09.bin@4B72]:
+**Character conversion** [ROM:pc1403/extrom09.bin@4C7E] [ROM:pc1403/extrom09.bin@4B72]: (what the printer prints for each code it receives: [CE-126P.md](CE-126P.md#character-set))
 
 | PC-1403 code | Sent |
 |---|---|
@@ -312,10 +312,10 @@ noted [ROM:pc1403/extrom0a.bin@7EA6] [ROM:pc1403/extrom0a.bin@7EE8]. Multi-byte 
 | 0C | SET | name (wildcards), 00 01 (P) or FF FE (blank) | — | 7D15 |
 | 0D | COPY | source name, destination name | — (see below) | 7A05 |
 | 0E | open for LOAD, MERGE, CHAIN, LOAD M | name | type (20/21), size (3), sum | 6EA4, 7524 |
-| 0F | read the rest of a binary file | 00 (LOAD, MERGE) / 01 (CHAIN, LOAD M) | size − 16 bytes in blocks of 256, each + sum; closing status | 7026, 75D9 |
+| 0F | read the rest of a binary file | 00 (LOAD, MERGE) / 01 (CHAIN, LOAD M) | size − 16 bytes in blocks of 256 counted from the start of this reply (file offset 16), each + sum; closing status | 7026, 75D9 |
 | 10 | create for SAVE, SAVE M | name, 20 | — | 72EF, 76CF |
 | 11 | binary size | 00 (SAVE) / 01 (SAVE M), size (3) = data + 16 | — ; then data frames | 7350, 76E7 |
-| 12 | read one text line (LOAD of an ASCII file) | 01 | text to CR or 1A (LF dropped), sum, status | 6F41 |
+| 12 | read one text line (LOAD of an ASCII file) | 01 | text to CR or 1A, sum, status; the ROM drops an LF but reads the sum right after CR, so no LF may follow CR in the same reply | 6F41 |
 | 13 / 14 | INPUT# string / number | file 02–07 | item text, 00, sum, status | 6DF6 |
 | 15 | PRINT# item or line end | file 02–07 | — ; then a data frame | 6897, 69C4, 6AD0 |
 | 16 | SAVE ,A: one line | 01 | — ; then a data frame | 7490 |

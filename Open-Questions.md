@@ -85,6 +85,14 @@ For the PC-1403 the ROM reads ACK as 3C00 b7 and the pins back on IB b4–b7 [RO
 The select chart marks 1.6 ms, 22 ms, 1.5 ms and ~30 ms, the data chart 500 µs and 480 µs; the edges they refer to are unclear in the scan [S:CE-126P-SERVICE-MANUAL-PARTIAL-12P p.2].
 *Test:* ROM: PC-1250 printer routine WAIT counts; HW with a logic analyser.
 
+### CE-126P control codes and unidentified glyphs
+A test print of all 256 printer codes ([Shared/CE-126P.md](Shared/CE-126P.md#character-set)) showed 08 and 0A acting as
+controls (both drop what came before them on the line, 0A also feeds a line) and 00 printing nothing [HW:2026-12-01 CE-126P].
+Open: whether 00 advances the head, what 0E and 0F do, whether any other code below 20 is a control when it is not
+followed by printable codes, and what the glyphs 06, 07, 17 and 95–97 stand for, and whether 90–94 are the operators TRACE prints.
+*Test:* HW: print `0` + code + `X` lines for 00, 08, 0A, 0E, 0F with the raw-print routine and compare column positions;
+DOC: a CE-126P or MTP-201/SC6994 code table, a Japanese CE-126P/CE-125 manual.
+
 ## PC-140x
 
 ### PC-1403 bank latch width and read-back

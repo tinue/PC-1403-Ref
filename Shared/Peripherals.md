@@ -10,7 +10,7 @@ Status: cited. RAM-card compatibility lists come from a web museum (rank 4).
 | Device | Kind | Port | Hosts (per Sharp) | Detail |
 |---|---|---|---|---|
 | CE-125 | 24-column thermal printer + microcassette | 11-pin, SEL protocol | PC-1250/1251 | below |
-| CE-126P | 24-column thermal printer + cassette interface | 11-pin, SEL or XOUT-select protocol | PC-1245, 1250, 1251, 1401 (EL-5500); also used with PC-1350/1360 | below |
+| CE-126P | 24-column thermal printer + cassette interface | 11-pin, SEL or XOUT-select protocol | PC-1245, 1250, 1251, 1401 (EL-5500); also used with PC-1350/1360 | [CE-126P.md](CE-126P.md) |
 | CE-129P | printer + cassette interface | 11-pin, XOUT-select protocol | EL-5500, PC-1401/1402, PC-1421, PC-1430 | below |
 | CE-130T | RS-232C level converter | 15-pin | PC-1350 "etc." | below |
 | CE-140F | 2.5" pocket disk drive | 11-pin, nibble protocol | PC-1360, 1403, 1425, 1460 | below |
@@ -43,21 +43,7 @@ from a tachogenerator, home position from a mechanical switch, 58 mm paper
 
 ## CE-126P (printer + cassette interface)
 
-| Item | Value | Source |
-|---|---|---|
-| Printer | MTP-201 (identical to CE-125), 24 positions, ≈0.8 line/s | [S:SM-CE126P p.1] |
-| Paper | EA-1250P thermal roll, 58 mm | [S:SM-CE126P p.1] |
-| Power | 4 × AA; options EA-23E adaptor, EA-27B NiCd | [S:SM-CE126P p.1] |
-| Tape | any recorder via MIC (record), EAR (play) and REMOTE plugs | [S:SM-CE126P p.1] |
-| Interface CPU ("P-CPU") | NEC µPD7506 4-bit; reads SEL1, SEL2, BUSY, XOUT, DOUT; drives ACK, DIN (= printer error, high on error), remote ON/OFF pulses | [S:SM-CE126P p.3] |
-| Printer controller ("PCU") | SC6994, 4-bit parallel or serial input from the P-CPU, 16/24-column select, drives head H1–H7 and motor | [S:SM-CE126P p.3-4] |
-| Print density | 20 kΩ trimmer next to the battery case | [S:EDGAR-PUE-HWCE126P] |
-| Extra characters | codes 1–12, 21–31, 254–255 print glyphs not reachable with plain `LPRINT` | [S:EDGAR-PUE-HWCE126P] |
-
-The P-CPU behaves differently depending on the host: SEL1/SEL2 select for PC-1245/1250/1251, XOUT-high select byte
-for PC-1401/EL-5500 [S:SM-CE126P p.2]. Remote relay: [11-Pin-Port.md](11-Pin-Port.md#remote-relay).
-The 11-pin cable is wired to PCB pads A–K in a different order from the connector [S:EDGAR-PUE-HWCE126P]. The CE-140F
-has a pass-through 11-pin connector for the CE-126P [S:CE-140F-OPERATION-MANUAL-EN-DE-FR p.6].
+Hardware, recorder hookup, what the host sends and the printer's character set: [CE-126P.md](CE-126P.md).
 
 ## CE-129P (printer + cassette interface)
 
