@@ -197,7 +197,7 @@ Reserve-program bytes are the stored key texts; SHIFT-key labels are one byte ea
 The tape byte writer `TAPE_WRBYTE` [ROM:pc1403/introm.bin@09EE] sends the byte in A low nibble first. `CSAVE` writes
 70 (71 with a password: the password block follows the name), `CSAVE M` 76 with the address header, `PRINT#` 74
 [ROM:pc1403/extrom0a.bin@5BF0] [ROM:pc1403/extrom0a.bin@6141]. The cassette remote is switched on with 11-pin device
-code 10 before the leader and off with code 00 at the end (unverified that code 10 is the remote)
+code 10 before the leader and off with code 00 at the end (the CE-126P's relay clicks on 10 and lets go at the end [HW:2026-12-04 CE-126P])
 [ROM:pc1403/extrom0a.bin@6306]. With a breakpoint
 on it in Calc-U-1403 (PC-1403H, cold boot), `CSAVE M "AB";&8100,&8103` with the bytes 01 02 03 04 at 8100 sends, as A
 values: `67`, name `00 00 00 00 00 42 41 F5`, `F1`, header `00 00 00 00 81 00 00 03`, `C0`, data `10 20 30 40`, `FF FF`, `82`

@@ -208,9 +208,15 @@ In Calc-U-1403 (PC-1403H, cold boot, ENTER at `MEMORY ALL CLEAR O.K.?`) [EMU:c14
 | Pointer copies at RAM base + 6 (8006 …) | written by the ROM when it stores a typed line and when it powers down (POWER OFF); a `POKE`-like write of FF03 alone is not copied while the machine waits for a key |
 | Lines written into RAM by hand (FF marker, lines, FF marker), FF03 set, FF05 = start | `RUN` runs them; after POWER OFF and ON the program and FF03 are kept and the copy at 8009 matches |
 
-So a loaded program needs FF01 (unchanged), FF03 and the two markers; FF05 = start is what typing leaves. What `CLOAD`
-itself writes (FF05, FF07, the variables, the password) is not observed yet: the emulator has no tape
-([Open-Questions.md](../Open-Questions.md#pc-1403-what-cload-writes-into-the-system-ram)).
+So a loaded program needs FF01 (unchanged), FF03 and the two markers; FF05 = start is what typing leaves.
+
+`CLOAD` of a BASIC file (PC-1403H, CE-126P, a tape the ROM recorded; before it `NEW`, `DIM B(5)`, `A=7`, `B(5)=3`)
+[EMU:c1403-cload-writes]:
+
+| File | What `CLOAD` writes |
+|---|---|
+| ID 70 (`CSAVE "A"`) | FF03 to the new end; FF05 (start), FF07 and the variables and arrays stay (`A` 7, `B(5)` 3 afterwards); FF13 bit 2 set (02 → 06); onto a program protected with `PASS "CD"`: FF14 bit 5 cleared (28 → 08), FF09–FF10 left as they were (F5 43 44 …) |
+| ID 71 (`CSAVE "A","AB"`) | the same, and the password: FF09 = F5, FF0A–FF0B = 41 42, FF0C–FF10 = 00, FF14 bit 5 set (08 → 28): the program is protected at once (no `LIST`, `CSAVE` does nothing) |
 
 `PASS "ABC"` in RUN mode with a program in memory writes FF09 = F5, FF0A–FF0C = 41 42 43, FF0D–FF10 = 00, and sets FF14
 bit 5 (08 → 28); the copies at 800F … follow at once. With no program (after `NEW`) the same `PASS` changes nothing

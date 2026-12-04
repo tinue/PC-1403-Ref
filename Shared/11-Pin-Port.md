@@ -187,8 +187,8 @@ first, so its ERROR 8 tail is dead code [ROM:pc1403/extrom0a.bin@6377].
 |---|---|---|
 | 0F | printer init, answer required [ROM:pc1403/extrom09.bin@4A72] | presence test before the printer select; no answer = no printer |
 | 20 | printer init and before every print line [ROM:pc1403/extrom09.bin@4A7B] | printer select; CE-126P data bytes follow |
-| 10 | before every tape write (leader) and tape read search [ROM:pc1403/extrom0a.bin@6306] [ROM:pc1403/extrom0a.bin@5BF0] [ROM:pc1403/extrom0a.bin@5C17] | cassette remote on (inferred from the callers) |
-| 00 | after a tape operation, on BRK [ROM:pc1403/extrom0a.bin@630A] [ROM:pc1403/introm.bin@0A96] [ROM:pc1403/introm.bin@130C] | deselect / remote off (inferred) |
+| 10 | before every tape write (leader) and tape read search [ROM:pc1403/extrom0a.bin@6306] [ROM:pc1403/extrom0a.bin@5BF0] [ROM:pc1403/extrom0a.bin@5C17] | cassette remote on: the CE-126P's relay clicks [HW:2026-12-04 CE-126P] |
+| 00 | after a tape operation, on BRK [ROM:pc1403/extrom0a.bin@630A] [ROM:pc1403/introm.bin@0A96] [ROM:pc1403/introm.bin@130C] | deselect, remote off: the CE-126P's relay lets go at the end of the operation [HW:2026-12-04 CE-126P] |
 | 41 | every CE-140F frame [ROM:pc1403/extrom0a.bin@658E] | CE-140F; a command byte follows (protocol 3) |
 | 45 | alone, at the end of the cold start, by MEM_PACK_OFF and on the power-off path [ROM:pc1403/extrom0a.bin@7C5D] [ROM:pc1403/introm.bin@1D6A] | CE-140F, no command or answer frame; meaning unknown |
 
@@ -362,7 +362,7 @@ reads in a CE-1600F, so the CE-140F writes this layout itself. The sector detail
 | CE-126P | its 4-bit CPU sends a "remote ON" pulse (REMO1) and a "remote OFF" pulse (REMO2) — a pulse-driven (latching) relay. Host side: SEL1 = H, SEL2 = L (protocol 1) or a select byte (protocol 2) | [S:SM-CE126P p.2-3] |
 | CE-129P | same pulse outputs REM1/REM2 | [S:SM-CE129P p.3] |
 | PC-1401 | ROM entry points: relay on `CALL 43007` / off `CALL 43008` (old ROM), `CALL 43107` / `CALL 43108` (new ROM; only these were tested by the author) | [S:EDGAR-PUE-HWCE126P] |
-| PC-1403 | select code 10 before every tape write and read search, 00 after the operation and on BRK (remote on/off by inference from the callers) | [ROM:pc1403/extrom0a.bin@5BF0] [ROM:pc1403/extrom0a.bin@5C17] [ROM:pc1403/extrom0a.bin@572D] |
+| PC-1403 | select code 10 before every tape write and read search, 00 after the operation and on BRK: `CSAVE` clicks the CE-126P's relay before the leader and it lets go at the end; without a CE-126P the PC-1403 sounds and writes the tape all the same [HW:2026-12-04 CE-126P] | [ROM:pc1403/extrom0a.bin@5BF0] [ROM:pc1403/extrom0a.bin@5C17] [ROM:pc1403/extrom0a.bin@572D] |
 
 ## Tape on the same connector
 

@@ -52,12 +52,8 @@ CPU pin tables: IB8 (b7) = ACK, IB7 (b6) = Din [S:SM-1250 p.6] [S:SM-1260 p.3] [
 *Test:* ROM: trace the PC-1350 LPRINT path to the INB/TSIA 40 and TSIA 80 routines (which bit is polled, which is shifted in). HW: drive pin 9 and read `INB`.
 
 ### Device-select byte values (XOUT protocol)
-Settled for the PC-1403 by the ROM: 0F = presence test, an answer on ACK is required (printer probe), 20 = printer select before every printed line, 10 before tape operations, 41 = CE-140F with a command byte, 45 = CE-140F with no command byte (cold start, MEM_PACK_OFF), 00 = deselect at the end of a tape operation and on BREAK [ROM:pc1403/extrom09.bin@4A72] [ROM:pc1403/extrom09.bin@4A7B] [ROM:pc1403/extrom0a.bin@6306] [ROM:pc1403/extrom0a.bin@658E] [ROM:pc1403/extrom0a.bin@630A]; details in [Shared/11-Pin-Port.md](Shared/11-Pin-Port.md). Still open: what the CE-126P does with 0F, 10 and 00 (see the cassette-remote entry below), what the CE-140F does with 45 (own entry), and the codes of the PC-1401 and PC-1360 ROMs.
+Settled for the PC-1403 by the ROM: 0F = presence test, an answer on ACK is required (printer probe), 20 = printer select before every printed line, 10 before tape operations, 41 = CE-140F with a command byte, 45 = CE-140F with no command byte (cold start, MEM_PACK_OFF), 00 = deselect at the end of a tape operation and on BREAK [ROM:pc1403/extrom09.bin@4A72] [ROM:pc1403/extrom09.bin@4A7B] [ROM:pc1403/extrom0a.bin@6306] [ROM:pc1403/extrom0a.bin@658E] [ROM:pc1403/extrom0a.bin@630A]; details in [Shared/11-Pin-Port.md](Shared/11-Pin-Port.md). The CE-126P switches its cassette relay on with 10 and off with 00 [HW:2026-12-04 CE-126P]. Still open: what the CE-126P does with 0F, what the CE-140F does with 45 (own entry), and the codes of the PC-1401 and PC-1360 ROMs.
 *Test:* ROM: the XOUT-high loop in the PC-1401 CPU ROM (near 0B6A) and the PC-1360 ROM.
-
-### Is 11-pin device code 10 the cassette remote?
-The PC-1403 sends 10 before every tape operation and 00 after it, and reports no failure [ROM:pc1403/extrom0a.bin@6306] [ROM:pc1403/extrom0a.bin@630A]; GH-SHARPMANAGER treats 10 as the cassette device [S:GH-SHARPMANAGER]. Does a CE-126P switch its remote relay on 10 and off on 00?
-*Test:* HW: CE-126P with a recorder on REM; `CSAVE` and BREAK, listen for the relay; logic analyser on pins 5/7.
 
 ### Which printer protocol the PC-1360 uses
 The CE-126P manual names only PC-1245/1250/1251 (SEL scheme) and PC-1401/EL-5500 (XOUT scheme) [S:SM-CE126P p.2]. The PC-1403 prints with the XOUT scheme, settled by its ROM [ROM:pc1403/extrom09.bin@4A82] (and a working replacement interface [S:GH-SHARPMANAGER]) and the PC-1350 ROM raises XOUT for command bytes (emulator running the ROM) [S:GH-SC61BOX]; the PC-1360/1475 are still an inference.
@@ -232,6 +228,10 @@ Fischel's new-ROM `CALL 44654` (AE6E) and `CALL 37102` (90EE) [S:FISCHEL-1401-SH
 Fischel: `CALL 53` (0035) powers off, only BRK switches back on without losing the program [S:FISCHEL-1401-SH p.41]. Schulze says this of 04E3 and calls 0035 just "power off" [S:SCHULZE-1403-SPB p.181-182]. The ROM code at 0035 (the same in both ROMs) never sets the OFF bit: it restarts through the reset code [ROM:pc1403/introm.bin@0035] [ROM:pc1401/cpu-1401.rom@0035]. 04E3 returns at once while ON/BRK is held, else writes FF1E := 5A, saves FF00–FF1F and writes the power-off bit [ROM:pc1403/introm.bin@04E3]; the cold start keeps the program after 5A. Open: what the books saw after `CALL 53` (the restart, or the prompt `MEMORY ALL CLEAR O.K.?`), and whether ON alone wakes the PC-1403 after 04E3.
 *Test:* EMU/HW: `CALL 53` and `CALL 1251`, press ON or BRK, check the program.
 
+### PC-1403: FF14 bit 3
+Set from the first typed line on; `NEW` leaves it, `CLOAD` too [EMU:c1403-program-pointers] [EMU:c1403-cload-writes]. Its meaning is unknown.
+*Test:* ROM: the readers of FF14 in banks 08–0A.
+
 ### Is the PC-1403 table at 1E80 a public interface?
 The `JP` slots 1E80–1EAC are never called by the ROM [ROM:pc1403/introm.bin@1E80]. Who uses them (CE-140F/peripheral ROMs, Sharp ML docs)? What do the "bank 0C–0E" stubs at 1E72 do [ROM:pc1403/introm.bin@1E72]? (13FB and 1410 are the serial-port waits for CS and CD [ROM:pc1403/introm.bin@13FB].)
 *Test:* ROM: 1E80-range calls in the PC-1425/1450 dumps.
@@ -267,15 +267,6 @@ The matrix in PC-140x-Keyboard.md is reconstructed from the scan routine and key
 ### PC-1403 key-table entries for absent keys
 The normal table has values 14, 16, 18, 19 at codes 3F, 1A, 47, 4F (KO5/6/7×IA5, IA6×IA7) where the panel has no key [ROM:pc1403/extrom08.bin@4240] [S:SCHULZE-1403-SPB p.275].
 *Test:* ROM: trace the handling of values 14–19 after 4F72 in bank 08.
-
-### PC-1403: what CLOAD writes into the system RAM
-Typing a program moves only FF03 (FF05 stays at the start, FF07 and the variables stay) [EMU:c1403-program-pointers].
-Not known: whether `CLOAD` of a BASIC file also sets FF05, clears the variables (FF07 = FB10) or arrays, and what it
-does with the password when the file has none (ID 70) or one (ID 71) — whether the loaded program is protected at once.
-Calc-U-1403's loader clears the password for ID 70 and sets it for ID 71, and keeps the variables (an assumption).
-Also unknown: FF14 bit 3, set from the first typed line on.
-*Test:* HW: `PASS "AB"`, `CSAVE`; `NEW`, `DIM B(5)`, `CLOAD`; read FF05–FF10 and FF14 with `PEEK`, try `LIST`. Then the same
-with a file saved without a password onto a machine with `PASS` set. EMU: once the tape deck exists, the same scenario.
 
 ## PC-125x / PC-126x
 

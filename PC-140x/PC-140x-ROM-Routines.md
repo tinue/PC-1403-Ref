@@ -182,6 +182,8 @@ Birkicht's PC-1401 beep: `POKE x,2,209,234,195,55: CALL x` = `LIA D1; CAL 0AC3; 
 FOR loop [S:FISCHEL-1401-SH p.41]. Laue's PC-1403 tone routines drive the control port directly (`LIP 5F; ORIM 20;
 OUTC` + delay loop; 20 = 2 kHz, 30 = 4 kHz, 10 = Xout high) [S:LAUE-1403-SH p.33-34]. Hrast's BEEP keyword address
 23194 (5A9A, bank 09) is inside a routine in the dump [S:HRAST-1403-NOTES p.7] [ROM:pc1403/extrom09.bin@5A9A].
+BRK during `BEEP n` ends the tone at once (control port back to silence) and the PC-1403 takes keys again;
+no tone is left on [EMU:c1403-beep-brk].
 
 ## BCD arithmetic and conversion
 
