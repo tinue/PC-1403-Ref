@@ -142,6 +142,22 @@ No Sharp document for the PC-1401's 576 kHz is in the catalog.
 | ALL RESET | button on the back; pressed together with a front key it keeps programs, alone it leads to `MEMORY ALL CLEAR O.K.?` | [S:LAUE-1403-SH p.108] |
 | ON/OFF | the power switch is read by the CPU on IA7/IA8; the CPU keeps running, "off" blanks the display and waits | [S:SCHULZE-1403-SPB p.275] [S:SCHULZE-1403-SPB p.179] |
 
+## Buzzer
+
+A bare piezo disc, glued to the inside of the back case and wired to the board by two leads (PC-1403H, case opened) [HW:2026-12-04 PC-1403H]. The case is part of what is heard, so the disc alone would sound different. The CPU drives it through Xout (control port b4–b6, [../CPU/SC61860-IO-and-Timers.md](../CPU/SC61860-IO-and-Timers.md)).
+
+Heard and recorded with a phone microphone on a PC-1403H [HW:2026-12-04 PC-1403H]:
+
+| What | Heard |
+|---|---|
+| `BEEP 3` | three tones of about 270 ms each, one every 410 ms or so (the time a tone is heard includes its ring-down) |
+| `BEEP` spectrum | lines at 4, 8 and 12 kHz; 12 kHz the strongest, 2 to 6 dB above 4 kHz, 8 kHz about 20 dB below 12 kHz |
+| CAL → RUN (the BASIC key from CAL) | two short, sharp clicks 70–90 ms apart: the printer probe's device select (code 0F, [ROM:pc1403/extrom09.bin@4A72]) holds Xout high for that long; broadband, 2.5 to 16 kHz |
+| Back to CAL | silent |
+| Click against `BEEP` | 11 to 17 dB lower in RMS over 10 ms, 5 to 11 dB lower at the peak |
+
+The distance to the microphone and its response are unknown, so only the ratios count.
+
 ## Connectors
 
 The 11-pin port is shared with the other families; its protocol is in [../Shared/11-Pin-Port.md](../Shared/11-Pin-Port.md).
