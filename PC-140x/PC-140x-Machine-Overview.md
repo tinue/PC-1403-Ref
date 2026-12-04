@@ -154,6 +154,7 @@ Heard and recorded with a phone microphone on a PC-1403H [HW:2026-12-04 PC-1403H
 | `BEEP` spectrum | lines at 4, 8 and 12 kHz; 12 kHz the strongest, 2 to 6 dB above 4 kHz, 8 kHz about 20 dB below 12 kHz |
 | CAL → RUN (the BASIC key from CAL) | two short, sharp clicks 70–90 ms apart: the printer probe's device select (code 0F, [ROM:pc1403/extrom09.bin@4A72]) holds Xout high for that long; broadband, 2.5 to 16 kHz |
 | Back to CAL | silent |
+| Leaving `MEMORY ALL CLEAR O.K.?` (ENTER after an ALL RESET) | a double click like the one leaving CAL; rarely heard, since an ALL RESET is rare |
 | Click against `BEEP` | 11 to 17 dB lower in RMS over 10 ms, 5 to 11 dB lower at the peak |
 
 The distance to the microphone and its response are unknown, so only the ratios count.
