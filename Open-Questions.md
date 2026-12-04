@@ -188,17 +188,9 @@ Legend and §1-7: 74 [S:SHARP-1260-TAPE p.2, p.14] [S:SHARP-1350-MLRM p.171]; da
 The PC-1403 writes 74 and reads 24 as an old-series data file (see [Shared/Tape-Format.md](Shared/Tape-Format.md)), so 74 is the new-series value there; open for the PC-1350/1260 documents' 24.
 *Test:* ROM: PRINT# in `bas-1350.rom` near the header writer 9CF5; HW: record a PRINT# file.
 
-### Checksum directly before FF FF
-Sharp's flowchart writes a checksum after every 120 bytes even when it is the last [S:SHARP-1260-TAPE p.4]; PocketTools `bin2wav.c` never writes one right before FF FF.
-*Test:* HW/EMU: save a program with exactly 120 body bytes.
-
 ### New-series reserve-program block size
 Legend: 80 bytes; flowchart: 120 [S:SHARP-1350-MLRM p.171-172].
 *Test:* HW: CSAVE in RESERVE mode with more than 80 bytes of key texts; where does the checksum fall?
-
-### Simple-variable label in data files
-"DIM 1 and DIM 2 reversed" [S:SHARP-1350-MLRM p.181] vs. "put 0 in DIM 1, DIM 2" [S:SHARP-1260-TAPE p.17].
-*Test:* HW: PRINT# a single simple variable (e.g. `AB`), decode its 5-byte label.
 
 ### Extended-series type codes 72/73 and the machine-code header
 Only PocketTools gives 72/73 for PC-1360/1475/1280 and the CSAVE M header layout (00 00 00 00, start hi/lo, (length−1) hi/lo, low nibble first).

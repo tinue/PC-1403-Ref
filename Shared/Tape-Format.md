@@ -177,7 +177,7 @@ Reserve-program bytes are the stored key texts; SHIFT-key labels are one byte ea
 | Name | 8 bytes + [cs] | [S:SHARP-1260-TAPE p.6] |
 | Each block | 5-byte label + [cs], then the variables | [S:SHARP-1260-TAPE p.1-2, p.17] [S:SHARP-1350-MLRM p.171, p.181]; the PC-1403 sends one extra 1-bit before each label [ROM:pc1403/extrom0a.bin@6141] [ROM:pc1403/extrom0a.bin@627B] |
 | Fixed variables (A–Z, A(n)) | label FE 00 00 00 00 (nibbles E F 0 0 …); then each 8-byte variable + [cs], the sum reset before each | [S:SHARP-1260-TAPE p.6-7, p.17] [S:SHARP-1350-MLRM p.181] |
-| Array or simple variable | label: total length hi, total length lo, DIM 1, DIM 2, item length; then the data with [cs] after every 8 bytes | [S:SHARP-1260-TAPE p.6, p.17] [S:SHARP-1350-MLRM p.181-182] |
+| Array or simple variable | label: total length hi, total length lo, DIM 1, DIM 2, item length; then the data with [cs] after every 8 bytes. The PC-1403 sends the label low nibble first; a simple variable has DIM 1 = DIM 2 = 0 | [S:SHARP-1260-TAPE p.6, p.17] [S:SHARP-1350-MLRM p.181-182]; PC-1403: [EMU:c1403-tape-fixtures] |
 | Between blocks | ≈ 2 s of 1-bits | [S:SHARP-1260-TAPE p.2] |
 | End | F0 | [S:SHARP-1250A-TAPE p.7] [S:SHARP-1260-TAPE p.7] [S:SHARP-1350-MLRM p.173]. The PC-1403 writes F0 (high nibble first) after each fixed-variable block, normally after 100 extra 1-bits (0.2 s; not after the A() extension of `A(n)*`), and none after an array or simple-variable block [ROM:pc1403/extrom0a.bin@6173] [ROM:pc1403/introm.bin@0B20] |
 
@@ -204,6 +204,12 @@ values: `67`, name `00 00 00 00 00 42 41 F5`, `F1`, header `00 00 00 00 81 00 00
 [EMU:c1403-csave-bytes]. So the ID and the data go high nibble first on tape (A holds them nibble-swapped), the name and
 the header low nibble first (A holds their values), as in [Byte framing](#byte-framing); every checksum agrees with the
 rule above, summed over the nibbles in sending order.
+
+The same breakpoint gives the tape bytes of `CSAVE` (with and without password, a 120-byte body), `CSAVE M` (4 and
+130 bytes), and `PRINT#` of fixed variables, simple variables, an array and a mix, each recorded through the CE-126P's
+cassette in Calc-U-1403 and loaded back by `CLOAD`, `CLOAD M` or `INPUT#` [EMU:c1403-tape-fixtures]. The scenarios
+are sde's `tests/fixtures/pc1403/make_wav_fixtures.py` (Sharp-Data-Exchange); their bytes and recordings are in
+`tests/fixtures/pc1403/wav/` there.
 
 ### What the PC-1403 ROM reads
 
@@ -251,8 +257,10 @@ and then its checksum byte, but never compare the two [ROM:pc1403/extrom0a.bin@5
   for BASIC and machine code: after a body of exactly 120 bytes it sends `FF FF` and the final checksum, with no block
   checksum [EMU:c1403-csave-bytes] [ROM:pc1403/extrom0a.bin@5702].
 - **Reserve-program block size**, new series: 80 (legend) or 120 (flowchart) [S:SHARP-1350-MLRM p.171-172].
-- **Simple-variable label**: "DIM 1 and DIM 2 reversed" [S:SHARP-1350-MLRM p.181] vs. "put 0 in DIM 1, DIM 2"
-  [S:SHARP-1260-TAPE p.17].
+- **Simple-variable label (settled for the PC-1403).** "DIM 1 and DIM 2 reversed" [S:SHARP-1350-MLRM p.181] vs. "put 0
+  in DIM 1, DIM 2" [S:SHARP-1260-TAPE p.17]. The PC-1403H ROM puts 0 in both: `PRINT# "V";AB,CD$` sends the labels
+  `00 0B 00 00 08` (AB: total length 11, item length 8) and `00 13 00 00 10` (CD$: total length 19, item length 16),
+  each low nibble first like the fixed-variable label [EMU:c1403-tape-fixtures].
 - **Extended-series codes.** 72 (BASIC) is confirmed: a PC-1360K saved and loaded BASIC with it in a real round trip;
   its machine code used 76, the same code as the new series [S:GH-POKECOM-GO-PLUS]
   (`test-data/wav/hardware/RESULTS_2026-10-31.md`). 73 (password) is still PocketTools-only.
