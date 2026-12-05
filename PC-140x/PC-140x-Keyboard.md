@@ -1,7 +1,7 @@
 # PC-140x keyboard: key matrix, scan routines, key codes
 
 Summary: PC-140x keyboard: key matrix, scan routines, key codes, power switch.
-Scope: PC-1403, PC-1403H (= EL-5500III) and PC-1401 (new ROM, = EL-5500II), PC-1402. The PC-1421 has the PC-1401 scan structure but its tables sit at other addresses (not covered). Port basics: [../CPU/SC61860-IO-and-Timers.md](../CPU/SC61860-IO-and-Timers.md). Display: [PC-140x-Display.md](PC-140x-Display.md).
+Scope: PC-1403, PC-1403H (= EL-5500III) and PC-1401 (new ROM, = EL-5500II), PC-1402. The PC-1421 has the PC-1401 scan structure; of its tables only the BASIC key tables are covered (below). Port basics: [../CPU/SC61860-IO-and-Timers.md](../CPU/SC61860-IO-and-Timers.md). Display: [PC-140x-Display.md](PC-140x-Display.md).
 Sources: SCHULZE-1403-SPB (incl. the reprinted Sharp service manual p.273–277), LAUE-1403-SH, FISCHEL-1401-SH, OM-1401-EN, OM-1403-EN, SHARP-1350-MLRM, ROM:pc1403/introm.bin, ROM:pc1403/extrom08.bin, ROM:pc1403/extrom0b.bin, ROM:pc1401/cpu-1401.rom, ROM:pc1401/bas-1401.rom
 Status: cited; PC-1403 matrix from the service manual and ROM-verified; PC-1403 key-wait loop ROM-verified (commented disassembly); PC-1401 matrix derived from the ROM scan routine and key tables only (no schematic in the catalog).
 
@@ -284,12 +284,17 @@ has no `SML` key [S:OM-1401-EN p.12]; `pc1401-layout.json` and `pc1402-layout.js
 
 The matrix code indexes a 1-byte-per-key table; the interpreter acts on the result.
 
-| Table | PC-1403 (bank 08) | PC-1401 | Selected when | Source |
-|---|---|---|---|---|
-| unshifted | 4240 | 8220 | default | [ROM:pc1403/extrom08.bin@4F64] [ROM:pc1401/cpu-1401.rom@147F] |
-| lower case | 4296 | — | SML bit (303C bit 2) | [ROM:pc1403/extrom08.bin@4F8F] |
-| shifted | 42EC | 826E | SHIFT bit (303D / 603D bit 2) | [ROM:pc1403/extrom08.bin@4F95] [ROM:pc1401/cpu-1401.rom@1452] |
-| CAL mode | 4508 (bank 0B) | 81C4 | CAL mode | [ROM:pc1403/extrom0b.bin@480F] [ROM:pc1401/cpu-1401.rom@04FA] |
+| Table | PC-1403 (bank 08) | PC-1401 | PC-1421 | Selected when | Source |
+|---|---|---|---|---|---|
+| unshifted | 4240 | 8220 | 8246 | default | [ROM:pc1403/extrom08.bin@4F64] [ROM:pc1401/cpu-1401.rom@147F] |
+| lower case | 4296 | — | — | SML bit (303C bit 2) | [ROM:pc1403/extrom08.bin@4F8F] |
+| shifted | 42EC | 826E | 8294 | SHIFT bit (303D / 603D bit 2) | [ROM:pc1403/extrom08.bin@4F95] [ROM:pc1401/cpu-1401.rom@1452] |
+| CAL mode | 4508 (bank 0B) | 81C4 | not located | CAL mode | [ROM:pc1403/extrom0b.bin@480F] [ROM:pc1401/cpu-1401.rom@04FA] |
+
+The PC-1421's two tables equal the PC-1401's for codes 00–35 except shifted 1B, 23 and 2B; they differ from 36 on,
+where its panel has the financial keys. `(` is code 44 and `)` code 3C in both of its tables, the positions of the
+PC-1401's RM and M+ (IB6/IA8, IB5/IA8) [ROM:pc1421/bas-1421.rom@8246] [ROM:pc1421/bas-1421.rom@8294]; typing
+them there gives a program identical to sde's tokenized image (MAME's PC-1401 with the PC-1421 ROMs, 2026-12-05).
 
 Values below 20 in the PC-1403 tables are control functions (ROM tables above; the handlers in bank 08
 [ROM:pc1403/extrom08.bin@4F56] [ROM:pc1403/extrom08.bin@6043]):
