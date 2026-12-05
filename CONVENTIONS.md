@@ -29,7 +29,7 @@ The status keyword comes first; a remark may follow (`Status: cited; the PC-1401
 |---|---|
 | `[S:<ID> p.<n>]` or `[S:<ID> p.<n>-<m>]` | Document `<ID>` from [`sources/sources.yaml`](sources/sources.yaml), PDF page `<n>` (the PDF page index, not the printed page number). Omit the page only for one-page sources (web pages). |
 | `[ROM:<folder>/<file>@<addr>]` | Checked in the ROM image `roms/<folder>/<file>` at CPU address `<addr>` (hex, no prefix). The images and the annotated disassemblies are kept in the maintainer's ROM-work repository (PC-1403-ROM-Dev) and are not published yet. |
-| `[HW:<date> <machine>]` | Observed on the maintainer's machine on that date (the dumper and our own dumps are in PC-1403-ROM). |
+| `[HW:<date> <machine>]` | Observed on that date on the maintainer's machine or one run for this project by a tester (the dumper, `romsum` and our own dumps are in PC-1403-ROM). |
 | `[EMU:<scenario>]` | Observed in the emulator running scenario `<scenario>` (phase 4 onward). |
 | `[R:<report>]` | Taken from one of the maintainer's research reports (`research/report-*.md`, not published) without a primary source yet. Replace it as soon as possible. |
 

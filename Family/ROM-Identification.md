@@ -2,8 +2,8 @@
 
 Summary: BASIC tests that identify a model or ROM revision, and how to read the internal ROM.
 Scope: BASIC-level tests that identify a model or its ROM revision, and how to read the CPU's internal ROM.
-Sources: research reports, roms/*/README.md, EDGAR-PUE-ARTROMVERS
-Status: cited; the BASIC tests are checked against the dumps; the CPU-mask list is a web source with one conflict.
+Sources: research reports, roms/*/README.md, EDGAR-PUE-ARTROMVERS, HW:2026-12-05 PC-1460
+Status: cited; the BASIC tests are checked against the dumps; the CPU-mask list is a web source with one conflict; the PC-1460 checksums from one machine.
 
 ## Tests from BASIC
 
@@ -58,3 +58,21 @@ are in `roms/README.md`.
 
 A PC-1403H (serial 87004083) was dumped on 2026-11-28 through the CE-126P (`CSAVE M` of each part, copied to RAM
 with `MVWP`): the internal ROM and all four banks are byte-identical to the PC-1403 set [HW:2026-11-28 PC-1403H].
+
+## PC-1460 checksums (no dump yet)
+
+`romsum` (PC-1403-ROM) on a PC-1460, banks selected with latch values 00–03 (see
+[../PC-14x5-1475/PC-14x5-1475-Machine-Overview.md](../PC-14x5-1475/PC-14x5-1475-Machine-Overview.md#bank-switching)).
+CRC-32 as MAME lists it; `IN` gave the same value in two runs [HW:2026-12-05 PC-1460]:
+
+| Part | PC-1460 | PC-1403 / 1403H |
+|---|---|---|
+| internal ROM 0000–1FFF | 01E2D18F | 588C500B |
+| bank 00 (PC-1403: 08) | A14FF291 | 1FA65140 |
+| bank 01 (09) | 5DD5597C | 4A7DA6AB |
+| bank 02 (0A) | 5349BABD | 9925174F |
+| bank 03 (0B) | 8A16197B | FA5DF9EC |
+
+The four banks differ from one another and from erased ROM (16 KB of FF: 690B37D3). None of the five values matches
+any image in `roms/` (whole files and every 8 KB and 16 KB slice): the PC-1460 shares neither its CPU ROM nor a bank
+with the PC-1403 or the PC-1425 dump. The bank-by-bank pairing in the table is by position only.

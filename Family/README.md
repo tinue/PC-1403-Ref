@@ -11,5 +11,5 @@ Which model has which CPU mask, clock, ROM and RAM, and how to tell models and R
 | File | Family | Status | KB | What it answers |
 |---|---|---|---|---|
 | [Model-Matrix.md](Model-Matrix.md) | all | draft | 4 | Which SC61860 model has which CPU mask, clock, ROM/RAM layout and ROM dump. |
-| [ROM-Identification.md](ROM-Identification.md) | all | cited | 4 | BASIC tests that identify a model or ROM revision, and how to read the internal ROM. |
+| [ROM-Identification.md](ROM-Identification.md) | all | cited | 5 | BASIC tests that identify a model or ROM revision, and how to read the internal ROM. |
 <!-- files:end -->

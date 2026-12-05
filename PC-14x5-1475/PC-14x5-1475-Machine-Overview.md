@@ -2,7 +2,7 @@
 
 Summary: Model differences, chips and banking of the PC-1425, 1450, 1460, 1475 and 1280.
 Scope: PC-1425, PC-1450 (= EL-5520), PC-1460, PC-1475, PC-1280, PC-1285. Memory maps: [PC-1475-Memory-Map.md](PC-1475-Memory-Map.md) (with PC-1450 and PC-1425 tables). The PC-1403, whose design the PC-1425/1460 share, is in [../PC-140x/](../PC-140x/); the PC-1360, whose gate-array design the PC-1475/1280 share, is in [../PC-1350-1360/](../PC-1350-1360/).
-Sources: SM-1475, SM-1285, SCHULZE-1403-SPB, SARETZ-1350-SPB-B, PC-1460-OPERATION-MANUAL-EN, CE-2H64M-MANUAL, ROM:pc1425, ROM:pc1450, ROM:pc1475, report-pc140x
+Sources: SM-1475, SM-1285, SCHULZE-1403-SPB, SARETZ-1350-SPB-B, PC-1460-OPERATION-MANUAL-EN, CE-2H64M-MANUAL, ROM:pc1425, ROM:pc1450, ROM:pc1475, report-pc140x, HW:2026-12-05 PC-1460
 Status: cited. PC-1475/1280/1285 hardware from Sharp service manuals; PC-1425/1450 hardware from Saretz and the ROM dumps only (no service manual in the catalog); PC-1425 CPU ROM may be a PC-1403 stand-in.
 
 These machines fall into three hardware designs:
@@ -54,7 +54,9 @@ Same block structure; gate array LZ92K41 (AS1–AS3 = ROM A14–A16 and RAM A11�
 
 No service manual for the PC-1425 or PC-1450 is in the catalog; Saretz's appendix lists circuit diagrams
 of both [S:SARETZ-1350-SPB-A p.7]. The PC-1460 service-manual pages reprinted by Schulze show an SC61860A29 and an LZ92K32
-gate array with EXT1–EXT4 outputs, like the PC-1403 [S:SCHULZE-1403-SPB p.279].
+gate array with EXT1–EXT4 outputs, like the PC-1403 [S:SCHULZE-1403-SPB p.279]. Its CPU ROM and all four banks differ
+from the PC-1403's (checksums: [../Family/ROM-Identification.md](../Family/ROM-Identification.md#pc-1460-checksums-no-dump-yet))
+[HW:2026-12-05 PC-1460].
 The PC-1425 uses the SC6976T system ROM [S:SARETZ-1350-SPB-B p.172].
 
 ## Bank switching
@@ -65,7 +67,7 @@ The PC-1425 uses the SC6976T system ROM [S:SARETZ-1350-SPB-B p.172].
 | PC-1475 | RAM cards 8000–FFFF, banks C0/C1 | port F bit 2 (FO3) | routines at 14C2 (C0) and 14C8 (C1) | [S:SM-1475 p.4] [ROM:pc1475/cpu-1475.rom@14C2] [ROM:pc1475/cpu-1475.rom@14C8] |
 | PC-1475 | card address A15/A16 (large cards) | 3600, D0–D1 | written after selecting bank C1 and 3C00 = 04 | [S:SM-1475 p.2] [ROM:pc1475/b4-1475.rom@7E0B] |
 | PC-1425 | ROM 4000–7FFF, 4 banks in the dump | write 08–0B to 3C00 (as PC-1403) | see below | [ROM:pc1425/cpu-1425.bin@00A4] |
-| PC-1460 | ROM 4000–7FFF | as PC-1403 (unverified) | no dump | [S:SCHULZE-1403-SPB p.273] |
+| PC-1460 | ROM 4000–7FFF, 4 banks of 16 KB, all different | write 00–03 to 3C00 | reads back 00 in BASIC (`PEEK &3C00`) and 03 inside a machine-code `CALL`: bit 3 reads 0, where the PC-1403 gives 08 and 0B. Writing 0B before returning from a `CALL` hangs the machine (BRK restarts it in CAL mode); 03 returns normally. No dump | [S:SCHULZE-1403-SPB p.273] [HW:2026-12-05 PC-1460] |
 | PC-1450 | nothing | — | single 32 KB ROM | [S:SARETZ-1350-SPB-B p.169] |
 
 ### PC-1425 bank values: what the dump shows
