@@ -68,7 +68,7 @@ The PC-1425 uses the SC6976T system ROM [S:SARETZ-1350-SPB-B p.172].
 | PC-1475 | RAM cards 8000–FFFF, banks C0/C1 | port F bit 2 (FO3) | routines at 14C2 (C0) and 14C8 (C1) | [S:SM-1475 p.4] [ROM:pc1475/cpu-1475.rom@14C2] [ROM:pc1475/cpu-1475.rom@14C8] |
 | PC-1475 | card address A15/A16 (large cards) | 3600, D0–D1 | written after selecting bank C1 and 3C00 = 04 | [S:SM-1475 p.2] [ROM:pc1475/b4-1475.rom@7E0B] |
 | PC-1425 | ROM 4000–7FFF, 4 banks in the dump | write 08–0B to 3C00 (as PC-1403) | see below | [ROM:pc1425/cpu-1425.bin@00A4] |
-| PC-1460 | ROM 4000–7FFF, 4 banks of 16 KB, all different | write 00–03 to 3C00 | reads back 00 in BASIC (`PEEK &3C00`) and 03 inside a machine-code `CALL`: bit 3 reads 0, where the PC-1403 gives 08 and 0B. Writing 0B before returning from a `CALL` hangs the machine (BRK restarts it in CAL mode); 03 returns normally. No dump | [S:SCHULZE-1403-SPB p.273] [HW:2026-12-05 PC-1460] |
+| PC-1460 | ROM 4000–7FFF, 4 banks of 16 KB, all different | write 00–03 to 3C00 | reads back 00 in BASIC (`PEEK &3C00`) and 03 inside a machine-code `CALL`: bit 3 reads 0, where the PC-1403 gives 08 and 0B. Writing 0B before returning from a `CALL` hangs the machine (BRK restarts it in CAL mode); 03 returns normally. Dumped (PC-1403-ROM `dumps/pc1460/`) | [S:SCHULZE-1403-SPB p.273] [HW:2026-12-05 PC-1460] |
 | PC-1450 | nothing | — | single 32 KB ROM | [S:SARETZ-1350-SPB-B p.169] |
 
 ### PC-1425 bank values: what the dump shows

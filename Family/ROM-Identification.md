@@ -51,7 +51,7 @@ internal RAM, execute `DATA`, and copy the buffer to external RAM with `EXWD` or
 
 ## Dumps still missing
 
-PC-1401 old ROM, PC-1425 CPU ROM, PC-1440/1445, the PC-1460 banks, PC-1404G,
+PC-1401 old ROM, PC-1425 CPU ROM, PC-1440/1445, PC-1404G,
 PC-1350 ROM v0, PC-1360 ROM v1/v3, PC-1360K (system and kanji ROM), PC-1365, the old PC-1260 ROM, separate
 PC-1261/1262 dumps, Tandy PC-3 [R:report-pc140x] [R:report-pc1350] [R:report-pc125x]. The hashes of every dump we have
 are in `roms/README.md`.
@@ -73,8 +73,8 @@ CRC-32 as MAME lists it; `IN` gave the same value in two runs [HW:2026-12-05 PC-
 | bank 02 (0A) | 5349BABD | 9925174F |
 | bank 03 (0B) | 8A16197B | FA5DF9EC |
 
-The internal ROM has been dumped (PC-1403-ROM, `dumps/pc1460/introm.bin`, 2026-12-05); its CRC-32 equals the value in
-the table. The four banks are still to be dumped.
+All five parts have been dumped (PC-1403-ROM, `dumps/pc1460/`, 2026-12-05); each file's CRC-32 equals the value in the
+table. Banks 01 and 03 end in 55 01 at 7FFE–7FFF (the PC-1403's 09 and 0B: 55 03), banks 00 and 02 in FF FF.
 
 The four banks differ from one another and from erased ROM (16 KB of FF: 690B37D3). None of the five values matches
 any image in `roms/` (whole files and every 8 KB and 16 KB slice): the PC-1460 shares neither its CPU ROM nor a bank
