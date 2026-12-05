@@ -40,16 +40,16 @@ Birkicht's pages do not say which version.
 | 46C0 | 1 | F5: the password is stored like a string variable | [S:FISCHEL-1401-SH p.49] [EMU:c1401-pass] |
 | 46C1 | 7 | password characters (Gindhart: 46C1–46C8), 00 after them | [S:FISCHEL-1401-SH p.49] [S:FISCHEL-1401-SH p.23] [EMU:c1401-pass] |
 | 46D7 | 1 | PRINT=LPRINT flag: 8 = on, 0 = off (Saretz p.78); "any value ≥ 58" (Saretz p.47); `POKE 18135,58` / `,0` (Birkicht) | [S:FISCHEL-1401-SH p.78] [S:FISCHEL-1401-SH p.47] [S:FISCHEL-1401-SH p.40] ROM |
-| 46D8 | 1 | WAIT interval flag: 2 = on, 6 = off | [S:FISCHEL-1401-SH p.78] ROM |
+| 46D8 | 1 | WAIT interval flag: 2 = on, 6 = off; the later ROM: 06 after a cold start and still 06 after `WAIT 10` (meaning open) | [S:FISCHEL-1401-SH p.78] ROM [EMU:c1401-inspector] |
 | 46D9 | 1 | password protection: 32–63 on, 0–31 off (bit 5); Gindhart reads 40 / 8; the later ROM: 08 after a cold start, `PASS "AB"` sets bit 5 (28), `PASS "AB"` again clears it (08) and leaves 46C0–46C7 | [S:FISCHEL-1401-SH p.78] [S:FISCHEL-1401-SH p.23] ROM [EMU:c1401-pass] |
 | 46DC | 2 | ROM address of the last executed statement (Saretz prints "18140 L / 18140 H") | [S:FISCHEL-1401-SH p.78] |
 | 46E1 | 2 | **BASIC start pointer**; default 3800 (PC-1401), 2000 (PC-1402) | [S:FISCHEL-1401-SH p.51] [S:FISCHEL-1401-SH p.78] [ROM:pc1401/bas-1401.rom@8A7F] |
 | 46E3 | 2 | **BASIC end pointer** (→ FF end marker); typing lines changes only it, the markers and the lines of 46E1–46FF | [S:FISCHEL-1401-SH p.51] [S:FISCHEL-1401-SH p.79] ROM [EMU:c1401-program-pointers] |
-| 46E5 | 2 | WAIT duration | [S:FISCHEL-1401-SH p.51] ROM |
-| 46EB | 2 | address of the last used fixed variable | [S:FISCHEL-1401-SH p.79] ROM |
-| 46EE | 2 | address of the variable last read by INPUT | [S:FISCHEL-1401-SH p.79] ROM |
-| 46F3 | 1 | FOR level: 6, 24, 42, 60, 78, 96 = 0…5 open loops | [S:FISCHEL-1401-SH p.79] ROM |
-| 46F4 | 1 | GOSUB level: 104, 106, … 124 = 0…10 | [S:FISCHEL-1401-SH p.79] ROM |
+| 46E5 | 2 | WAIT duration: `WAIT 10` stores 000A | [S:FISCHEL-1401-SH p.51] ROM [EMU:c1401-inspector] |
+| 46EB | 2 | address of the last used fixed variable; the later ROM keeps the address − 1 (4697 after `PRINT A`, A at 4698) | [S:FISCHEL-1401-SH p.79] ROM [EMU:c1401-inspector] |
+| 46EE | 2 | address of the variable last read by INPUT; the later ROM keeps the address − 1 (468F after `INPUT B`) | [S:FISCHEL-1401-SH p.79] ROM [EMU:c1401-inspector] |
+| 46F3 | 1 | FOR level: 6, 24, 42, 60, 78, 96 = 0…5 open loops; 00 until a program runs; 18 inside one loop | [S:FISCHEL-1401-SH p.79] ROM [EMU:c1401-inspector] |
+| 46F4 | 1 | GOSUB level: 104, 106, … 124 = 0…10; 00 until a program runs; 6C two levels deep, the return addresses at 6068 and 606A | [S:FISCHEL-1401-SH p.79] ROM [EMU:c1401-inspector] |
 | 46F9 | 1 | USING: digits before the point | [S:FISCHEL-1401-SH p.79] |
 | 46FA | 1 | USING: digits after the point, +1 | [S:FISCHEL-1401-SH p.79] |
 | 46FB | 1 | USING: string width | [S:FISCHEL-1401-SH p.79] |
