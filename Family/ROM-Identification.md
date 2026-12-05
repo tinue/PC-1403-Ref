@@ -51,7 +51,7 @@ internal RAM, execute `DATA`, and copy the buffer to external RAM with `EXWD` or
 
 ## Dumps still missing
 
-PC-1401 old ROM, PC-1425 CPU ROM, PC-1440/1445/1460, PC-1404G,
+PC-1401 old ROM, PC-1425 CPU ROM, PC-1440/1445, the PC-1460 banks, PC-1404G,
 PC-1350 ROM v0, PC-1360 ROM v1/v3, PC-1360K (system and kanji ROM), PC-1365, the old PC-1260 ROM, separate
 PC-1261/1262 dumps, Tandy PC-3 [R:report-pc140x] [R:report-pc1350] [R:report-pc125x]. The hashes of every dump we have
 are in `roms/README.md`.
@@ -59,7 +59,7 @@ are in `roms/README.md`.
 A PC-1403H (serial 87004083) was dumped on 2026-11-28 through the CE-126P (`CSAVE M` of each part, copied to RAM
 with `MVWP`): the internal ROM and all four banks are byte-identical to the PC-1403 set [HW:2026-11-28 PC-1403H].
 
-## PC-1460 checksums (no dump yet)
+## PC-1460 checksums and dump
 
 `romsum` (PC-1403-ROM) on Christian Becker's PC-1460 (serial 67009775), banks selected with latch values 00–03 (see
 [../PC-14x5-1475/PC-14x5-1475-Machine-Overview.md](../PC-14x5-1475/PC-14x5-1475-Machine-Overview.md#bank-switching)).
@@ -72,6 +72,9 @@ CRC-32 as MAME lists it; `IN` gave the same value in two runs [HW:2026-12-05 PC-
 | bank 01 (09) | 5DD5597C | 4A7DA6AB |
 | bank 02 (0A) | 5349BABD | 9925174F |
 | bank 03 (0B) | 8A16197B | FA5DF9EC |
+
+The internal ROM has been dumped (PC-1403-ROM, `dumps/pc1460/introm.bin`, 2026-12-05); its CRC-32 equals the value in
+the table. The four banks are still to be dumped.
 
 The four banks differ from one another and from erased ROM (16 KB of FF: 690B37D3). None of the five values matches
 any image in `roms/` (whole files and every 8 KB and 16 KB slice): the PC-1460 shares neither its CPU ROM nor a bank
