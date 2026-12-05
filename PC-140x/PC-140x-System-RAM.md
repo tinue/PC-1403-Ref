@@ -37,14 +37,14 @@ Birkicht's pages do not say which version.
 | 46B8 | 1 | printer: 0 = connected and on, 15 = off or absent | [S:FISCHEL-1401-SH p.46-47] ROM |
 | 46B9 | 2 | pointer into the input/output buffer | [S:FISCHEL-1401-SH p.78] ROM |
 | 46BD | 1 | 4 = printer on, else 0 | [S:FISCHEL-1401-SH p.47] ROM |
-| 46C0 | 1 | F5: the password is stored like a string variable | [S:FISCHEL-1401-SH p.49] |
-| 46C1 | 7 | password characters (Gindhart: 46C1–46C8) | [S:FISCHEL-1401-SH p.49] [S:FISCHEL-1401-SH p.23] |
+| 46C0 | 1 | F5: the password is stored like a string variable | [S:FISCHEL-1401-SH p.49] [EMU:c1401-pass] |
+| 46C1 | 7 | password characters (Gindhart: 46C1–46C8), 00 after them | [S:FISCHEL-1401-SH p.49] [S:FISCHEL-1401-SH p.23] [EMU:c1401-pass] |
 | 46D7 | 1 | PRINT=LPRINT flag: 8 = on, 0 = off (Saretz p.78); "any value ≥ 58" (Saretz p.47); `POKE 18135,58` / `,0` (Birkicht) | [S:FISCHEL-1401-SH p.78] [S:FISCHEL-1401-SH p.47] [S:FISCHEL-1401-SH p.40] ROM |
 | 46D8 | 1 | WAIT interval flag: 2 = on, 6 = off | [S:FISCHEL-1401-SH p.78] ROM |
-| 46D9 | 1 | password protection: 32–63 on, 0–31 off (bit 5); Gindhart reads 40 / 8 | [S:FISCHEL-1401-SH p.78] [S:FISCHEL-1401-SH p.23] ROM |
+| 46D9 | 1 | password protection: 32–63 on, 0–31 off (bit 5); Gindhart reads 40 / 8; the later ROM: 08 after a cold start, `PASS "AB"` sets bit 5 (28), `PASS "AB"` again clears it (08) and leaves 46C0–46C7 | [S:FISCHEL-1401-SH p.78] [S:FISCHEL-1401-SH p.23] ROM [EMU:c1401-pass] |
 | 46DC | 2 | ROM address of the last executed statement (Saretz prints "18140 L / 18140 H") | [S:FISCHEL-1401-SH p.78] |
 | 46E1 | 2 | **BASIC start pointer**; default 3800 (PC-1401), 2000 (PC-1402) | [S:FISCHEL-1401-SH p.51] [S:FISCHEL-1401-SH p.78] [ROM:pc1401/bas-1401.rom@8A7F] |
-| 46E3 | 2 | **BASIC end pointer** (→ FF end marker) | [S:FISCHEL-1401-SH p.51] [S:FISCHEL-1401-SH p.79] ROM |
+| 46E3 | 2 | **BASIC end pointer** (→ FF end marker); typing lines changes only it, the markers and the lines of 46E1–46FF | [S:FISCHEL-1401-SH p.51] [S:FISCHEL-1401-SH p.79] ROM [EMU:c1401-program-pointers] |
 | 46E5 | 2 | WAIT duration | [S:FISCHEL-1401-SH p.51] ROM |
 | 46EB | 2 | address of the last used fixed variable | [S:FISCHEL-1401-SH p.79] ROM |
 | 46EE | 2 | address of the variable last read by INPUT | [S:FISCHEL-1401-SH p.79] ROM |
@@ -54,7 +54,7 @@ Birkicht's pages do not say which version.
 | 46FA | 1 | USING: digits after the point, +1 | [S:FISCHEL-1401-SH p.79] |
 | 46FB | 1 | USING: string width | [S:FISCHEL-1401-SH p.79] |
 | 46FC | 2 | **lowest variable address**: start of arrays and two-letter variables; 45D0 when there are none; MEM is computed from it | [S:FISCHEL-1401-SH p.51] [S:FISCHEL-1401-SH p.79] ROM |
-| 46FE | 2 | start address of the BASIC program ("first statement") | [S:FISCHEL-1401-SH p.79] ROM |
+| 46FE | 2 | start address of the BASIC program ("first statement"); on the later ROM 3803 after a cold start of a PC-1401 and still 3803 after lines are typed and RUN, so not the program's start there (meaning open) | [S:FISCHEL-1401-SH p.79] ROM [EMU:c1401-program-pointers] |
 | 4700 | 2 | cursor address after BREAK or error | [S:FISCHEL-1401-SH p.79] ROM |
 | 4702 | 2 | address of the next statement after BREAK (for CONT) | [S:FISCHEL-1401-SH p.79] ROM |
 | 4704 | 2 | address where an error occurred | [S:FISCHEL-1401-SH p.79] |
@@ -209,6 +209,19 @@ In Calc-U-1403 (PC-1403H, cold boot, ENTER at `MEMORY ALL CLEAR O.K.?`) [EMU:c14
 | Lines written into RAM by hand (FF marker, lines, FF marker), FF03 set, FF05 = start | `RUN` runs them; after POWER OFF and ON the program and FF03 are kept and the copy at 8009 matches |
 
 So a loaded program needs FF01 (unchanged), FF03 and the two markers; FF05 = start is what typing leaves.
+
+On the PC-1401 (Calc-U-1403, the later ROM, cold boot; it asks nothing) [EMU:c1401-program-pointers] [EMU:c1401-pass]:
+
+| Event | System RAM afterwards |
+|---|---|
+| Cold boot | 46E1 = 3800, 46E3 = 3801, 46FC = 45D0, 46FE = 3803; 46C0–46C7 00, 46D9 = 08 |
+| `10 PRINT 1`, `20 END` typed in PRO mode | 46E3 = 380C, the end marker; 46E1, 46FC and 46FE stay; 46E9–46EA and 46F1 change as well (meaning open) |
+| `RUN` | 46E1, 46E3, 46FC and 46FE stay |
+| `PASS "AB"` | 46C0 = F5, 46C1–46C2 `AB`, 00 after them; 46D9 = 28 (bit 5) |
+| `PASS "AB"` again | 46D9 = 08; 46C0–46C7 stay |
+| Lines written into RAM by hand (FF marker, lines, FF marker), 46E3 set (a PC-1402: from 2000) | `RUN` runs them and `LIST` lists them |
+
+So a loaded program needs 46E1 (unchanged), 46E3 and the two markers; there is no MERGE pointer.
 
 `CLOAD` of a BASIC file (PC-1403H, CE-126P, a tape the ROM recorded; before it `NEW`, `DIM B(5)`, `A=7`, `B(5)=3`)
 [EMU:c1403-cload-writes]:
