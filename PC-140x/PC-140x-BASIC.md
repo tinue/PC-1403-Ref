@@ -141,7 +141,7 @@ PC-1403 evaluator binding classes, tightest first: 01 `MDF` `REC` `POL` `DECI` `
 | `INPUT` | `INPUT A`, `INPUT "A=";A` (cursor after prompt), `INPUT "A=",A` (prompt cleared at first key), several groups per statement; ENTER alone keeps the old value | I. | [S:OM-1401-EN p.137-138] |
 | `PRINT`, `PAUSE`, `WAIT`, `USING` | see Display | P. / PAU. / W. / U. | below |
 | `LPRINT` | like PRINT on the CE-126P printer (24 columns; two-item form: two 12-column halves); no wait | LP. | [S:OM-1401-EN p.143] |
-| `BEEP n` | n beeps of about 4 kHz (integer part; negative: none, no error) | B. | [S:OM-1401-EN p.124] |
+| `BEEP n` | n beeps of about 4 kHz (integer part; negative: none, no error); the emulator's BEEP (the ROM at 0AC3 on a 4 kHz Xout) sounds like a real PC-1401's, by ear | B. | [S:OM-1401-EN p.124] [HW:2026-12-05 PC-1401] |
 | `DEGREE`, `RADIAN`, `GRAD` | angle unit for SIN/COS/TAN/ASN/ACS/ATN/POL/REC | DE. / RAD. / GR. | [S:OM-1401-EN p.127] [S:OM-1401-EN p.135] [S:OM-1401-EN p.154] |
 | `RANDOM` | new random seed (otherwise RND repeats after power-on) | RA. | [S:OM-1401-EN p.155] |
 | `TRON`, `TROFF` | trace: stops after each statement, ↓ continues (manual). PC-1403 ROM: it stops (`nnn:`) at each line end and after each jump, not at a `:` | TR. / TROF. | [S:OM-1401-EN p.161-162] [ROM:pc1403/extrom08.bin@7470] |
