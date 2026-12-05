@@ -162,6 +162,7 @@ Reserve-program bytes are the stored key texts; SHIFT-key labels are one byte ea
 | Leader, ID | ≈ 8 s of 1, then 26 (old) / 76 (new) | [S:SHARP-1250A-TAPE p.4] [S:SHARP-1260-TAPE p.3] [S:SHARP-1350-MLRM p.171] |
 | Name | 8 bytes + [cs] | same |
 | Header | "start address and data length", one block + [cs] | [S:SHARP-1250A-TAPE p.4] [S:SHARP-1260-TAPE p.3] |
+| Command | `CSAVE M` exists on the PC-1460, absent from its operation manual (as from the PC-1403's) | [HW:2026-12-05 PC-1460] |
 | Header bytes (PocketTools) | 00 00 00 00, start hi, start lo, (length − 1) hi, (length − 1) lo; low nibble first | PocketTools `WriteHeadToBinWav`; the same layout from the PC-1403 ROM [EMU:c1403-csave-bytes] |
 | Header bytes, PC-1403 ROM | internal RAM 1F 1E 1D 1C, start hi, start lo, (end − start) hi, lo. `CSAVE M` never sets 1C–1F: they hold whatever the expression evaluation left in the upper half of floatY (18–1F) | [ROM:pc1403/extrom0a.bin@5734] |
 | Header bytes, real machines | PC-1251 ROM: 00 00 00 60, start hi, start lo, last address hi, lo (nibble-swapped on tape) [S:GH-SC61BOX] (`basic/pc1251/cassette.py` 42); a PC-1360K recording has EF C0 00 00 in the four bytes PocketTools writes as 00 [S:GH-POKECOM-GO-PLUS] (`test-data/wav/hardware/RESULTS_2026-10-31.md`). A reader must not insist on zeros there. A PC-1403H wrote 33 32 32 34 in one save and 33 34 30 35 in four others (all 8500, {8192, 16384} bytes) [HW:2026-11-28 PC-1403H]. After a cold boot the PC-1403H ROM writes 00 00 00 00 [EMU:c1403-csave-bytes]; the bytes are floatY leftovers (row above). | |
