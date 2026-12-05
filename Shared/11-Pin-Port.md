@@ -197,6 +197,42 @@ cassette and 41 as the disk drive, and reads each select bit as ACK = H, wait fo
 for BUSY = L [S:GH-SHARPMANAGER] (`Arduino/Arduino.ino` 59-66, `Arduino/Sharp.ino` 47-62). What the CE-126P does with
 0F, 10 and 00, and the CE-140F with 45, is not in the ROM; see Open Questions.
 
+### Device select in the PC-1401 ROM
+
+One routine, DEV_SELECT at A875 in the BASIC ROM, with the code in A; the entries load it
+[ROM:pc1401/bas-1401.rom@A852] [ROM:pc1401/bas-1401.rom@A875]. BUSY is FO b0, DOUT FO b1, ACK IB b6, DIN IB b7
+(pin table above).
+
+| Step | Computer | Wait / time-out |
+|---|---|---|
+| 1 | BUSY, DOUT, the IA and IB outputs low (CPU ROM 0B38), then 46B8 := code | `WAIT 4`, then 3 × 3 `TEST 02` ticks |
+| 2 | XOUT high (5F b4–b6 = 001); **DOUT stays low** | `WAIT 2` |
+| 3 | poll ACK for high (CPU ROM 0B6A: two reads) | 6 polls, 3 `TEST 02` ticks apart; none: failure |
+| 4 | per bit, LSB first: DOUT := bit | — |
+| 5 | wait for ACK high; while DIN is low without limit, with DIN high 6 `TEST 01` ticks | failure |
+| 6 | BUSY high; wait for ACK low (CPU ROM 0B7A) | 6 `TEST 01` ticks, else failure |
+| 7 | `WAIT 1`, BUSY low; next bit from step 4 | — |
+| 8 | after 8 bits: DIN must be low | else failure |
+| 9 | XOUT low; return. No answer phase | — |
+
+[ROM:pc1401/bas-1401.rom@A875] [ROM:pc1401/bas-1401.rom@A89F] [ROM:pc1401/bas-1401.rom@A8EB]
+[ROM:pc1401/cpu-1401.rom@0B6A] [ROM:pc1401/cpu-1401.rom@0B7A]. A failure with 46D7 b0 set (the remote entries) is
+ignored; otherwise the routine unwinds its caller with an error (A829) [ROM:pc1401/bas-1401.rom@A8C0]. Unlike the
+PC-1403, DOUT is not raised with XOUT, so a device that answers the PC-1401 starts the select on XOUT alone; a CE-126P
+does, emulated, LPRINT, LLIST, CSAVE and CLOAD then work [EMU:c1401-printer].
+
+| Code | Entry | Sent by |
+|---|---|---|
+| 0F | A852 (vector 804B) | printer init: the presence test, then select 20 and the data byte 0F, then 46BD b2 := 1; a failure means no printer, quietly [ROM:pc1401/bas-1401.rom@A90E] [ROM:pc1401/bas-1401.rom@A91D] |
+| 20 | A85A (vector 8045) | before every print line, as on the PC-1403 [ROM:pc1401/bas-1401.rom@A952] |
+| 30 | A856 (vector 8048) | no caller in the ROM; the vector only |
+| 10 | A863 REMOTE_ON (vector 803F) | before tape writes and reads (A03D, A1D5, A1FD, A451, A73E, A7B8); failures ignored |
+| 00 | A867 REMOTE_OFF (vector 8042) | after a tape operation (9D93) and from the CPU ROM's BRK and error paths (0B30, 0B96); failures ignored |
+
+The data bytes (LPRINT_BYTE A7FA) and the print line (A944: select 20, 24 characters, 0D, 0E) follow the PC-1403's
+below; the conversion: 30 → F0, 4F → 30, 60 → 20, FA and FD → 00, FB → 19, FC → 18
+[ROM:pc1401/bas-1401.rom@A7FA] [ROM:pc1401/bas-1401.rom@A944].
+
 ### CE-126P print data (PC-1403 ROM)
 
 One data byte, LPRINT_BYTE [ROM:pc1403/extrom09.bin@4A13]: XOUT low, 8 bits LSB first, per bit:
