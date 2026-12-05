@@ -1,7 +1,7 @@
 # PC-140x display: LCD, display RAM, status symbols, character generator
 
 Summary: PC-140x LCD: RAM-to-dot mapping, status symbols, character generator, display routines.
-Scope: PC-1403, PC-1403H (= EL-5500III) and PC-1401 (new ROM, = EL-5500II), PC-1402. The PC-1421 shares the PC-1401 layout but its ROM tables sit at other addresses (not covered). Keyboard: [PC-140x-Keyboard.md](PC-140x-Keyboard.md). Memory maps: [PC-1401-Memory-Map.md](PC-1401-Memory-Map.md), [PC-1403-Memory-Map.md](PC-1403-Memory-Map.md).
+Scope: PC-1403, PC-1403H (= EL-5500III) and PC-1401 (new ROM, = EL-5500II), PC-1402. The PC-1421 shares the PC-1401 layout but its ROM tables sit at other addresses (not covered); its status bits as far as observed in the emulator. Keyboard: [PC-140x-Keyboard.md](PC-140x-Keyboard.md). Memory maps: [PC-1401-Memory-Map.md](PC-1401-Memory-Map.md), [PC-1403-Memory-Map.md](PC-1403-Memory-Map.md).
 Sources: SCHULZE-1403-SPB (incl. the reprinted Sharp service manual p.273–277), LAUE-1403-SH, FISCHEL-1401-SH, PC14XX-INTERNALS, FFXX68-LCD-OUTPUT, FFXX68-EXTROM09, OM-1401-EN, OM-1403-EN, SHARP-1350-MLRM, ROM:pc1403/introm.bin, ROM:pc1403/extrom08.bin, ROM:pc1403/extrom09.bin, ROM:pc1401/cpu-1401.rom, ROM:pc1401/bas-1401.rom
 Status: cited; dot addressing, status bits, character generator, the LCD routines and the evaluator stacks in 3040–305F ROM-verified; the general segment/common rule and the PC-1401 wiring are derived.
 
@@ -133,6 +133,10 @@ Same offsets on both generations: PC-1403 303C/303D/307C, PC-1401 603C/603D/607C
   for KANA, SMALL, SML, MATRIX, BAR1 or BAR5: of 603C only b3 (STAT) shows anything [HW:2026-12-05 PC-1401]
   [HW:2026-12-05 PC-1402]. DE, G and RAD are three separate words on the glass; the PC-1402's glass is the PC-1401's.
 - Cold start writes 603D = 40 (CAL) and 607C = 30 (DEG) on the PC-1401 [ROM:pc1401/bas-1401.rom@8A99].
+- PC-1421: RUN mode sets 603C bit 3 and PRO mode 607C bit 6 (the PC-1401's STAT and PRINT bits), CAL mode neither;
+  603D bit 5 and bit 4 stay clear. BUSY (603D b0, while a program runs), DEF (b1), SHIFT (b2), E (607C b0, after
+  1/0) and M (b1, after M+) are the PC-1401's bits [EMU:c1421-headless]. Which segments of its glass these light,
+  and the bits of BGN, ΣPRN, ΣINT, PRN, INT, BAL, FIN, STAT and PRINT, need a photo of its display.
 
 ### Wiring an emulator to the faceplate layouts (`<model>-layout.json`)
 

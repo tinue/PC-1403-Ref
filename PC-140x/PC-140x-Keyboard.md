@@ -1,9 +1,9 @@
 # PC-140x keyboard: key matrix, scan routines, key codes
 
 Summary: PC-140x keyboard: key matrix, scan routines, key codes, power switch.
-Scope: PC-1403, PC-1403H (= EL-5500III) and PC-1401 (new ROM, = EL-5500II), PC-1402. The PC-1421 has the PC-1401 scan structure; of its tables only the BASIC key tables are covered (below). Port basics: [../CPU/SC61860-IO-and-Timers.md](../CPU/SC61860-IO-and-Timers.md). Display: [PC-140x-Display.md](PC-140x-Display.md).
-Sources: SCHULZE-1403-SPB (incl. the reprinted Sharp service manual p.273–277), LAUE-1403-SH, FISCHEL-1401-SH, OM-1401-EN, OM-1403-EN, SHARP-1350-MLRM, ROM:pc1403/introm.bin, ROM:pc1403/extrom08.bin, ROM:pc1403/extrom0b.bin, ROM:pc1401/cpu-1401.rom, ROM:pc1401/bas-1401.rom
-Status: cited; PC-1403 matrix from the service manual and ROM-verified; PC-1403 key-wait loop ROM-verified (commented disassembly); PC-1401 matrix derived from the ROM scan routine and key tables only (no schematic in the catalog).
+Scope: PC-1403, PC-1403H (= EL-5500III) and PC-1401 (new ROM, = EL-5500II), PC-1402. The PC-1421 has the PC-1401 scan structure; its matrix and BASIC key tables are covered (below). Port basics: [../CPU/SC61860-IO-and-Timers.md](../CPU/SC61860-IO-and-Timers.md). Display: [PC-140x-Display.md](PC-140x-Display.md).
+Sources: SCHULZE-1403-SPB (incl. the reprinted Sharp service manual p.273–277), LAUE-1403-SH, FISCHEL-1401-SH, OM-1401-EN, OM-1403-EN, SHARP-1350-MLRM, ROM:pc1403/introm.bin, ROM:pc1403/extrom08.bin, ROM:pc1403/extrom0b.bin, ROM:pc1401/cpu-1401.rom, ROM:pc1401/bas-1401.rom, ROM:pc1421/cpu-1421.rom, ROM:pc1421/bas-1421.rom
+Status: cited; PC-1403 matrix from the service manual and ROM-verified; PC-1403 key-wait loop ROM-verified (commented disassembly); PC-1401 and PC-1421 matrices derived from the ROM scan routine and key tables only (no schematic in the catalog).
 
 ## Lines
 
@@ -279,6 +279,25 @@ Code = what 048F returns outside CAL mode; Char = unshifted table 8220; CAL = ta
 
 The EXP key yields `E` (45) in BASIC on the PC-1401 and code 1F on the PC-1403 (tables above). The PC-1401/1402 panel
 has no `SML` key [S:OM-1401-EN p.12]; `pc1401-layout.json` and `pc1402-layout.json` list the 75 keys plus `brk`.
+
+## PC-1421 matrix
+
+The PC-1421 scans as the PC-1401: the same routine at 048F, its only RTN at 050B [ROM:pc1421/cpu-1421.rom@048F]
+[ROM:pc1421/cpu-1421.rom@050B], so the same strobe and sense give the same code. Its key tables (unshifted 8246,
+shifted 8294) differ from the PC-1401's from code 36 on, where its panel has the financial keys
+[ROM:pc1421/bas-1421.rom@8246] [ROM:pc1421/bas-1421.rom@8294]. Read with the faceplate, IB4–IB6 hold them; every
+other key is where the PC-1401 has it. Derived; check it on a real machine.
+
+| Strobe \ sense | IA1 | IA2 | IA3 | IA4 | IA5 | IA6 | IA7 | IA8 |
+|---|---|---|---|---|---|---|---|---|
+| IB4 | √ (3B: FC) | 1/x (3A: 87) | y^x (39: 5E) | MAR (38: EC) | SEL (37: EB) | CST (36: EA) | x→M | = |
+| IB5 | % (43: 25) | PMT (42: F0) | FV (41: EF) | PV (40: EE) | i (3F: 69) | n (3E: 6E) | — | M+) (3C: 29) |
+| IB6 | C·CE | CFi (4A: F9) | ACC (49: B8) | P1/P2 (48: 01) | AMRT (47: B9) | COMP (46: BA) | SHIFT | RM( (44: 28) |
+
+Code and unshifted value in brackets. `(` and `)` are the RM and M+ keys in BASIC (28 and 29 in both tables). The
+panel has no π: shifted code 36 is 14 there, not FB. In the emulator, keys pressed by these positions type what the
+tables say, and the keywords of the PC-1401 typed key by key store the bytes the PC-1401 stores (`keywords.bas` of
+sde's PC-1401 fixtures) [EMU:c1421-headless].
 
 ## Key codes in the BASIC tables
 

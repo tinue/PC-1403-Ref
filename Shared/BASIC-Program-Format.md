@@ -172,6 +172,12 @@ Unlike the other families, the ROM table entry is `[flags|len] [token] [handler 
 - The same summary gives FE as the two-byte prefix of the PC-1403/1425/1440/1445/1460 [R:report-cpu]. The PC-1403 and
   PC-1425 ROMs and PC14XX-INTERNALS show EF; FE is the extended series' prefix.
 - PC-1421 B9: the ROM spells AMRT, PocketTools ARMT [ROM:pc1421/bas-1421.rom@C0CF].
+- PC-1421 abbreviations: a dot takes the first entry of its table whose name starts with the letters typed, even
+  after a complete word, so these read as financial keywords: AM. AMR. AP. BA. BG. BGN. BGNO. BGNOF. CF. COM. DAY.
+  DAYS. EF. ER. ERA. ERAS. FI. INT. IR. MA. MD. NP. PM. SE. SI. SIN. SINT. SP. SPR. [ROM:pc1421/bas-1421.rom@C0CF].
+  Typed into its ROM: `SI.` and `SIN.` store F7 (SINTE), `INT.` F4 (INTE), `MER.` `M` E5 (ERASE), `P.` DE (PRINT);
+  every other prefix of a PC-1401 keyword stores what the PC-1401 stores (`abbrev.bas` of sde's PC-1401 fixtures)
+  [EMU:c1421-headless].
 - PocketTools lists CSI, INP, OUT, CIRCLE, PAINT in the EF table; they are not in the PC-1403 or PC-1425 ROM tables
   (presumably PC-1440/1445/1460, no dump checked).
 - PocketTools puts MDF at 80 for "PC-1401 version 1"; the PC-1401 dump in `roms/` (the later ROM) has no 80 token,
