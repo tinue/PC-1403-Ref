@@ -61,7 +61,7 @@ with `MVWP`): the internal ROM and all four banks are byte-identical to the PC-1
 
 ## PC-1460 checksums (no dump yet)
 
-`romsum` (PC-1403-ROM) on a PC-1460, banks selected with latch values 00–03 (see
+`romsum` (PC-1403-ROM) on Christian Becker's PC-1460 (serial 67009775), banks selected with latch values 00–03 (see
 [../PC-14x5-1475/PC-14x5-1475-Machine-Overview.md](../PC-14x5-1475/PC-14x5-1475-Machine-Overview.md#bank-switching)).
 CRC-32 as MAME lists it; `IN` gave the same value in two runs [HW:2026-12-05 PC-1460]:
 
