@@ -126,19 +126,28 @@ Same offsets on both generations: PC-1403 303C/303D/307C, PC-1401 603C/603D/607C
   hold katakana glyphs (see the character generator).
 - PC-1401: the ROM writes 603C (STAT, b3), 603D (CAL/HYP/SHIFT) and 607C (E, M, ( ), angle) when it redraws the CAL
   display [ROM:pc1401/bas-1401.rom@89D5] [ROM:pc1401/bas-1401.rom@8A12]; BUSY is bit 0 of 603D
-  [ROM:pc1401/bas-1401.rom@A1C7]. Which of the 603C bits other than b3 have a segment on the PC-1401 glass is not
-  documented (unverified). The manuals list the symbols per model [S:OM-1401-EN p.27] [S:OM-1403-EN p.27-28].
+  [ROM:pc1401/bas-1401.rom@A1C7]. The manuals list the symbols per model [S:OM-1401-EN p.27] [S:OM-1403-EN p.27-28].
+- PC-1401 and PC-1402 glass: the top row holds BUSY, DEF, SHIFT, HYP, then after a gap DE, G, RAD, `(`, `)`, M
+  (inverted) and E; below the characters are bars over the printed CAL, RUN, PRO and over STAT and PRINT; BASIC is
+  printed inverted and has no segment. With the contrast fully up, so that unlit segments show, there is no segment
+  for KANA, SMALL, SML, MATRIX, BAR1 or BAR5: of 603C only b3 (STAT) shows anything [HW:2026-12-05 PC-1401]
+  [HW:2026-12-05 PC-1402]. DE, G and RAD are three separate words on the glass; the PC-1402's glass is the PC-1401's.
 - Cold start writes 603D = 40 (CAL) and 607C = 30 (DEG) on the PC-1401 [ROM:pc1401/bas-1401.rom@8A99].
 
 ### Wiring an emulator to the faceplate layouts (`<model>-layout.json`)
 
 The layout files written by the Calc-U-1403 faceplate generator (Calc-U `products/calc-u-1403/faceplate/`;
-geometry measured from photos, not addresses) name these status segments: PC-1403H `BUSY DEF SHIFT
-HYP KANA SMALL SML DE G RAD ( ) M E BAR1 CAL RUN PRO BAR5 MATRIX STAT PRINT`; PC-1401/1402 the same without `SML` and
-`MATRIX`. Map them with the table above. The photo shows DE and G as one word, DEG; the generator cuts that word's
-box between E and G by the letters' advances in its segment font, so DE and G are two boxes (an estimate, not a
-measurement of the glass). `(` and `)` are two boxes of one bit. All layout files declare `"chars": 24`; the real
-PC-1401/1402 panel has 16 characters [S:FISCHEL-1401-SH p.70].
+geometry measured from photos, not addresses) name these status segments: PC-1403H and PC-1403 `BUSY DEF SHIFT
+HYP KANA SMALL SML DE G RAD ( ) M E BAR1 CAL RUN PRO BAR5 MATRIX STAT PRINT` with `"chars": 24`; PC-1401 and PC-1402
+`BUSY DEF SHIFT HYP DE G RAD ( ) M E CAL RUN PRO STAT PRINT` with `"chars": 16`. Map them with the table above. The
+PC-1403H photo shows DE and G as one word, DEG; the generator cuts that word's box between E and G by the letters'
+advances in its segment font, so DE and G are two boxes there (an estimate, not a measurement of the glass); on the
+PC-1401 they are measured. `(` and `)` are two boxes of one bit.
+
+PC-1401/1402 dot grid, measured on the photos [HW:2026-12-05 PC-1401] [HW:2026-12-05 PC-1402]: 16 cells of 5 × 7
+dots, a cell every 6 dot pitches (one blank column between cells); the vertical pitch is 1.34 times the horizontal;
+a dot covers about 0.65 of the horizontal pitch and 0.68 of the vertical. The text's bottom lies about 1.9
+horizontal pitches above the bars, the top row's letters end about 2.7 pitches above the text.
 
 ## Turning the display on and off
 
