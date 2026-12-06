@@ -144,9 +144,32 @@ The layout files written by the Calc-U-1403 faceplate generator (Calc-U `product
 geometry measured from photos, not addresses) name these status segments: PC-1403H and PC-1403 `BUSY DEF SHIFT
 HYP KANA SMALL SML DE G RAD ( ) M E BAR1 CAL RUN PRO BAR5 MATRIX STAT PRINT` with `"chars": 24`; PC-1401 and PC-1402
 `BUSY DEF SHIFT HYP DE G RAD ( ) M E CAL RUN PRO STAT PRINT` with `"chars": 16`. Map them with the table above. The
-PC-1403H photo shows DE and G as one word, DEG; the generator cuts that word's box between E and G by the letters'
-advances in its segment font, so DE and G are two boxes there (an estimate, not a measurement of the glass); on the
-PC-1401 they are measured. `(` and `)` are two boxes of one bit.
+boxes of DE, G and RAD are measured on both glasses; lit together they read as one word (DEG, GRAD, DEGRAD). `(`
+and `)` are two boxes of one bit.
+
+### PC-1403/1403H glass geometry
+
+Measured on close-up photos of a PC-1403H's glass, each tied to the dot grid seen in it [HW:2026-12-06 PC-1403H].
+Even at the highest contrast the unlit dots and indicators are barely visible, so the unlit indicators were measured
+on photos taken at an angle; the printed layer lies above the liquid crystal and, seen through the camera, is
+magnified about 4 % about the camera axis, taken out of the figures below. Unit and origin as for the PC-1401 (next
+section). The PC-1403's glass is the PC-1403H's.
+
+| Item | Geometry |
+|---|---|
+| Dot grid | 24 cells of 5 × 7 dots; a cell every 5.78 p; vertical pitch 1.67 p |
+| Dot | a rectangle 0.90 p wide and 0.92 of the vertical pitch tall; every dot the same size, no shadow |
+| Colours | lit dots and indicators blue-black; unlit dots and indicators not seen at normal contrast, barely at high contrast |
+| Top-row indicators | letters in a bold grotesque (Helvetica Bold-like), caps from y −6.71 to −3.55 p, the letters of a word about 0.68 p apart; x: BUSY 1.85–11.86, DEF 13.43–20.08, SHIFT 30.38–41.45, HYP 42.80–49.89, カナ 67.82–73.22, 小 74.57–79.14, SML 80.60–89.20, DE 90.51–94.94, G 95.63–97.81, RAD 98.49–105.98, ( 121.25–122.49, ) 125.92–127.17, M 128.90–132.65, E 134.32–136.16. DE, G and RAD are set as one word: GRAD lit reads as one word |
+| Parentheses | thin arcs (stroke about 0.45 p), not the letters of a font |
+| 小 | a vertical stem with two short slanted strokes beside it, as tall as the caps |
+| M | a filled box (the extent above, as tall as the caps) with the letter M left clear, inset about 0.54 p across and 0.47 p down |
+| Mode bars | rectangles 3.32 × 1.85 p, top 3.25 p below the dots' bottom edge; centres BAR1 6.21, CAL 15.88, RUN 25.88, PRO 35.99, BAR5 45.75, MATRIX 112.03, STAT 121.80, PRINT 132.18 |
+| Window edge | the lower edge of the viewing area 8.20 p below the dots' bottom edge; the left edge 1.7 p left of the first dot (from an angled photo) |
+| Ticks | blocks 0.77 p wide, from the window edge down 1.90 p, to the bracket's foot; centres CAL 16.33, RUN 26.48, PRO 36.46, MATRIX 112.46, STAT 122.54, PRINT 132.70: each a little (0.4–0.7 p) right of its bar's centre |
+| Captions | regular grotesque, caps 3.00 p tall, top 2.32 p below the window edge; extent from the tick's centre: CAL −3.84…+3.80, RUN −4.01…+3.91, PRO −3.94…+4.05, MATRIX −11.42…+2.82, STAT −4.59…+4.56, PRINT −3.26…+8.08 |
+| RUN/PRO bracket | a line 0.52 p thick, top 1.35 p below the window edge, from the left edge of RUN's tick to the BASIC box, flush with its top edge; PRO's tick hangs on it |
+| BASIC | a filled box 13.09 × 4.87 p, left edge 6.15 p right of PRO's tick, top flush with the bracket; the word left clear, inset 1.04 p left and 0.78 p right, its caps from 2.50 to 5.22 p below the window edge |
 
 ### PC-1401/1402 glass geometry
 
