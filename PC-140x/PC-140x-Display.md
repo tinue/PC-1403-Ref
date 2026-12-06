@@ -148,10 +148,26 @@ PC-1403H photo shows DE and G as one word, DEG; the generator cuts that word's b
 advances in its segment font, so DE and G are two boxes there (an estimate, not a measurement of the glass); on the
 PC-1401 they are measured. `(` and `)` are two boxes of one bit.
 
-PC-1401/1402 dot grid, measured on the photos [HW:2026-12-05 PC-1401] [HW:2026-12-05 PC-1402]: 16 cells of 5 × 7
-dots, a cell every 6 dot pitches (one blank column between cells); the vertical pitch is 1.34 times the horizontal;
-a dot covers about 0.65 of the horizontal pitch and 0.68 of the vertical. The text's bottom lies about 1.9
-horizontal pitches above the bars, the top row's letters end about 2.7 pitches above the text.
+### PC-1401/1402 glass geometry
+
+Measured on close-up photos of the glass, each tied to the dot grid seen in it, and on full photos of both machines
+[HW:2026-12-06 PC-1401] [HW:2026-12-05 PC-1401] [HW:2026-12-05 PC-1402]. Unit: p, the horizontal dot pitch. x from the
+left edge of the first cell's first dot, y down from the top edge of the dots' top row. The PC-1402's glass is the
+PC-1401's. The PC-1421 has the same dot grid; its indicators and captions differ (not measured).
+
+| Item | Geometry |
+|---|---|
+| Dot grid | 16 cells of 5 × 7 dots; a cell every 6.35 p (the gap between cells is wider than one dot pitch, not one blank column); vertical pitch 1.34 p |
+| Dot | a rectangle 0.88 p wide and 0.915 of the vertical pitch tall: the gaps are thin lines of about 0.12 p, the same across and down; every dot the same size |
+| Colours | lit dots and segments blue-black (dark navy under white light); unlit dots and segments only a faint hint at normal contrast, clearly blue at high contrast |
+| Top-row indicators | letters in a bold grotesque (Helvetica Bold-like), caps from y −5.26 to −2.60 p; x: BUSY 0.19–8.92, DEF 10.20–16.32, SHIFT 23.70–33.76, HYP 35.57–42.62, DE 66.58–70.82, G 71.20–73.40, RAD 73.82–80.88, ( 87.95–89.01, ) 91.49–92.48, M 94.39–97.31, E 98.38–100.26. DE, G and RAD read as one word DEGRAD |
+| M | a filled box (the extent above, as tall as the caps) with the letter M left clear, inset about 0.3 p |
+| Mode bars | rectangles 2.87 × 1.41 p, top 1.88 p below the dots' bottom edge; centres CAL 5.53, RUN 13.21, PRO 20.88, STAT 80.47, PRINT 88.21 |
+| Window edge | the lower edge of the viewing area 5.32 p below the dots' bottom edge; the captions are printed below it |
+| Ticks | blocks 0.52 p wide, hanging 0.57 p from the window edge, centred on the bars (on the glass they appear a few percent further apart than the bars: the print lies above the liquid-crystal layer) |
+| Captions | regular grotesque, caps 2.22 p tall, top 0.99 p below the window edge. Each tick stands over one letter, not over the word's centre; extent from the tick's centre: CAL −2.96…+2.59, RUN −2.88…+2.96, PRO −2.85…+3.14, STAT −4.05…+2.86, PRINT −2.83…+6.04 (CAL from a full photo, the others from close-ups) |
+| RUN/PRO bracket | a line 0.25 p thick, top 0.32 p below the window edge, from the left edge of RUN's tick to the BASIC box, running into the box flush with its top edge; PRO's tick hangs on it |
+| BASIC | a filled box 10.27 × 3.64 p, left edge 4.89 p right of PRO's tick, top flush with the bracket; the word left clear, inset 0.68 p left and 0.40 p right, as tall as the captions |
 
 ## Turning the display on and off
 
