@@ -46,6 +46,8 @@ Commands that work only from the keyboard: `CONT`, `LIST`, `LLIST`, `NEW`, `RUN`
 
 PC-1401: `PRINT` and `LPRINT` typed as a direct command give ERROR 1, with or without a printer; `CSAVE`, `LLIST`,
 `WAIT n` and `BEEP n` typed directly run (the ROM in the emulator) [EMU:c1401-printer].
+PC-1403: `PRINT` typed as a direct command in RUN mode gives ERROR 1 as well; it works in a program line
+(`LPRINT` works directly) [HW:2026-12-08 maintainer's PC-1403H].
 
 PC-1403: each keyword record carries a "direct" and a "program" permission bit, tested before the handler runs
 (else ERROR 1) [ROM:pc1403/extrom08.bin@66D3] [ROM:pc1403/extrom08.bin@67BE]:

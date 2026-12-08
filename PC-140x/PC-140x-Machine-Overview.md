@@ -140,7 +140,7 @@ No Sharp document for the PC-1401's 576 kHz is in the catalog.
 | Battery life | PC-1403: about 120 h (10 min compute + 50 min display per hour); PC-1401: about 300 h of `55555555.` on display | [S:OM-1403-EN p.217] [S:OM-1401-EN p.196] |
 | Auto power off | about 11 minutes after the last key (PC-1403) | [S:LAUE-1403-SH p.110] |
 | ALL RESET | button on the back; pressed together with a front key it keeps programs, alone it leads to `MEMORY ALL CLEAR O.K.?` | [S:LAUE-1403-SH p.108] |
-| ON/OFF | the power switch is read by the CPU on IA7/IA8; the CPU keeps running, "off" blanks the display and waits | [S:SCHULZE-1403-SPB p.275] [S:SCHULZE-1403-SPB p.179] |
+| ON/OFF | the power switch is read by the CPU (PC-1403: IA7/IA8; PC-1401: IB1); the ROM powers down at once when it reads OFF (PC-1403 0F2A → 04C6), not "keeps running" as the source says; details on the Keyboard page | [S:SCHULZE-1403-SPB p.275] [ROM:pc1403/introm.bin@14A8] [ROM:pc1401/cpu-1401.rom@052D] |
 
 ## Buzzer
 
