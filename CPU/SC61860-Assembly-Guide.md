@@ -41,48 +41,48 @@ Status: cited. The per-model table covers the PC-1350 and PC-140x; other familie
 ## Idioms
 
 ```
-; counted loop with a register: the body runs n times (n = 1..256)
-        LII  n-1          ; 00 n-1
-loop:   ...               ; body
-        DECI              ; 41      I-1 → I; C=1 when it wraps from 00 to FF
-        JRNCM loop        ; 2B xx   repeat while no borrow: n passes in total
+; counted loop with a register: the body runs N times (N = 1..256)
+        lii     N - 1           ; 00 N-1
+again:  ...                     ; body
+        deci                    ; 41      I-1 → I; C=1 when it wraps from 00 to FF
+        jrncm   again           ; 2B xx   repeat while no borrow: N passes in total
 
-; counted loop on the stack (LOOP decrements the byte at the top of the stack)
-        LIA  n-1
-        PUSH
-loop:   ...
-        LOOP loop         ; 2F xx   (R)-1 → (R); back while no borrow
-        POP               ; drop the counter (unverified: see Open-Questions)
+; counted loop on the stack (loop decrements the byte at the top of the stack)
+        lia     N - 1
+        push
+body:   ...
+        loop    body            ; 2F xx   (R)-1 → (R); back while no borrow
+        pop                     ; drop the counter (unverified: see Open-Questions)
 
-; copy n bytes from external memory at SRC to DST (n ≤ 256)
-        LIDP SRC          ; source
-        LP   10           ; buffer in internal RAM (Xreg area: free while BASIC math is idle)
-        LII  n-1
-        MVWD              ; (DP)… → (P)…   I+1 bytes
-        LIDP DST
-        LP   10
-        LII  n-1
-        EXWD              ; exchange: internal buffer ↔ (DP)…  (there is no "store block" instruction)
+; copy N bytes from external memory at SRC to DST (N ≤ 256)
+        lidp    SRC             ; source
+        lp      0x10            ; buffer in internal RAM (Xreg area: free while BASIC math is idle)
+        lii     N - 1
+        mvwd                    ; (DP)… → (P)…   I+1 bytes
+        lidp    DST
+        lp      0x10
+        lii     N - 1
+        exwd                    ; exchange: internal buffer ↔ (DP)…  (there is no "store block" instruction)
 
-; byte to two hex digits (Sharp's sample; the result goes to a string variable via IYS)
-        LDD               ; byte
-        PUSH
-        SWP               ; high nibble first
-        CALL hex
-        POP
-        CALL hex
+; byte to two hex digits (Sharp's sample; the result goes to a string variable via iys)
+        ldd                     ; byte
+        push
+        swp                     ; high nibble first
+        call    HEX
+        pop
+        call    HEX
         ...
-hex:    ANIA 0F
-        PUSH
-        SBIA 0A           ; C=1 when the nibble is 0..9
-        JRCP digit
-        POP
-        ADIA 37           ; 'A'..'F'
-        JRP  store
-digit:  POP
-        ADIA 30           ; '0'..'9'
-store:  IYS
-        RTN
+HEX:    ania    0x0F
+        push
+        sbia    0x0A            ; C=1 when the nibble is 0..9
+        jrcp    DIGIT
+        pop
+        adia    0x37            ; 'A'..'F'
+        jrp     STORE
+DIGIT:  pop
+        adia    0x30            ; '0'..'9'
+STORE:  iys
+        rtn
 ```
 The hex conversion follows Sharp's sample program 2 [S:SHARP-1350-MLRM p.53-56].
 
@@ -94,9 +94,9 @@ The `DECI`/`JRNCM` loop above relies on DECI setting C on the wrap from 00 to FF
 The control port latch is internal RAM 5F; change one bit and copy it out with `OUTC`, keeping the other bits:
 
 ```
-        LIP  5F
-        ORIM 01           ; b0 = 1: display on   (ANIM FE: off)
-        OUTC
+        lip     0x5F
+        orim    0x01            ; b0 = 1: display on   (anim 0xFE: off)
+        outc
 ```
 [S:SHARP-1350-MLRM p.62]. Bits: b0 display, b1 timer reset, b2 clock stop, b3 power off, b4–b6 buzzer/Xout
 (see [SC61860-IO-and-Timers.md](SC61860-IO-and-Timers.md)). Opcode 7B is not a usable HALT.
@@ -123,10 +123,14 @@ The control port latch is internal RAM 5F; change one bit and copy it out with `
 
 ## Assembling on a PC
 
-The SC61 cross assembler (Rev 0.04) is the one used to verify the disassemblies (its source is not published
-here). Syntax: `ORG $6900`, labels `name:`, numbers `$6900`/`&6900`, `DB`, `DW`
-(big-endian), `EQU`; relative jumps take the target label; `CASE1 k,ret` + `CASE2` + `DL value,target` lines + a
-`DW default`. `sc61 file.s /b` writes `file.bin`. Watch out: it encodes `CPID` as D6 (= `TSID`).
+cuasm (Calc-U-Asm) assembles SC61860 code, and the PC-1403 disassemblies reassemble with it. The examples above are
+in its syntax: the mnemonics of this repository's opcode table in lower case (CASE1 and CASE2 are `ptc` and `dtc`),
+`.cpu sc61860` and `.org 0x6900` at the
+top, labels `name:`, numbers `0x6900` (hex) or `23` (decimal), `.db`, `.dw` (big-endian), constants `NAME = value`;
+relative jumps take the target label, `jrnz` and the other direction-free forms pick the forward or backward opcode
+themselves; a CASE table is `ptc K, RET`, `dtc`, then K lines `.case byte, target` and a `.dw default`.
+`cuasm file.asm` writes `file.bin`; with `.machine pc1403` it writes a tape image `file.tap` for `CLOAD M`.
+`cuasm convert --from sc61 file.s` turns a source written for the SC61 cross assembler into this syntax.
 
 ## Checklist before running new code
 

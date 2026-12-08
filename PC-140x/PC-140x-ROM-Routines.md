@@ -34,10 +34,16 @@ Two ways to reach a bank routine:
 
 1. **Switch the bank yourself** (code in RAM or the internal ROM only, never from inside a bank):
    ```
-   LIDP 3C00 ; LDD ; PUSH        ; save the current bank
-   LIA  09   ; STD               ; select bank 09
-   CALL 45AD                     ; routine in bank 09
-   POP  ; ANIA 0F ; LIDP 3C00 ; STD   ; restore (the ROM masks with 0F; ANIA changes only Z)
+   lidp 0x3C00     ; save the current bank
+   ldd
+   push
+   lia  0x09       ; select bank 09
+   std
+   call 0x45AD     ; routine in bank 09
+   pop             ; restore (the ROM masks with 0F; ania changes only Z)
+   ania 0x0F
+   lidp 0x3C00
+   std
    ```
    The internal ROM does exactly this at 1E5F for bank 09's vector 4072 [ROM:pc1403/introm.bin@1E5F]; the PC14XX notes
    show the same pattern for 4587 [S:PC14XX-INTERNALS]. Works for any address, also those without a vector.

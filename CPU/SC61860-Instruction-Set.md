@@ -58,18 +58,16 @@ calls the matching target, or the default one, with the CASE1 return address on 
 as 4 + 3d and the cycles as 8 (CASE1) and 5 + 7d (CASE2) [S:SHARP-1350-MLRM p.117-118]. Counting the layout byte by byte gives
 4 (CASE1) + 1 + 3d + 2 (CASE2 with default), so Sharp's total leaves out the CASE2 opcode and the default entry. Real ROM tables confirm the byte-by-byte layout:
 the PC-1403 and PC-1401 disassemblies decode every CASE table this way and rebuild byte-identical (`disasm/`). In practice it is a call, not a jump: the
-subroutine's `RTN` resumes at the CASE1 return address [S:UTZ82-ISA]. Assemblers disagree on syntax. Most expect the
-operands as `.db`/`.dw` data; AS61860 takes 3 operand bytes on `PTC` [S:UTZ82-ISA].
+subroutine's `RTN` resumes at the CASE1 return address [S:UTZ82-ISA]. In cuasm's syntax CASE1 is `ptc d, ret` (opcode,
+count, return address) and CASE2 is `dtc`, followed by one `.case` line per entry and the default as `.dw`. Other
+assemblers differ: most expect the operands as `.db`/`.dw` data; AS61860 takes 3 operand bytes on `PTC` [S:UTZ82-ISA].
 
 ```
-    CASE1            ; 7A
-    .db  d           ; number of cases
-    .dw  ret         ; return address after the called routine
-    CASE2            ; 69
-    .db  r0          ; compared with A
-    .dw  sub0
-    ...              ; d entries
-    .dw  default     ; called when nothing matched
+        ptc     d, ret          ; 7A d nm: number of cases, return address after the called routine
+        dtc                     ; 69
+        .case   r0, sub0        ; r0 is compared with A
+        ...                     ; d entries
+        .dw     default         ; called when nothing matched
 ```
 
 ### LOOP / LEAVE
@@ -79,10 +77,10 @@ operands as `.db`/`.dw` data; AS61860 takes 3 operand bytes on `PTC` [S:UTZ82-IS
 ends (borrow), `LOOP` drops the counter from the stack (R + 1 → R); no `POP` follows.
 
 ```
-    LIA  count-1
-    PUSH             ; loop counter on the stack
-L1: ...
-    LOOP L1          ; (R)-1 → (R); back to L1 unless it wrapped, else the counter is popped
+        lia     COUNT - 1
+        push                    ; loop counter on the stack
+L1:     ...
+        loop    L1              ; (R)-1 → (R); back to L1 unless it wrapped, else the counter is popped
 ```
 
 The PC-1403 ROM relies on this: the 11-pin select loops pop the counter on an exit from inside the loop, but after

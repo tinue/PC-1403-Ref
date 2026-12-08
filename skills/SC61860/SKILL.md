@@ -90,7 +90,7 @@ the PC-1401 and PC-1403 are annotated furthest. Answer ROM questions
 from the `.asm` sources and `disasm/notes/<TARGET>-Symbols.md`, not from a hex dump of `$ROMDEV/roms/`. To **change** the
 disassembly, edit the `.ann` (never the `.asm`), then regenerate and verify:
 `python3 $ROMDEV/disasm/tools/sc61860.py <TARGET> --verify` (must print IDENTICAL). The pipeline and the `.ann` directives
-are in `$ROMDEV/disasm/README.md`. The same SC61 assembler (`disasm/tools/build-sc61.sh`) assembles new programs.
+are in `$ROMDEV/disasm/README.md`. cuasm, which verifies them, assembles new programs too (`cuasm X.asm`).
 
 For anything these pages do not cover, use the research reports `$MAT/research/report-<family>.md` and the source texts
 (next section), and say so in your answer.
