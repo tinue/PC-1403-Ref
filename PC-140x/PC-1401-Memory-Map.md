@@ -44,7 +44,10 @@ is in 46FC/46FD (45D0 after CLEAR) [S:FISCHEL-1401-SH p.20] [S:FISCHEL-1401-SH p
 At cold start the BASIC ROM writes a pattern to 2000, 3800 and 4000, reads it back and picks the lowest RAM base
 of 20, 38 or 40 (high byte) [ROM:pc1401/bas-1401.rom@8AD3]. It then clears the RAM in blocks matching that result
 (2000–3FFF + 4000–47FF, or 3800–3FFF + 4000–47FF, or 4000–47FF only), sets the BASIC start pointer 46E1/46E2 to the base
-and writes FF to the first two bytes (empty program) [ROM:pc1401/bas-1401.rom@8A55]. The PC-1421 ROM has the same
+and writes FF to the first two bytes (empty program) [ROM:pc1401/bas-1401.rom@8A55]. By the code the clearing stops a
+few bytes short: `FILD` leaves DP on the last byte written, so the 256-byte blocks overlap by one byte each, and
+3FE1–3FFF (base 2000) or 3FF9–3FFF (base 3800) and 47F9–47FF are not cleared [ROM:pc1401/bas-1401.rom@8A6E] (not tested
+on a machine). The PC-1421 ROM has the same
 code [ROM:pc1421/bas-1421.rom@8AC4]. The clearing blocks suggest the PC-1402 RAM is 8 KB at 2000 plus 2 KB at
 4000, and the PC-1401 RAM two 2 KB chips at 3800 and 4000 (unverified; the PC-1401's two HM6116 are reported by
 [S:WIKIPEDIA-EN-SHARP-PC-1401]).

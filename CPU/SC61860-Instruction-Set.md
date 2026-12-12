@@ -22,7 +22,8 @@ The opcode data lives in [`data/sc61860-opcodes.csv`](data/sc61860-opcodes.csv),
   and/or used in Sharp ROMs; `unknown` = no source documents an effect.
 - **Cycles**: `d` is the repeat count taken from I (the `…W` block instructions, `MVW`, `EXW`, `ADN`, `FILM`, `DATA`, …) or
   J (the `…B` instructions `MVB`, `EXB`). The instruction processes **d+1** bytes; d = 0 means one byte
-  [S:SHARP-1350-MLRM p.84]. d = FF therefore processes 256 bytes. Sharp's ROMs never do that, and PockEmul got it wrong until
+  [S:SHARP-1350-MLRM p.84]. d = FF therefore processes 256 bytes. Sharp's ROMs do that at cold start, to clear the RAM with
+  `FILD` [ROM:pc1401/bas-1401.rom@8A56] [ROM:pc1403/extrom0a.bin@41C2]; PockEmul got it wrong until
   2025 [S:POCKEMUL-SC61860-BUG-SINCE-25-YEARS]. `7/4` = condition true/false. For the length of a cycle see *Timing* below.
   The block instructions leave I and J unchanged, so one `LII`/`LIJ` serves several of them. The PC-1403 ROM relies on
   this: 060C runs `MVWD` with the I = 07 left by a preceding `MVW` or `EXWD`, without a `LII` of its own
