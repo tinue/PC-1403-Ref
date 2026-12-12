@@ -73,8 +73,19 @@ PC-1402: same system area; only the BASIC start differs (2000) [S:POCKETTOOLS-EN
 | Address | Size | Meaning | Source |
 |---|---|---|---|
 | 4580 | 208 | fixed variables Z…A (moved down by 80 bytes) | [ROM:pc1421/cpu-1421.rom@0478] [S:SHARPER-CLUBZEITSCHRIFT-02-1986 p.30] |
-| 4650 | 80 | ten 8-byte BCD registers of the financial functions (4650, 4658, … 4698) | [ROM:pc1421/bas-1421.rom@933D] |
+| 4650–468F | 64 | eight 8-byte BCD work cells of the financial routines (4650, 4658, … 4688); they do not hold the financial values | [ROM:pc1421/bas-1421.rom@933D] |
+| 4690 | 1 | flags of the solvers; b4 = the cash-flow array exists | [ROM:pc1421/bas-1421.rom@D921] |
+| 4691 | 1 | iteration counters of the rate search | [ROM:pc1421/bas-1421.rom@9638] |
+| 4692 | 1 | number of the last cash flow (0–13h) | [ROM:pc1421/bas-1421.rom@983B] |
+| 4693, 4694 | 2 | loop index; token or operator being worked on | [ROM:pc1421/bas-1421.rom@A6EB] |
+| 4695 | 1 | b0: MU (1) or MAR (0) was used last | [ROM:pc1421/bas-1421.rom@9DC5] |
+| 4696–4699 | 4 | text pointer of COMP (4696/4697), cash-flow index (4698), internal RAM 33 kept while CAL mode is left (4699) | [ROM:pc1421/bas-1421.rom@A423] [ROM:pc1421/bas-1421.rom@C717] |
 | 46A0–47FF | | as PC-1401 (the ROM uses the same addresses: 46B8, 46D7–46D9, 46E1, 46E3, 46FC, 4700, 47B0 …) | [ROM:pc1421/bas-1421.rom@8AAE] |
+
+The financial values are ordinary BASIC variables below 4580, created on first use and dropped by `CLEAR` and `RUN`.
+Their first name byte is the token, the second 00: n 6E, i 69, CST EA, SEL EB, MAR EC, MU ED, PV EE, FV EF, PMT F0,
+NPV F1, IRR F2, PRN F3, INTE F4, BAL F5, SPRN F6, SINTE F7. The cash flows are one array, name bytes F9 80, of 20
+numbers; byte 7 of each holds its repeat count Ni [ROM:pc1421/bas-1421.rom@A18B] [ROM:pc1421/bas-1421.rom@A302].
 
 Sharper's MEM-saving routine uses 46FC = 17792 (4580) for the "PC-1421/22" and 17872 (45D0) for the PC-1401/02
 [S:SHARPER-CLUBZEITSCHRIFT-02-1986 p.30].

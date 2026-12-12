@@ -134,9 +134,12 @@ Same offsets on both generations: PC-1403 303C/303D/307C, PC-1401 603C/603D/607C
   [HW:2026-12-05 PC-1402]. DE, G and RAD are three separate words on the glass; the PC-1402's glass is the PC-1401's.
 - Cold start writes 603D = 40 (CAL) and 607C = 30 (DEG) on the PC-1401 [ROM:pc1401/bas-1401.rom@8A99].
 - PC-1421: RUN mode sets 603C bit 3 and PRO mode 607C bit 6 (the PC-1401's STAT and PRINT bits), CAL mode neither;
-  603D bit 5 and bit 4 stay clear. BUSY (603D b0, while a program runs), DEF (b1), SHIFT (b2), E (607C b0, after
-  1/0) and M (b1, after M+) are the PC-1401's bits [EMU:c1421-headless]. Which segments of its glass these light,
-  and the bits of BGN, ΣPRN, ΣINT, PRN, INT, BAL, FIN, STAT and PRINT, need a photo of its display.
+  BUSY (603D b0, while a program runs), DEF (b1), SHIFT (b2), E (607C b0, after 1/0) and M (b1, after M+) are the
+  PC-1401's bits [EMU:c1421-headless]. The ROM uses the other bits as: 603C b0 RAD, b1 G, b2 DE (`DEGREE` 06, `RADIAN`
+  01, `GRAD` 03) [ROM:pc1421/bas-1421.rom@DAE4]; 603D b3 BGN (also the mode itself), b4 STAT, b5 FIN
+  [ROM:pc1421/bas-1421.rom@8A25], b6 PRINT [ROM:pc1421/bas-1421.rom@CA67]; 607C b2 BAL, b3 INT, b4 PRN, b5 the sum
+  sign before INT or PRN [ROM:pc1421/bas-1421.rom@8A25]. Which segment of its glass each bit lights needs a photo of its
+  display.
 
 ### Wiring an emulator to the faceplate layouts (`<model>-layout.json`)
 

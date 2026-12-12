@@ -18,7 +18,7 @@ system-RAM addresses below are also referenced by the new-ROM dump, so they did 
 | 2000 | 37FF | 6 K | not used (contents unknown) | RAM: program/array area | not used | [S:POCKETTOOLS-EN p.38] [ROM:pc1401/bas-1401.rom@8A5E] |
 | 3800 | 45CF | 3536 | RAM: program/array area | RAM: program/array area (continued) | 3800–457F program/array area | [S:FISCHEL-1401-SH p.16] [S:FISCHEL-1401-SH p.20] |
 | 45D0 | 469F | 208 | fixed variables Z…A | same | 4580–464F fixed variables | [S:FISCHEL-1401-SH p.16-17] [ROM:pc1401/cpu-1401.rom@0478] [ROM:pc1421/cpu-1421.rom@0478] |
-| 46A0 | 47FF | 352 | system variables, buffers, FOR stack | same | 4650–469F financial registers, 46A0–47FF as PC-1401 | [S:FISCHEL-1401-SH p.16] [S:FISCHEL-1401-SH p.78-80] [ROM:pc1421/bas-1421.rom@933D] |
+| 46A0 | 47FF | 352 | system variables, buffers, FOR stack | same | 4650–469F work cells and flags of the financial routines, 46A0–47FF as PC-1401 | [S:FISCHEL-1401-SH p.16] [S:FISCHEL-1401-SH p.78-80] [ROM:pc1421/bas-1421.rom@933D] |
 | 4800 | 5FFF | 6 K | not used (unverified) | same | same | — |
 | 6000 | 60BF | 192 | display driver RAM: LCD image, status bits, GOSUB stack, scratch | same | same | [S:FISCHEL-1401-SH p.80] [ROM:pc1401/bas-1401.rom@8A8B] |
 | 60C0 | 7FFF | — | images of the display RAM (see *Mirrors*) | same | same | [S:FISCHEL-1401-SH p.50] [S:FISCHEL-1401-SH p.22] |
@@ -94,4 +94,4 @@ and the keyboard page. The only memory-mapped peripheral is the display driver R
 |---|---|---|
 | AA92–AD46 | alphabetical keyword table (name, token, ROM address); old ROM: 100 bytes lower | [S:FISCHEL-1401-SH p.40] [ROM:pc1401/bas-1401.rom@AA92] |
 | AB67 | keyword `FACT` (new ROM; old ROM has `FAC`) | [S:FISCHEL-1401-SH p.70-71] [ROM:pc1401/bas-1401.rom@AB67] |
-| C0D0 | start of the PC-1421 keyword table (`AREAD`) | [ROM:pc1421/bas-1421.rom@C0D0] |
+| C0CF–C457 | PC-1421 keyword table, 118 records, the first `AREAD`; letter and token index at BFA9 | [ROM:pc1421/bas-1421.rom@C0CF] [ROM:pc1421/bas-1421.rom@BFA9] |
