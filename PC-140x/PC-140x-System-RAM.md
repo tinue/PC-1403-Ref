@@ -73,12 +73,12 @@ PC-1402: same system area; only the BASIC start differs (2000) [S:POCKETTOOLS-EN
 | Address | Size | Meaning | Source |
 |---|---|---|---|
 | 4580 | 208 | fixed variables Z…A (moved down by 80 bytes) | [ROM:pc1421/cpu-1421.rom@0478] [S:SHARPER-CLUBZEITSCHRIFT-02-1986 p.30] |
-| 4650–468F | 64 | eight 8-byte BCD work cells of the financial routines (4650, 4658, … 4688); they do not hold the financial values | [ROM:pc1421/bas-1421.rom@933D] |
-| 4690 | 1 | flags of the solvers; b4 = the cash-flow array exists | [ROM:pc1421/bas-1421.rom@D921] |
-| 4691 | 1 | iteration counters of the rate search | [ROM:pc1421/bas-1421.rom@9638] |
+| 4650–468F | 64 | eight 8-byte BCD work cells of the financial routines (4650, 4658, … 4688); they do not hold the financial values. Solver for n, i, PV, FV, PMT: 4650 (1+i)^−n, 4658 i as a fraction, 4660 (1 − v)/i, 4678 1+i, 4680 f(i), 4688 f′(i). AMRT: 4660 payment number, 4668 PRN, 4670 INT, 4678 BAL. ACC: 4680 SPRN, 4688 SINTE. Between Ni and CFi 4660 holds the count | [ROM:pc1421/bas-1421.rom@933D] [ROM:pc1421/bas-1421.rom@959D] [ROM:pc1421/bas-1421.rom@99D5] |
+| 4690 | 1 | flags of the solvers: b0 BREAK seen, b1 i = 0, b2 IRR starts from a guess, b3 the solver runs for IRR, b4 the cash-flow array exists; rate search: b5 last round, b6 restarted once, b7 found | [ROM:pc1421/bas-1421.rom@9638] [ROM:pc1421/bas-1421.rom@9A4F] [ROM:pc1421/bas-1421.rom@D921] |
+| 4691 | 1 | rate search: high nibble the phase (3, 2, 1), low nibble the rounds left (15 per phase) | [ROM:pc1421/bas-1421.rom@9638] |
 | 4692 | 1 | number of the last cash flow (0–13h) | [ROM:pc1421/bas-1421.rom@983B] |
 | 4693, 4694 | 2 | loop index; token or operator being worked on | [ROM:pc1421/bas-1421.rom@A6EB] |
-| 4695 | 1 | b0: MU (1) or MAR (0) was used last | [ROM:pc1421/bas-1421.rom@9DC5] |
+| 4695 | 1 | b0: MU (1) or MAR (0) was used last; b1 which of the two is being computed; b2 sign of BAL; b3, b4 target of an assignment: NI both, CFI b4 | [ROM:pc1421/bas-1421.rom@9DC5] [ROM:pc1421/bas-1421.rom@99D5] [ROM:pc1421/bas-1421.rom@D637] |
 | 4696–4699 | 4 | text pointer of COMP (4696/4697), cash-flow index (4698), internal RAM 33 kept while CAL mode is left (4699) | [ROM:pc1421/bas-1421.rom@A423] [ROM:pc1421/bas-1421.rom@C717] |
 | 46A0–47FF | | as PC-1401 (the ROM uses the same addresses: 46B8, 46D7–46D9, 46E1, 46E3, 46FC, 4700, 47B0 …) | [ROM:pc1421/bas-1421.rom@8AAE] |
 
@@ -129,6 +129,8 @@ two FF markers, the array chain ending at FB0F) and installed. Any failure ends 
 | FC50 | 176 | "probably for disk operations" (unverified) | [S:PC14XX-INTERNALS] |
 | FD60 | 24 | display buffer: character codes of the 24 positions shown (Schulze: FD60–FD78) | [S:SCHULZE-1403-SPB p.205] [S:PC14XX-INTERNALS] ROM |
 | FE06 | 5 × 18 | FOR stack, loops 1–5 at FE06, FE18, FE2A, FE3C, FE4E; each: +0 loop-variable address − 1 (2, low first), +2 end value (7: float bytes 0–6, the guard byte dropped), +9 STEP (7; 1 without STEP), +16 address of the byte before the statement after the FOR (2, low first: the `:`, the next line's length byte or the CR) | [S:SCHULZE-1403-SPB p.205-206] [S:HRAST-1403-NOTES p.12] [ROM:pc1403/extrom08.bin@70ED] |
+| FE00 | 9 | CAL mode: FE00 + n = parentheses opened at operand level n (n = 0–8) | [ROM:pc1403/introm.bin@04FD] [ROM:pc1403/introm.bin@058B] |
+| FE20 | 7 × 8 | CAL mode: pushed operands, level n at FE20 + 8·(n − 1), n = 1–7; the top of the stack is floatY, so 8 levels in all, (36) low nibble counts them. The operator still pending on a pushed number is kept in its byte 1, b0–b2. Shares the memory of the FOR stack | [ROM:pc1403/introm.bin@050E] [ROM:pc1403/introm.bin@054A] |
 | FE60 | 78–80 | string buffer: strings, PRINT and USING format (Schulze FE60–FEAD, PC14XX FE60–FEAF) | [S:SCHULZE-1403-SPB p.206] [S:PC14XX-INTERNALS] |
 | FEB0 | 80 | input/output buffer: every key typed; the interpreter reads direct commands from here | [S:SCHULZE-1403-SPB p.206] [S:HRAST-1403-NOTES p.12] [ROM:pc1403/introm.bin@03A2] |
 | FF00 | 1 | flags: b0 program locked for good by `PASS "w";` (see [below](#a-program-in-ram-what-the-rom-keeps-emulator)): CSAVE M, CLOAD, CLOAD M and CLEAR in a program give ERROR 1, RUN keeps the arrays, CE-140F LOAD and SAVE do nothing, MEM_PACK_OFF refuses (error 9), the power-on check is short; b1/b2 = 16 KB / 8 KB packed image; b4 set at every cold start; b6 INPUT# running | [ROM:pc1403/extrom0a.bin@4190] [ROM:pc1403/extrom0a.bin@5734] [ROM:pc1403/extrom0a.bin@4705] [ROM:pc1403/extrom0a.bin@4221] [ROM:pc1403/extrom0a.bin@5E96] |
@@ -279,4 +281,22 @@ No catalogued source documents how these ROMs use 30–3F; the CPU page only say
 | PC-1403 (36), the statement loop: b0 single step, b1 direct command, b2 TRON, b3 jump pending (continue at (3A-3B)), b4 start at (3A-3B), b5 END done, b6 THEN, b7 ON … GOTO | [ROM:pc1403/extrom08.bin@6658] |
 | PC-1403 statement loop: (3A-3B) where the loop continues, (3C-3D) the current line number (high byte first), (38-39) the text pointer | [ROM:pc1403/extrom08.bin@6658] [ROM:pc1403/extrom08.bin@6FB6] |
 
-Mapping the individual bytes is ROM work for a later phase.
+In CAL mode 32–3F have other meanings:
+
+| Byte | PC-1403 | Source |
+|---|---|---|
+| (32) | b1 D.MS result (not rounded), b2 exponent form, b3 HEX, b4 STAT, b5 TAB pressed, its digit awaited, b6 HYP, b7 SHIFT | [ROM:pc1403/extrom0b.bin@4623] [ROM:pc1403/extrom0b.bin@45A0] [ROM:pc1403/extrom0b.bin@4910] |
+| (35) | b0 the exponent is keyed, b1 the next digit starts a new number, b2 floatX holds a value that C-CE clears first, b3 an operator is pending, b4 the decimal point is keyed | [ROM:pc1403/extrom0b.bin@48D8] |
+| (36) | low nibble: operand level n (FE20); b4 a result is shown, b7 an error is shown | [ROM:pc1403/introm.bin@050E] [ROM:pc1403/extrom0b.bin@4910] [ROM:pc1403/extrom0b.bin@45A0] |
+| (37) | low nibble: the pending operator, 00 + 01 − 02 × 03 ÷ 04 y^x 05 root; high nibble: the operator just keyed | [ROM:pc1403/extrom0b.bin@455D] |
+| (39) | CAL code of the key (table 4508) | [ROM:pc1403/extrom0b.bin@4508] |
+| (3C) | matrix mode: b7 on; b0–b2 the screen (0 X dimensions, 1 X elements, 2 Y dimensions, 3 Y elements, 4 operation menu, 5 number keyed in the menu, 6 determinant shown), b4 the columns field, b5 an error text | [ROM:pc1403/extrom0b.bin@57EE] [ROM:pc1403/extrom0b.bin@5845] |
+
+Statistics (STAT mode) keep their sums in the variables Z = n, Y = Σx, X = Σx², W = Σxy, V = Σy, U = Σy²
+[ROM:pc1403/extrom0b.bin@519E].
+
+| Byte | PC-1421 | Source |
+|---|---|---|
+| (32) | as above; b6 is FIN mode, b1 and b3 are never set | [ROM:pc1421/bas-1421.rom@8C4C] |
+| (3C) | b0 Ni keyed, waits for CFi; b1 p2, b2 p1 keyed; b3 the ACC sum shown is PRN (else INT), b4 an ACC result is shown; b7 an AMRT result is shown: b5 PRN, b6 INT, neither BAL | [ROM:pc1421/bas-1421.rom@8A40] [ROM:pc1421/bas-1421.rom@9153] [ROM:pc1421/bas-1421.rom@8E40] |
+| (3D) | b0 COMP, b1 STO, b2 STO then `.`, b3 RCL, b4 RCL then `.`, b7 a recalled cash flow is shown | [ROM:pc1421/bas-1421.rom@8C4C] [ROM:pc1421/bas-1421.rom@8E40] |

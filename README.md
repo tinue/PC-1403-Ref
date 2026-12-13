@@ -19,7 +19,7 @@ The documents are grouped by **topic**: CPU and shared interfaces for all models
 | CPU | [`CPU/`](CPU/README.md) | instruction set (with the opcode CSV), programmer's model, I/O and timers, undocumented opcodes, machine-code guide |
 | The models | [`Family/`](Family/README.md) | model matrix (CPU mask, clock, ROM/RAM), telling models and ROM revisions apart |
 | Interfaces and formats | [`Shared/`](Shared/README.md) | 11-pin port, 15-pin serial, peripherals, tape format, BASIC program format and token tables |
-| PC-1401/1402/1403/1403H/1421 | [`PC-140x/`](PC-140x/README.md) | in depth: memory maps, system RAM, display, keyboard, ROM routines, BASIC guide, disassembly ledger |
+| PC-1401/1402/1403/1403H/1421 | [`PC-140x/`](PC-140x/README.md) | in depth: memory maps, system RAM, display, keyboard, ROM routines, BASIC guide, ROM defects, ROM disassemblies |
 | PC-125x/126x | [`PC-125x-126x/`](PC-125x-126x/README.md) | machine overview, memory maps |
 | PC-1350/2500/1360 | [`PC-1350-1360/`](PC-1350-1360/README.md) | machine overview, memory maps |
 | PC-1425/1450/1460/1475/1280 | [`PC-14x5-1475/`](PC-14x5-1475/README.md) | machine overview, memory map |

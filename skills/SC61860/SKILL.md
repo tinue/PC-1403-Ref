@@ -60,7 +60,8 @@ the source rank. Read it once before you add facts or settle a conflict.
 | Keyboard: matrix, scan routine, key codes, power switch | `PC-140x-Keyboard.md` |
 | Callable ROM routines for machine code: arithmetic, display, keys, tape, printer, PC-1403 far calls between banks | `PC-140x-ROM-Routines.md` |
 | **Writing BASIC** for these models (self-contained prompt document: dialect, limits, errors, pitfalls) | `PC-140x-BASIC.md` |
-| **What the ROM does** at an address / which routine does X / disassembly state and open paths | `PC-140x-ROM-Disassembly.md`, then grep `$ROMDEV/disasm/rom/pc1401/*.asm` or `$ROMDEV/disasm/rom/pc1403/*.asm` (PC-1403H without `$ROMDEV`: `$ROM/disasm/pc1403h/*.asm`; every line carries its address) |
+| **What the ROM does** at an address / which routine does X / which listings exist | `PC-140x-ROM-Disassembly.md`, then grep `$ROMDEV/disasm/rom/pc1401/*.asm` or `$ROMDEV/disasm/rom/pc1403/*.asm` (PC-1403H without `$ROMDEV`: `$ROM/disasm/pc1403h/*.asm`; every line carries its address) |
+| Known **ROM bugs** (trigger, effect, confirmed how); tests still to run on a real machine | `PC-140x-ROM-Defects.md`, `PC-140x-ROM-Hardware-Tests.md` |
 
 ## PC-125x / PC-126x (PC-1245, 1250, 1251, 1255, Tandy PC-3; PC-1260, 1261, 1262)
 

@@ -126,6 +126,8 @@ The probe [ROM:pc1403/extrom09.bin@4BA8] raises DOUT (3A00 b2, 11-pin) and needs
 reply `!{` is answered on SD with `b` (port open) or `a` (FF57 b3 := 1: LLIST/LPRINT go serial); any other `!x` gets
 `a` and ERROR 8. Serial `LPRINT` sends with the settings below when the port is open, else with the defaults;
 with 7-bit words it wraps 80–FF in SO (0E) / SI (0F) [ROM:pc1403/extrom09.bin@5965] [ROM:pc1403/extrom09.bin@587E].
+Every line starts with ESC `a` (1B 61); the code also has ESC `f`, ESC `0`, but the flag for it (FFA2 b4) is never set
+[ROM:pc1403/extrom09.bin@547B] [ROM:pc1403/extrom09.bin@5470].
 
 ### Framing and timing
 
