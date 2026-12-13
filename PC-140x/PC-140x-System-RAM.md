@@ -122,18 +122,21 @@ two FF markers, the array chain ending at FB0F) and installed. Any failure ends 
 |---|---|---|---|
 | FB10 | 208 | fixed variables Z…A | [S:SCHULZE-1403-SPB p.205] [S:LAUE-1403-SH p.17] ROM |
 | FC00 | 2 | ROM version bytes written by `CALL &1FD0` (FC00 from bank 09, FC01 from bank 0B; 1 = 0223, 2 = 0229, 3 = 0233). FC00–FC14 is also the number-to-text buffer of `PRINT#` to the CE-140F: 1C53 writes `+d.dddE+dd` there (FC00–FC13 spaces, FC14 = 00), overwriting the version bytes | [S:SCHULZE-1403-SPB p.205] [ROM:pc1403/introm.bin@1FD0] [ROM:pc1403/introm.bin@1C53] [ROM:pc1403/extrom0a.bin@68FB] |
-| FC40 | 12 | result of the matrix determinant operation (unverified) | [S:PC14XX-INTERNALS] |
+| FC00 | 58 | during a matrix operation: the caller's internal RAM 06–3F (CAL mode: 56 bytes, 10–47); overwrites the version bytes | [ROM:pc1403/extrom0b.bin@5F78] [ROM:pc1403/extrom0b.bin@5F89] |
+| FC3B | 1 | matrix operation code 00–10 (see [PC-1403-Matrix-Routines.md](PC-1403-Matrix-Routines.md)) | [ROM:pc1403/extrom0b.bin@5E47] |
+| FC40 | 8 | matrix scalar n, or the determinant after det (FC40–FC47; the PC14XX notes say 12 bytes) | [ROM:pc1403/extrom0b.bin@6846] [S:PC14XX-INTERNALS] |
+| FC48 | 4 × 2 | pointers to the matrices of the running operation: first, second, work matrix 1, work matrix 2 (each to the entry's length low byte) | [ROM:pc1403/extrom0b.bin@5BFC] |
 | FC50 | 176 | "probably for disk operations" (unverified) | [S:PC14XX-INTERNALS] |
 | FD60 | 24 | display buffer: character codes of the 24 positions shown (Schulze: FD60–FD78) | [S:SCHULZE-1403-SPB p.205] [S:PC14XX-INTERNALS] ROM |
 | FE06 | 5 × 18 | FOR stack, loops 1–5 at FE06, FE18, FE2A, FE3C, FE4E; each: +0 loop-variable address − 1 (2, low first), +2 end value (7: float bytes 0–6, the guard byte dropped), +9 STEP (7; 1 without STEP), +16 address of the byte before the statement after the FOR (2, low first: the `:`, the next line's length byte or the CR) | [S:SCHULZE-1403-SPB p.205-206] [S:HRAST-1403-NOTES p.12] [ROM:pc1403/extrom08.bin@70ED] |
 | FE60 | 78–80 | string buffer: strings, PRINT and USING format (Schulze FE60–FEAD, PC14XX FE60–FEAF) | [S:SCHULZE-1403-SPB p.206] [S:PC14XX-INTERNALS] |
 | FEB0 | 80 | input/output buffer: every key typed; the interpreter reads direct commands from here | [S:SCHULZE-1403-SPB p.206] [S:HRAST-1403-NOTES p.12] [ROM:pc1403/introm.bin@03A2] |
-| FF00 | 1 | flags: b0 (meaning unknown, see [Open-Questions.md](../Open-Questions.md#pc-1403-ff00-bit-0)) makes CSAVE M, CLOAD, CLOAD M and RUN give ERROR 1 (CLEAR in a program too), CE-140F LOAD and SAVE do nothing, MEM_PACK_OFF refuse (error 9) and the power-on check short; b1/b2 = 16 KB / 8 KB packed image; b4 set at every cold start; b6 INPUT# running | [ROM:pc1403/extrom0a.bin@4190] [ROM:pc1403/extrom0a.bin@5734] [ROM:pc1403/extrom0a.bin@4705] [ROM:pc1403/extrom0a.bin@4221] [ROM:pc1403/extrom0a.bin@5E96] |
+| FF00 | 1 | flags: b0 program locked for good by `PASS "w";` (see [below](#a-program-in-ram-what-the-rom-keeps-emulator)): CSAVE M, CLOAD, CLOAD M and CLEAR in a program give ERROR 1, RUN keeps the arrays, CE-140F LOAD and SAVE do nothing, MEM_PACK_OFF refuses (error 9), the power-on check is short; b1/b2 = 16 KB / 8 KB packed image; b4 set at every cold start; b6 INPUT# running | [ROM:pc1403/extrom0a.bin@4190] [ROM:pc1403/extrom0a.bin@5734] [ROM:pc1403/extrom0a.bin@4705] [ROM:pc1403/extrom0a.bin@4221] [ROM:pc1403/extrom0a.bin@5E96] |
 | FF01 | 2 | **BASIC start pointer** (→ FF marker); default RAM base + 30 (E030 / 8030) | [S:SCHULZE-1403-SPB p.206] [S:LAUE-1403-SH p.20] ROM |
 | FF03 | 2 | **BASIC end pointer** (→ FF end marker) | [S:SCHULZE-1403-SPB p.206] [S:LAUE-1403-SH p.20] ROM |
 | FF05 | 2 | MERGE pointer: start of the last merged program block | [S:SCHULZE-1403-SPB p.206-207] ROM |
 | FF07 | 2 | **variable pointer**: start of the most recently created array or two-letter variable; FB10 when none | [S:SCHULZE-1403-SPB p.207] [S:HRAST-1403-NOTES p.12] [ROM:pc1403/extrom0a.bin@45BD] |
-| FF09 | 8 | password: FF09 = F5, FF0A–FF10 up to 7 characters (00-terminated) | [S:SCHULZE-1403-SPB p.207] [S:LAUE-1403-SH p.26] |
+| FF09 | 8 | password: FF09 = F5, FF0A–FF10 up to 7 characters (one 00 after a shorter one) | [S:SCHULZE-1403-SPB p.207] [S:LAUE-1403-SH p.26] |
 | FF11 | 1 | state of the variable area at power-on: 01 valid (ALL RESET sets it), 00 clear the variables, other values below 80 move the variable area (FF1C), 80 or more: `MEMORY ALL CLEAR O.K.?` (Hrast: 128 = prompt pending) | [S:HRAST-1403-NOTES p.12] [ROM:pc1403/extrom0a.bin@41D2] [ROM:pc1403/extrom0a.bin@432F] [ROM:pc1403/extrom0a.bin@4435] |
 | FF12 | 1 | flags: b3 PRINT=LPRINT (Schulze: 8 on, 0 off); b2 output goes to the printer; b0 set: a failed 11-pin select is not reported; b7 the program has merged blocks (FF05 above the start) | [S:SCHULZE-1403-SPB p.207] [S:HRAST-1403-NOTES p.12] [ROM:pc1403/extrom09.bin@4D3A] [ROM:pc1403/extrom09.bin@494E] [ROM:pc1403/extrom0a.bin@6312] [ROM:pc1403/extrom0a.bin@11F1] |
 | FF13 | 1 | flags: b2 set = `WAIT` without argument, PRINT stops until ENTER (also set by RUN); `WAIT n` clears it and stores n in FF47; b1 the next READ must search for a DATA statement first (set by RESTORE and at the start); b3 the A() extension beyond Z exists; b4 floatX holds a pending HEX result, turned back into its value (CHK_FF13B4 → DECI) as soon as it is used; b6, b7 cleared with the arrays; b5 set by the evaluator entry 0B28 (meaning not traced). Hrast: bit value 4 = WAIT (Schulze p.207 reads 2 as "off", 6 as "on") | [S:HRAST-1403-NOTES p.12] [ROM:pc1403/extrom09.bin@5ADD] [ROM:pc1403/extrom0a.bin@472F] [ROM:pc1403/extrom0a.bin@5356] [ROM:pc1403/introm.bin@0B28] [ROM:pc1403/extrom08.bin@740D] [ROM:pc1403/extrom08.bin@7392] [ROM:pc1403/extrom08.bin@4A4D] |
@@ -163,8 +166,8 @@ two FF markers, the array chain ending at FB0F) and installed. Any failure ends 
 | FF46 | 1 | stack level R + 2 stored by the arithmetic prologue (02CE, the level of the routine that called it); the calculation-error exit 0D60 reloads R from it, so ERROR 2 returns from the whole calculation | [ROM:pc1403/introm.bin@02CE] [ROM:pc1403/introm.bin@0D60] |
 | FF47 | 2 | WAIT interval n (0–65535), the PRINT pause in ticks of 16.95 ms | [S:SCHULZE-1403-SPB p.209] [S:PC14XX-INTERNALS] [ROM:pc1403/extrom09.bin@5ADD] |
 | FF49 | 2 | X saved for the error exit of the I/O routines (FF51 := the caller's stack level) | [ROM:pc1403/introm.bin@0AC9] |
-| FF4F | 1 | first array subscript i of the element being located; read with FF50 by the array lookup at 178C (Hrast's note, hard to read, gives "cursor/display coordinates") | [ROM:pc1403/introm.bin@1A33] [ROM:pc1403/introm.bin@178C] [S:HRAST-1403-NOTES p.12] |
-| FF50 | 1 | second array subscript j; 0 for a one-dimensional array | [ROM:pc1403/introm.bin@1A4A] [ROM:pc1403/introm.bin@178C] |
+| FF4F | 1 | last array subscript of the element being located: the column c of A(r,c), or the only subscript; read with FF50 by the array lookup at 178C. DIM stores it as dimension byte +1 (Hrast's note, hard to read, gives "cursor/display coordinates") | [ROM:pc1403/introm.bin@1A33] [ROM:pc1403/introm.bin@178C] [S:HRAST-1403-NOTES p.12] |
+| FF50 | 1 | first array subscript, the row r of A(r,c); 0 for a one-dimensional array. DIM stores it as dimension byte +2: `DIM B(1,2)` gives 02 01 08 (c, r, element size) [EMU:c1403-matrix] | [ROM:pc1403/introm.bin@1A4A] [ROM:pc1403/introm.bin@178C] |
 | FF52 | 1 | shift register of the byte being sent on the 11-pin port: select code, CE-126P data byte, CE-140F byte (Schulze p.209 reads it as "printer: 0 on, 15 off") | [ROM:pc1403/extrom09.bin@4A13] [ROM:pc1403/extrom0a.bin@6317] [ROM:pc1403/extrom0a.bin@659C] [ROM:pc1403/extrom0a.bin@667A] |
 | FF53 | 1 | column (00–4F) in the input buffer while a PRINT/LPRINT line is built | [ROM:pc1403/extrom09.bin@4F3D] |
 | FF54 | 1 | key flags: b0 key held, b1 auto-repeat allowed, b2 blink the cursor, b3 no repeat (the release is reported to bank 08), b4 the cursor block is shown (blink phase) | [ROM:pc1403/introm.bin@149A] [ROM:pc1403/introm.bin@14BF] [ROM:pc1403/extrom09.bin@450E] |
@@ -174,12 +177,15 @@ two FF markers, the array chain ending at FB0F) and installed. Any failure ends 
 | FF5E | 1 | key code stored by `CALL &14BF` / `CALL &149A` | [S:SCHULZE-1403-SPB p.209] [S:SCHULZE-1403-SPB p.214] ROM |
 | FF65 | 2 | where a halted program stopped (BREAK, STOP, BRK key, single step, TRON); CONT and ↓ continue from it | [ROM:pc1403/extrom08.bin@6598] [ROM:pc1403/extrom08.bin@6658] |
 | FF69 | 2 | cursor position at ERROR | [S:SCHULZE-1403-SPB p.209] |
+| FF6B | 1 | flags: b0 handakuten next, b1/b2 one/two consonants of a romaji syllable pending, b3 voicing mark keyed (all katakana input); b4 the key starts a new syllable; b7 the text expander ends at the address in FF6C (set) or at CR (clear) | [ROM:pc1403/extrom0b.bin@55B9] [ROM:pc1403/extrom08.bin@62A2] [ROM:pc1403/extrom08.bin@6AF0] |
 | FF6C | 2 | pointer to the end of the display string (secondary source) | [S:FFXX68-EXTROM09] ROM |
+| FF70 | 1 | low byte of the free place in the romaji buffer: C8 empty … CB full | [ROM:pc1403/extrom0b.bin@562D] |
 | FF71 | 1 | P only, kept there by the far call on the way in and on the way back (the bank is on the bank stack) | [ROM:pc1403/introm.bin@1D84] |
 | FF72 | 2 | pointer of the far-call bank stack (address of its last byte); FF73 when empty. Frames of 3 bytes from FF74 up: the old 3C00 value, then the caller's return address. Only 7 frames fit (FF74–FF88): an 8th ends on the flag byte FF8B, a 9th overwrites the jump at FF8C; nothing checks the depth | [ROM:pc1403/extrom0a.bin@4201] [ROM:pc1403/introm.bin@1D84] |
 | FF8B | 1 | b0 SHIFT lock (control value 16); b1 the logarithm is multiplied by the power's exponent (operator `^`, 575B); b2 a RENUM scan is running (errors then show as ERROR n IN line) | [ROM:pc1403/extrom08.bin@4F56] [ROM:pc1403/extrom08.bin@575B] [ROM:pc1403/extrom08.bin@7ED4] [ROM:pc1403/extrom08.bin@694F] |
 | FF8C | 3 | jump `JP 40jj` (79 40 jj) that the far call builds and `CALL`s to enter the bank | [ROM:pc1403/introm.bin@1D84] [ROM:pc1403/introm.bin@1E2A] |
 | FF8F | 1 | target bank of the far call (written by the bank-specific entries; AND 0F goes to 3C00) | [ROM:pc1403/introm.bin@1D4C] [ROM:pc1403/introm.bin@1DAD] |
+| FF93 | 1 | CAL display format: b0 FIX, b1 SCI, b2 ENG (none: floating), high nibble the TAB decimals | [ROM:pc1403/extrom0b.bin@4716] [ROM:pc1403/extrom0b.bin@4AF2] |
 | FF94 | 1 | scratch flags of the 11-pin and CE-140F code: b0 = select needs an answer (code 0F), and per command string / array mode, LFILES; b1 MERGE or whole array; b2 CHAIN; b5, b6 status or checksum byte being received, b6 also no drive; b7 a name of only "d:" | [ROM:pc1403/extrom09.bin@4A72] [ROM:pc1403/extrom0a.bin@6707] [ROM:pc1403/extrom0a.bin@6E41] [ROM:pc1403/extrom0a.bin@77A7] |
 | FF95 | 1 | b7: LOAD …,R (run after loading). Schulze's bank-switch program also uses FF95 [S:SCHULZE-1403-SPB p.189]; the ROM's far call does not | [ROM:pc1403/extrom0a.bin@6E8D] [ROM:pc1403/extrom0a.bin@43CD] |
 | FF96 | 1 | file number 2–7 of the current CE-140F PRINT#/INPUT# | [ROM:pc1403/extrom0a.bin@6805] |
@@ -195,6 +201,8 @@ two FF markers, the array chain ending at FB0F) and installed. Any failure ends 
 | FFA3 | 1 | low byte of the start of the current LPRINT item in the buffer; FFA4: low byte of its end | [ROM:pc1403/extrom09.bin@4F55] [ROM:pc1403/extrom09.bin@5AD0] |
 | FFA7 | 4 | bytes still arriving after RR went off, FF after them | [ROM:pc1403/extrom0a.bin@4E37] [ROM:pc1403/extrom0a.bin@5494] |
 | FFAC | 20 | GOSUB return addresses 1–10: 2 bytes each, the address before the statement after the GOSUB | [S:SCHULZE-1403-SPB p.210] [ROM:pc1403/extrom08.bin@7338] |
+| FFC0 | 8 | katakana input: FFC0 length and FFC1 … codes of the syllable just converted | [ROM:pc1403/extrom08.bin@624F] |
+| FFC8 | 4 | romaji letters typed, at most 3 (FFC8–FFCA), then 00 | [ROM:pc1403/extrom0b.bin@562D] |
 | FFE8 | 8 | calculator memory M | [S:SCHULZE-1403-SPB p.210] [S:HRAST-1403-NOTES p.12] [ROM:pc1403/introm.bin@040A] |
 | FFF0 | 8 | last calculation | [S:HRAST-1403-NOTES p.12] |
 | FFF8 | 8 | last value computed or assigned ("answer") | [S:SCHULZE-1403-SPB p.210] [S:HRAST-1403-NOTES p.12] [ROM:pc1403/introm.bin@1218] |
@@ -243,8 +251,14 @@ So a loaded program needs 46E1 (unchanged), 46E3 and the two markers; there is n
 | ID 71 (`CSAVE "A","AB"`) | the same, and the password: FF09 = F5, FF0A–FF0B = 41 42, FF0C–FF10 = 00, FF14 bit 5 set (08 → 28): the program is protected at once (no `LIST`, `CSAVE` does nothing) |
 
 `PASS "ABC"` in RUN mode with a program in memory writes FF09 = F5, FF0A–FF0C = 41 42 43, FF0D–FF10 = 00, and sets FF14
-bit 5 (08 → 28); the copies at 800F … follow at once. With no program (after `NEW`) the same `PASS` changes nothing
-[EMU:c1403-pass]. This matches the password layout above [S:SCHULZE-1403-SPB p.207-208] [S:LAUE-1403-SH p.26-27].
+bit 5 (08 → 28); the copies at 800F … follow at once. With no program (after `NEW`) the same `PASS` gives ERROR 1 and
+changes nothing [EMU:c1403-pass] [ROM:pc1403/extrom0b.bin@7890]. This matches the password layout above [S:SCHULZE-1403-SPB p.207-208] [S:LAUE-1403-SH p.26-27].
+
+`PASS "AB";` (a `;` after the closing quote) locks the program for good: it also sets FF00 bit 0 (10 → 11), and from then
+on `PASS "AB"` gives ERROR 9. The program still runs, and `RUN` keeps the arrays it would otherwise drop; `CLOAD` gives
+ERROR 1, and `NEW` changes nothing [EMU:c1403-pass-lock]. By the code only `MEMORY ALL CLEAR` ends it
+[ROM:pc1403/extrom0a.bin@41FA]
+[ROM:pc1403/extrom0b.bin@7931] [ROM:pc1403/extrom0b.bin@78E8] [ROM:pc1403/extrom0a.bin@46FC].
 
 ## Internal RAM 30–3F
 

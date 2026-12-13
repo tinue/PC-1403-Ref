@@ -105,7 +105,7 @@ The internal ROM ends with 4-byte slots (`JP nm` + filler 4D). The ROM's own cod
 | 1EB4–1F0C | | 1D48, J = 7E, 81, … BD, 0F | far calls into bank 08 |
 | 1F14–1F1C | | 1D5E, J = 69, 63, 78 | bank 09: 587E print buffer to the serial port, 4B43 printer init, 4C63 print 10–27 [ROM:pc1403/extrom09.bin@4063] |
 | 1F24–1F40 | | 1D6E, J = 90, 0F, 93, 0C, 57, 51, 60, 96 | bank 0A: 6306 11-pin code 10, 630A LCD off + code 00 (1F28, used by the ROM itself [ROM:pc1403/introm.bin@0A96]), 50D0 / 50EE serial open / close, 4A19 / 4919 serial send / receive, 4875 line end, 4833 number → text [ROM:pc1403/extrom0a.bin@4000] |
-| 1F48–1FCC | | 1D7A, J = 18, 1B, … 7B | bank 0B |
+| 1F48–1FCC | | 1D7A, J = 18, 1B, … 7B | bank 0B: the [matrix operations](PC-1403-Matrix-Routines.md), 1F48–1F88 on X, Y, M, 1F8C–1FCC on arrays named in A$ |
 | 1FD0 | 8144 | ROM-version routine | copies byte 7FFF of banks 09/0B to FC00/FC01 [S:SCHULZE-1403-SPB p.178] [ROM:pc1403/introm.bin@1FD0] |
 
 Bytes 1E72–1E7D (`LIA 0C/0D/0E` + jump into the trampoline at 1D80) would select "banks" 0C–0E, i.e. latch bit 2
@@ -284,26 +284,7 @@ Conversions:
 Number → text, PC-1403: 4833 in bank 0A (`CALL 1F40`, far call J = 96) writes `[-]d.dddddddddE[-]dd` and 0D from Y+1; the
 number appears to be taken from 18–1F (entry unverified) [ROM:pc1403/extrom0a.bin@4833] [ROM:pc1403/introm.bin@1F40].
 
-### PC-1403 matrix routines (bank 0B)
-
-Hrast's list; X, Y, M are the matrix variables of the PC-1403 matrix mode, n is a scalar from the BASIC variable X
-[S:HRAST-1403-NOTES p.13]. All addresses are instruction starts in bank 0B [ROM:pc1403/extrom0b.bin@65FD].
-
-| Addr | Dec | Operation | Addr | Dec | Operation |
-|---|---|---|---|---|---|
-| 65FD | 26109 | X + Y → X | 6629 | 26153 | n · X → X |
-| 6602 | 26114 | X − Y → X | 662E | 26158 | n · X⁻¹ → X |
-| 6607 | 26119 | X · Y → X | 6633 | 26163 | X ⇄ Y |
-| 660C | 26124 | X · Y⁻¹ → X | 663B | 26171 | transpose X |
-| 6614 | 26132 | X⁻¹ → X | 6640 | 26176 | det X → X (result also at FC40–FC4B) |
-| 661C | 26140 | n + X → X | 6645 | 26181 | −X → X |
-| 6624 | 26148 | n − X → X | 664A | 26186 | X² → X |
-| 664F | 26191 | X → M | 6657 | 26199 | M → X |
-| 665C | 26204 | M + X → M | | | |
-
-665C: Hrast lists X + M → X [S:HRAST-1403-NOTES p.13]; the ROM's operation 10 adds X to M and leaves the result in M,
-creating M with the dimensions of X when M does not exist [ROM:pc1403/extrom0b.bin@665C] [ROM:pc1403/extrom0b.bin@5C1D]
-[ROM:pc1403/extrom0b.bin@5DC3].
+PC-1403 matrix operations (slots 1F48–1FCC, bank 0B): [PC-1403-Matrix-Routines.md](PC-1403-Matrix-Routines.md).
 
 ## Printer, 11-pin port, tape
 

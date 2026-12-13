@@ -162,7 +162,7 @@ Hex code = what 0E68 returns and 149A stores at FF5E; Dec = Schulze's `PEEK` val
 | 51 | 81 | KO7 | IA3 | √ | sqrt | FC | 0E |
 | 52 | 82 | KO7 | IA2 | y^x | pow | 5E | 4A |
 | 53 | 83 | KO7 | IA1 | EXP | exp | 1F | 0D |
-| 54 | 84 | — | — | BRK (`TEST 08`) | brk | 07 | — |
+| 54 | 84 | — | — | BRK (`TEST 08`) | brk | 07 | 55 |
 | 55 | 85 | — | — | several keys | — | 01 | — |
 
 The positions without a key still have table entries (16, 14, 18, 19), so the ROM was laid out for keys this panel

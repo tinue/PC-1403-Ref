@@ -168,15 +168,6 @@ its select [ROM:pc1403/extrom09.bin@4B63], and what the 0E it gets after the 0D 
 [ROM:pc1403/extrom09.bin@4CC6].
 *Test:* HW: CE-140F with a logic analyser: LOAD, CHAIN, LOAD M, EOF at the end of a file; DOC: the CE-140F service manual.
 
-### PC-1403 FF00 bit 0
-When FF00 b0 is set, CSAVE M, CLOAD, CLOAD M and RUN give ERROR 1, CE-140F LOAD and SAVE do nothing, MEM_PACK_OFF
-gives error 9 and the power-on check is short [ROM:pc1403/extrom0a.bin@5734] [ROM:pc1403/extrom0a.bin@4705]
-[ROM:pc1403/extrom0a.bin@4190] (see [PC-140x/PC-140x-System-RAM.md](PC-140x/PC-140x-System-RAM.md)). The only
-write found is in unreviewed bank-0B code that also sets the password bit FF14 b5: it sets b0 when the quoted string
-is followed by `;` [ROM:pc1403/extrom0b.bin@7933], so it looks like an undocumented `PASS "…";` that locks the
-machine harder (unverified).
-*Test:* ROM: review bank 0B 78C0–7936; HW/EMU: `PASS "AB";`, then `PEEK &FF00`, `CLOAD`, `RUN`.
-
 ## Tape and BASIC formats
 
 ### PC-1250A tape paper: type 20 or 80?
