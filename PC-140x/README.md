@@ -24,7 +24,7 @@ Of the annotated disassemblies the ROM pages cite, the PC-1403 ones are publishe
 | [PC-140x-Display.md](PC-140x-Display.md) | 140x | cited | 28 | PC-140x LCD: RAM-to-dot mapping, status symbols, character generator, display routines. |
 | [PC-140x-Keyboard.md](PC-140x-Keyboard.md) | 140x | cited | 24 | PC-140x keyboard: key matrix, scan routines, key codes, power switch. |
 | [PC-140x-Machine-Overview.md](PC-140x-Machine-Overview.md) | 140x | cited | 15 | Model differences and chips of the PC-1401, 1402, 1403, 1403H and 1421. |
-| [PC-140x-ROM-Defects.md](PC-140x-ROM-Defects.md) | 140x | ROM-verified | 12 | Bugs in the ROMs of the PC-1401/1402, PC-1403/1403H and PC-1421: trigger, effect, address, and how each was confirmed. |
+| [PC-140x-ROM-Defects.md](PC-140x-ROM-Defects.md) | 140x | ROM-verified | 13 | Bugs in the ROMs of the PC-1401/1402, PC-1403/1403H and PC-1421: trigger, effect, address, and how each was confirmed. |
 | [PC-140x-ROM-Disassembly.md](PC-140x-ROM-Disassembly.md) | 140x | ROM-verified | 6 | What the annotated disassemblies of the PC-1401/1402, PC-1403/1403H and PC-1421 ROMs cover, how to use them, and structural findings. |
 | [PC-140x-ROM-Hardware-Tests.md](PC-140x-ROM-Hardware-Tests.md) | 140x | draft | 8 | Short tests with the expected result, read off the ROM listings and still to be run on real machines. |
 | [PC-140x-ROM-Routines.md](PC-140x-ROM-Routines.md) | 140x | cited | 49 | PC-140x ROM routines callable from machine code, with entry conditions, and PC-1403 far calls between banks. |
