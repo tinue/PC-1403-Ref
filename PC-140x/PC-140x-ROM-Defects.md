@@ -15,7 +15,9 @@ the others are in the BASIC ROM at 8000–FFFF.
 | Machines | Trigger | Effect | Address | Seen |
 |---|---|---|---|---|
 | PC-1403 | HSN, AHS with a magnitude below 1E-3 | the series divides by 7 where 6 is needed (`ORIM 60` turns the 3 into 7): off by x³/42. `HSN 0.0009` = 9.000001041E-04, correct 9.000001215E-04 | 08:5546; PC-1401 986D the same [ROM:pc1403/extrom08.bin@5546] [ROM:pc1401/bas-1401.rom@986D] | HW (PC-1403H) [HW:2026-12-01 PC-1403H] |
-| PC-1401, PC-1421 | `A$+STR$ LEN B$` with `A$="ABC"`, `B$="XY"` | `2BCX` instead of `ABC2` | 8774, PC-1421 87C4 [ROM:pc1401/bas-1401.rom@8774] [ROM:pc1421/bas-1421.rom@87C4] | EMU; the PC-1403 is right |
+| PC-1401, PC-1421 | `A$+STR$ LEN B$` with `A$="ABC"`, `B$="XY"` | `2BCX` instead of `ABC2`. LEN marks the whole string buffer as free, and the next string overwrites the one in front. So also `"N="+STR$ LEN A$` = `3=A`, `A$+CHR$ (64+LEN B$)` = `BBCX`, `LEFT$(A$,LEN A$-LEN B$)` = `X`; one LEN as the count of LEFT$ is right | 8774, PC-1421 87C4 [ROM:pc1401/bas-1401.rom@8774] [ROM:pc1421/bas-1421.rom@87C4] | EMU; the PC-1403 is right |
+| PC-1401, PC-1403, PC-1421 | the same strings: `A$+STR$ (B$="XY")` | `ABCX` instead of `ABC1` | not traced | EMU |
+| PC-1421 | `A=2/3`, then `IF A=2/3`; `D=SQR 2`, then `IF D=SQR 2` | false: the calculated side keeps more digits than the variable, and the comparison tests the difference for exactly 0. Two stored values compare correctly | 8686 [ROM:pc1421/bas-1421.rom@8686] | EMU; the PC-1401 and PC-1403 give true |
 | PC-1401 | DEGREE, `POL(1,1E-6)` or 1E-5 | angle Z = 0 instead of 5.7E-05 | 96F7 [ROM:pc1401/bas-1401.rom@96F7] | EMU; the PC-1403 is right |
 | PC-1421 | the same | 1E-6: Z = 0; 1E-5: 5.124690313E-04 instead of 5.729577951E-04 | ACBB [ROM:pc1421/bas-1421.rom@ACBB] | EMU |
 | PC-1401 | CAL mode: 2 y^x 3 +/- =, then 8 SHIFT cube root | E; C-CE before the 8 avoids it. Not on the PC-1421, whose CAL mode has no cube root | 97ED [ROM:pc1401/bas-1401.rom@97ED] | EMU; the PC-1403 gives 2 |
@@ -39,7 +41,7 @@ the others are in the BASIC ROM at 8000–FFFF.
 | PC-1403 | PRINT of a string that crosses a 256-byte page | shown cut off: the text expander stops at any page crossing | 08:6B0B, 09:52B2 [ROM:pc1403/extrom08.bin@6B0B] [ROM:pc1403/extrom09.bin@52B2] | code |
 | PC-1421 | `AB$="X"`, `DIM AB$(2)`, `ERASE AB$` | the simple variable is emptied, the array stays. Number arrays are right | A3AB [ROM:pc1421/bas-1421.rom@A3AB] | EMU |
 | PC-1421 | `ERASE` of an array created before the extension A(27)… | the pointer 46BE keeps its old value; `A(*)` on tape then uses a wrong address (that part: code) | A133 [ROM:pc1421/bas-1421.rom@A133] | EMU |
-| PC-1421 | cash flows exist, a new program line forces the variables out, then `CFI(1)=77` | the value goes into the fixed variable Z: 4690 b4 is not cleared. CLEAR ends it. CLOAD, B455: code | D277 [ROM:pc1421/bas-1421.rom@D277] | EMU |
+| PC-1421 | cash flows exist, a new program line forces the variables out, then `CFI(1)=77` | the value goes into the fixed variable Z: 4690 b4 is not cleared. CLEAR and RUN end it. The same after a CLOAD that forces the variables out (B455) | D277 [ROM:pc1421/bas-1421.rom@D277] | EMU |
 | PC-1421 | `FOR CFI(2)=…` with `COMP NPV` or `COMP IRR` in the loop | ERROR 5 at NEXT | D637 [ROM:pc1421/bas-1421.rom@D637] | EMU |
 | PC-1421 | `INPUT NI(n)` answered out of range (ERROR 3), then a cursor key and a letter | the letter is stored at 4708, outside the input buffer | C9FB [ROM:pc1421/bas-1421.rom@C9FB] | EMU |
 | PC-1421 | `BGNON`, then a program started by a DEF key | BGN is switched off | EDA2 [ROM:pc1421/bas-1421.rom@EDA2] | EMU |
@@ -61,7 +63,7 @@ the others are in the BASIC ROM at 8000–FFFF.
 | Machines | Trigger | Effect | Address | Seen |
 |---|---|---|---|---|
 | PC-1401, PC-1403, PC-1421 | CSAVE M with a calculated address: `CSAVE M "AB";2^14+0,&4010` | `CLOAD M` does not find the file, with or without a name: the F5 marker of the name is lost. `+SIN 0` and `+LOG 1` the same, `+SQR 0` and plain numbers not | 9D9A, B384; 0A:574C [ROM:pc1401/bas-1401.rom@9D9A] [ROM:pc1403/extrom0a.bin@574C] [ROM:pc1421/bas-1421.rom@B384] | EMU |
-| PC-1401, PC-1403 | CLOAD of a program of exactly 120 bytes whose block sum is FF | waits until BRK, the program is lost; `CLOAD?` gives ERROR 8 | 9E0C [ROM:pc1401/bas-1401.rom@9E0C] | EMU |
+| PC-1401, PC-1403, PC-1421 | CLOAD of a program of exactly 120 bytes whose block sum is FF | waits until BRK, the program is lost; `CLOAD?` gives ERROR 8 | 9E0C, B3F6 [ROM:pc1401/bas-1401.rom@9E0C] [ROM:pc1421/bas-1421.rom@B3F6] | EMU |
 | PC-1401 | CLOAD whose end mark falls exactly on the lowest variable | the variables stay and the first one loses its name byte. One byte either way is correct | A094 [ROM:pc1401/bas-1401.rom@A094] | EMU; the PC-1403 drops the variables |
 | PC-1401, PC-1421 | `INPUT# "D";Z*` creating A(27)… with 112–118 bytes free where 119 are needed | no ERROR 6; the header overwrites the end mark and up to 6 bytes of the program | A6BA, BCBC [ROM:pc1401/bas-1401.rom@A6BA] [ROM:pc1421/bas-1421.rom@BCBC] | EMU; the PC-1403 gives ERROR 6 |
 | PC-1401, PC-1403 | `INPUT# "D";Z*` with more items on the tape than room, BRK while they load | item data becomes the first variable entry; other arrays are lost | A71A; 0A:60D0 [ROM:pc1401/bas-1401.rom@A71A] [ROM:pc1403/extrom0a.bin@60D0] | EMU |
@@ -69,7 +71,8 @@ the others are in the BASIC ROM at 8000–FFFF.
 | all | CLOAD of a file with a password | the checksum of the password block is read, never compared | 9E44; 0A:5841 [ROM:pc1401/bas-1401.rom@9E44] [ROM:pc1403/extrom0a.bin@5841] | code |
 | PC-1401, PC-1403 | a PC-1211 file | stops with the number of an earlier error | A606; 0A:5FAB [ROM:pc1401/bas-1401.rom@A606] [ROM:pc1403/extrom0a.bin@5FAB] | code |
 
-The PC-1421 contains the same code for CLOAD, INPUT#, DIM, READ, PRINT and the last answer; those tests were not repeated there.
+The PC-1421 contains the same code for CLOAD, INPUT#, DIM, READ, PRINT and the last answer; READ, PRINT and the 120-byte
+CLOAD were repeated there, the others not.
 
 ## Printer, serial port, disk
 
