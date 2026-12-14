@@ -127,7 +127,9 @@ scale with it [S:LEHMAYR-PC-1360-E-HARDWARE].
   [S:GYMFAN-SHARP-PC1350-PC1360-E].
 - `PEEK &FFF3` is said to give 206 on a PC-1350 and 249 on a PC-1360 [R:report-pc1350].
 - The test RAM card UKOGC1010CSZZ (PC-1350) runs Sharp's display/key tests [S:SM-1350 p.4-5]; the PC-1360 has a
-  built-in test menu reached by holding R+V+7+1 at power on [S:LEHMAYR-PC-1360-E-RAM].
+  built-in test menu reached by holding R+V+7+1 at power on [S:LEHMAYR-PC-1360-E-RAM]: 1 display, 2 RAM card, 3 kanji
+  ROM and RAM, 4 keys, 5 11-pin, 6 15-pin connector (5 and 6 need a test jig), OFF switches off
+  [ROM:pc1360/B7-1360.rom@6666].
 
 ## Bank switching
 

@@ -68,7 +68,7 @@ The PC-1350 uses 8 of the 15 pins; the rest are not connected inside [S:SHARP-13
 | CS | IB b4 in | IB b2 in | IB b6 in |
 | CD | IB b5 in | IB b0 in | IB b7 in |
 | PAK | — | (unknown) | IA b7 (`IA8`), shared with the keyboard |
-| PRQ | — | (unknown) | gate array PO3/PO4, shared with 11-pin DOUT/DIN (pin list ambiguous) |
+| PRQ | — | (unknown) | gate array PO3 = 3A00 b2, shared with 11-pin DOUT (PC-1360 [ROM:pc1360/B7-1360.rom@7DA0]; the pin list is ambiguous, PO3 or PO4) |
 
 Sources: PC-1350 [S:SM-1350 p.7-8] [S:SHARP-1350-MLRM p.71]; PC-2500 [S:SM-2500 p.4]; PC-1460 [S:SCHULZE-1403-SPB p.279]
 (low-resolution reproduction of the PC-1460 service manual), confirmed for SD, ER, RS, RR, RD, CS and CD by the PC-1403

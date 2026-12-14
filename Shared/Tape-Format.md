@@ -16,7 +16,7 @@ a secondary source that was checked against real recordings by its author.
 |---|---|---|---|---|---|---|
 | old | PC-1245, PC-1250/1250A, PC-1251, PC-1255 | 20 | 21 | 24 | 26 | [S:SHARP-1250A-TAPE p.3-4] |
 | new | PC-1260/61/62, PC-1350, PC-140x, PC-1421, PC-1425, PC-1450, PC-1460 | 70 | 71 | 74 | 76 | [S:SHARP-1260-TAPE p.2-3] [S:SHARP-1350-MLRM p.171] |
-| extended | PC-1360, PC-1475, PC-1280 | 72 | 73 | 74 | 76 | PocketTools `bin2wav.c` (IDENT_EXT_BAS/PAS) only (unverified) |
+| extended | PC-1360, PC-1475, PC-1280 | 72 | 73 | 74 | 76 | PC-1360 [ROM:pc1360/B4-1360.rom@689F] [ROM:pc1360/B4-1360.rom@657F]; PC-1475, PC-1280: PocketTools `bin2wav.c` only (unverified) |
 
 The model-to-family assignment is PocketTools' (`bin2wav.c` pc-number switch; manual [S:POCKETTOOLS-EN p.27]); the
 Sharp papers name only the PC-1250A and the PC-1260/1261. The PC-2500 is not in PocketTools' list; it uses the PC-1350
@@ -264,6 +264,7 @@ and then its checksum byte, but never compare the two [ROM:pc1403/extrom0a.bin@5
   each low nibble first like the fixed-variable label [EMU:c1403-tape-fixtures].
 - **Extended-series codes.** 72 (BASIC) is confirmed: a PC-1360K saved and loaded BASIC with it in a real round trip;
   its machine code used 76, the same code as the new series [S:GH-POKECOM-GO-PLUS]
-  (`test-data/wav/hardware/RESULTS_2026-10-31.md`). 73 (password) is still PocketTools-only.
+  (`test-data/wav/hardware/RESULTS_2026-10-31.md`). The PC-1360 ROM also writes 73 for a program with a password, and reads 70/71
+  files of the older machines [ROM:pc1360/B4-1360.rom@689F] [ROM:pc1360/B4-1360.rom@5CBD]; `CSAVE@` writes 70/71 itself.
 - The research summary's "checksum every 80 (old) / 120 (new) bytes" [R:report-cpu] is refined above: the old series
   writes a checksum every 8 bytes and resets the sum every 80.

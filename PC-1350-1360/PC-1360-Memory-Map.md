@@ -3,7 +3,7 @@
 Summary: Memory map of the PC-1360: ROM banks, RAM banks, gate-array registers, module slots.
 Scope: PC-1360 (ROM version 5 dump), with PC-1360K notes. PC-1365/1365K are assumed to share it (unverified). The PC-1475/1280, built on the same gate-array design, is in [../PC-14x5-1475/PC-1475-Memory-Map.md](../PC-14x5-1475/PC-1475-Memory-Map.md).
 Sources: SM-1360, PC-1360-SERVICE-MANUAL-ALT-SCAN-15P, SM-1475, PC-1360-OPERATION-MANUAL-EN, BERWANGER-1360-SH, SARETZ-1350-SPB-B, GYMFAN-SHARP-PC1350-PC1360-E, LEHMAYR-PC-1360-E-RAM, LEHMAYR-PC-1360-E-MANUALS-ML, LEHMAYR-PC-1360-E-HARDWARE, JAPANESE-DIGIHORI-PC-1360-1360K-KANJI-ROM, ROM:pc1360/cpu-1360.rom, ROM:pc1360/B0-1360.rom … B7-1360.rom
-Status: cited; ROM bank and RAM-bank switching, register writes at cold start and pointer use ROM-verified; the 3C00 value encoding is an interpretation of the ROM code; most system-RAM names come from web pages (rank 4).
+Status: cited; ROM bank and RAM-bank switching, register writes at cold start and pointer use ROM-verified; 3C00 as the ROM uses it, its values 00-03 from the self-test only; most system-RAM names come from web pages (rank 4).
 
 ## 64 KB map
 
@@ -47,7 +47,7 @@ The gate array has data inputs D0–D3 only [S:SM-1360 p.6]; Gymfan and Lehmayr 
 | 3600 | D0–D1 | PC-1360K: kanji-ROM page (gate-array AD16/AD17, "not used" on the PC-1360) | [S:SM-1360 p.6] [S:JAPANESE-DIGIHORI-PC-1360-1360K-KANJI-ROM] |
 | 3800 | D0 | PO5: 11-pin BUSY / strobe | [S:SM-1475 p.2] [S:BERWANGER-1360-SH p.71] |
 | 3800 | D1–D3 | PO6–PO8: SIO ER, RR, RS | [S:SM-1360 p.6] [S:BERWANGER-1360-SH p.71] |
-| 3A00 | D0–D3 | PO1–PO4: 11-pin IO1, IO2, DOUT (+ SIO PRQ), DIN (+ PRQ) | [S:SM-1360 p.6] [S:SM-1475 p.2] |
+| 3A00 | D0–D3 | PO1–PO4: 11-pin IO1, IO2, DOUT, DIN; PO3 (b2) also drives SIO PRQ | [S:SM-1360 p.6] [S:SM-1475 p.2] [ROM:pc1360/B7-1360.rom@7DA0] |
 | 3C00 | D0–D3 | RAM-card memory-map code (see below) | [S:SM-1475 p.2] [S:SM-1475 p.5] |
 | 3E00 | D0–D3 | key strobe, binary-coded: n = 1…8 drives KSn, 0F drives KS1–KS8 together | [S:SM-1475 p.2] [S:GYMFAN-SHARP-PC1350-PC1360-E] |
 
@@ -56,7 +56,9 @@ The gate array has data inputs D0–D3 only [S:SM-1360 p.6]; Gymfan and Lehmayr 
   The eighth strobe line KS8 is the PC-1360/1360K model jumper [S:JAPANESE-DIGIHORI-PC-1360-1360K-KANJI-ROM].
 - Pin-level wiring of PO1–PO8 and the CPU's IB inputs: [../Shared/11-Pin-Port.md](../Shared/11-Pin-Port.md) and
   [../Shared/15-Pin-Serial.md](../Shared/15-Pin-Serial.md). Gymfan's 3A00 table (bits 4–7 = ACK, ER, RR, RS)
-  disagrees with the service manuals [S:GYMFAN-SHARP-PC1350-PC1360-E] [S:SM-1475 p.2].
+  disagrees with the service manuals [S:GYMFAN-SHARP-PC1350-PC1360-E] [S:SM-1475 p.2]. The ROM agrees with the manuals:
+  it drives ER, RR and RS on 3800 b1–b3 [ROM:pc1360/cpu-1360.rom@1521] [ROM:pc1360/cpu-1360.rom@14FB]
+  [ROM:pc1360/cpu-1360.rom@153D].
 
 ### 3C00: RAM-card memory map
 
@@ -66,10 +68,11 @@ generates the slot enables SLT1/SLT2 [S:SM-1475 p.2] [S:SM-1475 p.5]. The ROM wr
 | Value | When | Source |
 |---|---|---|
 | 04 | before probing a card, and when the two cards together exceed 32 KB (banked mode C0/C1) | [ROM:pc1360/B3-1360.rom@41B3] [ROM:pc1360/B3-1360.rom@485F] [ROM:pc1360/B3-1360.rom@4DA6] |
-| 07 + n | otherwise; n = position of the lowest set bit of a card size counted in 2 KB units (2 KB → 08, 4 KB → 09, 8 KB → 0A, 16 KB → 0B, 32 KB → 0C) | [ROM:pc1360/B3-1360.rom@4842] [ROM:pc1360/B3-1360.rom@574D] |
+| 08–0B | two cards of 32 KB or less together: the size of the card in slot 2 (2 KB → 08, 4 KB → 09, 8 KB → 0A, 16 KB → 0B). A 32 KB card in slot 2 never gets here, so 0C is not written | [ROM:pc1360/B3-1360.rom@4842] [ROM:pc1360/B3-1360.rom@574D] |
+| 00–03 | only in the self-test: slot 1 (2, 4, 8, 16 KB) at the top, slot 2 below it | [ROM:pc1360/B7-1360.rom@7165] |
 
-The meaning of the code (which card's size it encodes, how the gate array uses it) is an interpretation
-(unverified).
+So b3 seems to choose the slot at the top of the address space and b0–b2 its size; how the gate array decodes the value
+is a conclusion from these uses (unverified).
 
 ## RAM cards (8000–FFFF)
 
@@ -142,6 +145,7 @@ every block [ROM:pc1360/B7-1360.rom@67D7]. Each block is mirrored 256 bytes high
 | Address | Use | Source |
 |---|---|---|
 | 303C | status symbols: b0 SHIFT, b1 DEF, b4 RUN, b5 PRO, b6 kana (Japanese), b7 SML | [S:LEHMAYR-PC-1360-E-RAM] [S:GYMFAN-SHARP-PC1350-PC1360-E] [ROM:pc1360/cpu-1360.rom@179E] |
+| 303C | PC-1360K (FFEC b5 set), another layout: b0 SML, b1 SHIFT, b2 DEF, b3 RUN, b4 PRO, b5–b6 kana, b7 kanji mode | [ROM:pc1360/B0-1360.rom@47E0] [ROM:pc1360/B0-1360.rom@7BBE] |
 | 307C | angle mode: b0 DEGREE, b1 RADIAN, b2 GRAD | [S:GYMFAN-SHARP-PC1350-PC1360-E] [ROM:pc1360/cpu-1360.rom@0C26] |
 
 ### System bytes in the display drivers (Gymfan)
@@ -171,7 +175,8 @@ The fixed variables, buffers and pointers sit at the top of the card (bank C0 or
 | FAA0 | FAFF | CE-126P output buffer | — | [S:GYMFAN-SHARP-PC1350-PC1360-E] [S:LEHMAYR-PC-1360-E-RAM] |
 | FB00 | FB9F | token output buffer / SIO buffer | 6D60 | [S:GYMFAN-SHARP-PC1350-PC1360-E] |
 | FC00 | FC3F | operand stack | 7680 | [S:GYMFAN-SHARP-PC1350-PC1360-E] |
-| FC40 | FC5F | operator stack | — | [S:GYMFAN-SHARP-PC1350-PC1360-E] |
+| FC40 | FC4F | operator stack, one byte an operator, `(` or `,` (pointer FE77). Gymfan gives FC40–FC5F as one stack | — | [ROM:pc1360/B0-1360.rom@6212] [S:GYMFAN-SHARP-PC1350-PC1360-E] |
+| FC50 | FC5F | byte stack: second name byte of an array (pointer FE7A) | — | [ROM:pc1360/B0-1360.rom@6212] |
 | FC60 | FCAF | string buffer | 6E60 | [S:GYMFAN-SHARP-PC1350-PC1360-E] [S:LEHMAYR-PC-1360-E-RAM] |
 | FD07 / FD08 | | characters per line (24; 18 in Japanese mode) / lines (4; 2) | — | [S:GYMFAN-SHARP-PC1350-PC1360-E] [S:JAPANESE-DIGIHORI-PC-1360-1360K-KANJI-ROM] |
 | FD09 / FD0A | | PRINT cursor X (0–23) / Y (0–3) | 7881 / 7880 | [S:GYMFAN-SHARP-PC1350-PC1360-E] [S:LEHMAYR-PC-1360-E-RAM] |
@@ -188,14 +193,14 @@ The fixed variables, buffers and pointers sit at the top of the card (bank C0 or
 | FF00–FF02 | | blinking cursor address and character | 788D / 6F36 | [S:LEHMAYR-PC-1360-E-RAM] [ROM:pc1360/cpu-1360.rom@19CA] |
 | FF0D–FF0F | | `JP nm` built for far calls | 6F59–6F5B | [S:GYMFAN-SHARP-PC1350-PC1360-E] [ROM:pc1360/cpu-1360.rom@1286] |
 | FF31–FF34 | | SIO end code, baud rate, parameters, console length | 78B1–78B4 | [S:LEHMAYR-PC-1360-E-RAM] |
-| FF3F | FFCF | reserve area (FF3F length, data from FF40, FFCF = FF end mark) | 6F6F | [S:LEHMAYR-PC-1360-E-RAM] [S:GYMFAN-SHARP-PC1350-PC1360-E] |
+| FF3F | FFCF | reserve area: data from FF3F to FFCE, FFCF = FF end mark. The web pages call FF3F a length byte; the ROM clears and reads it as the first data byte | 6F6F | [ROM:pc1360/B3-1360.rom@4583] [S:LEHMAYR-PC-1360-E-RAM] [S:GYMFAN-SHARP-PC1350-PC1360-E] |
 | FFD6 | | memory flags (b0 memory protect) | 6F00 | [S:GYMFAN-SHARP-PC1350-PC1360-E] |
 | FFD7/FFD8 | | BASIC start (address of the FF before the first line) | 6F01 | [S:SARETZ-1350-SPB-B p.190] [S:LEHMAYR-PC-1360-E-RAM] [ROM:pc1360/cpu-1360.rom@11EB] |
 | FFD9/FFDA | | BASIC end (address of the closing FF) | 6F03 | [S:SARETZ-1350-SPB-B p.190] [ROM:pc1360/cpu-1360.rom@11B1] |
 | FFDB/FFDC | | start of the last MERGE block | 6F05 | [S:SARETZ-1350-SPB-B p.190] [ROM:pc1360/cpu-1360.rom@11AB] |
 | FFDD/FFDE | | start of the array/named-variable area | 6F07 | [S:SARETZ-1350-SPB-B p.190] [ROM:pc1360/B0-1360.rom@53F3] |
 | FFDF | FFE6 | password (PASS), first byte F5 | 6F09 | [S:SARETZ-1350-SPB-B p.190] [S:GYMFAN-SHARP-PC1350-PC1360-E] |
-| FFE8–FFEC | | mode flags (FFEC b7 Japanese mode, b6 TEXT mode) | 6F12–6F16 | [S:GYMFAN-SHARP-PC1350-PC1360-E] |
+| FFE8–FFEC | | mode flags. FFEC: b7 Japanese model, b5 K model with kanji (both set at the start from the KS8 jumper and the RAM at 2000; Gymfan: "Japanese mode"), b6 TEXT mode | 6F12–6F16 | [ROM:pc1360/B3-1360.rom@458F] [S:GYMFAN-SHARP-PC1350-PC1360-E] |
 | FFF6–FFF9 | | logical start and end of the BASIC memory (card) | — | [S:GYMFAN-SHARP-PC1350-PC1360-E] [S:LEHMAYR-PC-1360-E-RAM] |
 
 Lehmayr counts the last byte usable for programs without DIM variables as F9CF on an 8 KB card [S:LEHMAYR-PC-1360-E-RAM].

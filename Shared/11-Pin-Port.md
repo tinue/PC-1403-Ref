@@ -2,8 +2,8 @@
 
 Summary: The 11-pin peripheral port: pinout, per-model port bits, CE-126P and CE-140F protocols.
 Scope: the 11-pin connector on the left side of the SC61860 pocket computers (PC-125x, PC-126x, PC-1350, PC-1360/1475/1280, PC-140x/1425/1460) and the protocols spoken over it by CE-125, CE-126P, CE-129P and CE-140F. The 15-pin serial port is in [15-Pin-Serial.md](15-Pin-Serial.md); peripheral hardware in [Peripherals.md](Peripherals.md); the CPU ports themselves in [../CPU/SC61860-IO-and-Timers.md](../CPU/SC61860-IO-and-Timers.md).
-Sources: SM-1250, SM-1260, SM-1350, SM-1360, SM-1475, SHARP-1350-MLRM, GH-SHARPMANAGER, GH-SC61BOX, SM-CE126P, CE-126P-SERVICE-MANUAL-PARTIAL-12P, SM-CE129P, SM-CE140F, CE-140F-OPERATION-MANUAL-EN-DE-FR, CE-125-SERVICE-MANUAL, KAINKA-HW, SCHULZE-1403-SPB, PC14XX-INTERNALS, LEHMAYR-PC-1360-E-INTERFACES, EDGAR-PUE-HWCE126P, ROM:pc1250/bas-1250.rom, ROM:pc1350/cpu-1350.rom, ROM:pc1401/cpu-1401.rom, ROM:pc1403/introm.bin, ROM:pc1403/extrom09.bin, ROM:pc1403/extrom0a.bin
-Status: cited; ROM-verified: the PC-1403 device select, CE-126P output and CE-140F byte layer and frames. Port lines of the other PC-14xx models and the PC-1350 printer protocol rest on books/web pages or inference; time-outs in seconds assume latching TEST flags (unverified).
+Sources: SM-1250, SM-1260, SM-1350, SM-1360, SM-1475, SHARP-1350-MLRM, GH-SHARPMANAGER, GH-SC61BOX, SM-CE126P, CE-126P-SERVICE-MANUAL-PARTIAL-12P, SM-CE129P, SM-CE140F, CE-140F-OPERATION-MANUAL-EN-DE-FR, CE-125-SERVICE-MANUAL, KAINKA-HW, SCHULZE-1403-SPB, PC14XX-INTERNALS, LEHMAYR-PC-1360-E-INTERFACES, EDGAR-PUE-HWCE126P, ROM:pc1250/bas-1250.rom, ROM:pc1350/cpu-1350.rom, ROM:pc1401/cpu-1401.rom, ROM:pc1403/introm.bin, ROM:pc1403/extrom09.bin, ROM:pc1403/extrom0a.bin, ROM:pc1360/B4-1360.rom, ROM:pc1360/B5-1360.rom
+Status: cited; ROM-verified: the PC-1403 and PC-1360 device select, the PC-1403 CE-126P output and CE-140F byte layer and frames. Port lines of the other PC-14xx models and the PC-1350 printer protocol rest on books/web pages or inference; time-outs in seconds assume latching TEST flags (unverified).
 
 Bit numbers are **0-based** (b0 = LSB). Sharp's service manuals name port lines 1-based: `IB8` = IB b7, `FO2` = FO b1.
 Signal names are from the **computer's** side (DOUT = computer → device) unless a source is quoted otherwise; some
@@ -196,6 +196,15 @@ A working CE-126P/CE-140F replacement tested on a PC-1401 and a PC-1403 answers 
 cassette and 41 as the disk drive, and reads each select bit as ACK = H, wait for BUSY = H, read DOUT, ACK = L, wait
 for BUSY = L [S:GH-SHARPMANAGER] (`Arduino/Arduino.ino` 59-66, `Arduino/Sharp.ino` 47-62). What the CE-126P does with
 0F, 10 and 00, and the CE-140F with 45, is not in the ROM; see Open Questions.
+
+### Device select in the PC-1360 ROM
+
+The PC-1360 prints and selects with the same scheme as the PC-1403: XOUT and DOUT high for 21 `TEST 02` ticks (40–42 ms),
+ACK must answer, the code goes LSB first with the BUSY/ACK handshake, then XOUT drops [ROM:pc1360/B4-1360.rom@46B7]
+[ROM:pc1360/B4-1360.rom@4752]. Codes: 0F (answer required) and 20 for the printer [ROM:pc1360/B4-1360.rom@4687]
+[ROM:pc1360/B4-1360.rom@4694], 10 and 00 for the tape [ROM:pc1360/B4-1360.rom@46A2] [ROM:pc1360/B4-1360.rom@46AB], 41 and
+45 for the CE-140F [ROM:pc1360/B5-1360.rom@4150]. A routine for code 30 exists but nothing calls it
+[ROM:pc1360/B4-1360.rom@4690]. Data bytes follow with XOUT low, LSB first [ROM:pc1360/B4-1360.rom@462C].
 
 ### Device select in the PC-1401 ROM
 

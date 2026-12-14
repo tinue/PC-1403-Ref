@@ -52,12 +52,8 @@ CPU pin tables: IB8 (b7) = ACK, IB7 (b6) = Din [S:SM-1250 p.6] [S:SM-1260 p.3] [
 *Test:* ROM: trace the PC-1350 LPRINT path to the INB/TSIA 40 and TSIA 80 routines (which bit is polled, which is shifted in). HW: drive pin 9 and read `INB`.
 
 ### Device-select byte values (XOUT protocol)
-Settled for the PC-1403 by the ROM: 0F = presence test, an answer on ACK is required (printer probe), 20 = printer select before every printed line, 10 before tape operations, 41 = CE-140F with a command byte, 45 = CE-140F with no command byte (cold start, MEM_PACK_OFF), 00 = deselect at the end of a tape operation and on BREAK [ROM:pc1403/extrom09.bin@4A72] [ROM:pc1403/extrom09.bin@4A7B] [ROM:pc1403/extrom0a.bin@6306] [ROM:pc1403/extrom0a.bin@658E] [ROM:pc1403/extrom0a.bin@630A]; details in [Shared/11-Pin-Port.md](Shared/11-Pin-Port.md). The CE-126P switches its cassette relay on with 10 and off with 00 [HW:2026-12-04 CE-126P]. The PC-1401 sends 0F, 20, 10 and 00 with XOUT alone, DOUT low, and awaits no answer [ROM:pc1401/bas-1401.rom@A875] (details in [Shared/11-Pin-Port.md](Shared/11-Pin-Port.md)). Still open: what the CE-126P does with 0F, what the CE-140F does with 45 (own entry), and the codes of the PC-1360 ROM.
-*Test:* ROM: the PC-1360 ROM.
-
-### Which printer protocol the PC-1360 uses
-The CE-126P manual names only PC-1245/1250/1251 (SEL scheme) and PC-1401/EL-5500 (XOUT scheme) [S:SM-CE126P p.2]. The PC-1403 prints with the XOUT scheme, settled by its ROM [ROM:pc1403/extrom09.bin@4A82] (and a working replacement interface [S:GH-SHARPMANAGER]) and the PC-1350 ROM raises XOUT for command bytes (emulator running the ROM) [S:GH-SC61BOX]; the PC-1360/1475 are still an inference.
-*Test:* ROM: PC-1360 LPRINT routine: is XOUT raised before sending?
+Settled for the PC-1403 by the ROM: 0F = presence test, an answer on ACK is required (printer probe), 20 = printer select before every printed line, 10 before tape operations, 41 = CE-140F with a command byte, 45 = CE-140F with no command byte (cold start, MEM_PACK_OFF), 00 = deselect at the end of a tape operation and on BREAK [ROM:pc1403/extrom09.bin@4A72] [ROM:pc1403/extrom09.bin@4A7B] [ROM:pc1403/extrom0a.bin@6306] [ROM:pc1403/extrom0a.bin@658E] [ROM:pc1403/extrom0a.bin@630A]; details in [Shared/11-Pin-Port.md](Shared/11-Pin-Port.md). The CE-126P switches its cassette relay on with 10 and off with 00 [HW:2026-12-04 CE-126P]. The PC-1401 sends 0F, 20, 10 and 00 with XOUT alone, DOUT low, and awaits no answer [ROM:pc1401/bas-1401.rom@A875] (details in [Shared/11-Pin-Port.md](Shared/11-Pin-Port.md)). Still open: what the CE-126P does with 0F and what the CE-140F does with 45 (own entry).
+*Test:* HW: watch a CE-126P while 0F is sent.
 
 ### Remote OFF in the SEL1/SEL2 scheme
 The SEL table has only Nop, PCU select, Remote ON, ACL [S:SM-CE126P p.2] [S:CE-125-SERVICE-MANUAL p.9], yet the CE-126P has a remote-OFF pulse output [S:SM-CE126P p.3]. How does a PC-1250 switch the relay off?
@@ -72,7 +68,7 @@ Compiled note: pin 10 = IO1, pin 11 = IO2, but its POKE example drives pin 11 wi
 *Test:* HW: `POKE &3A00,1` on a PC-1403, measure which pin goes high.
 
 ### PC-1360 gate-array latch 3800 bit 0
-Lehmayr: 3800 b0 drives 15-pin pin 4 (RS) and 11-pin pin 4 [S:LEHMAYR-PC-1360-E-INTERFACES]. Sharp's map: PO5 (BUSY) = b0, PO8 (RS) = b3 [S:SM-1475 p.2] [S:SM-1360 p.6].
+Lehmayr: 3800 b0 drives 15-pin pin 4 (RS) and 11-pin pin 4 [S:LEHMAYR-PC-1360-E-INTERFACES]. Sharp's map: PO5 (BUSY) = b0, PO8 (RS) = b3 [S:SM-1475 p.2] [S:SM-1360 p.6]; the ROM uses it that way [ROM:pc1360/cpu-1360.rom@153D].
 *Test:* HW: POKE &3800 with 1, then 8; measure both connectors.
 
 ### PC-1403/1460 11-pin ACK input address (PC-1403 settled: 3C00 b7 [ROM:pc1403/introm.bin@0A68])
@@ -184,7 +180,7 @@ Legend: 80 bytes; flowchart: 120 [S:SHARP-1350-MLRM p.171-172].
 *Test:* HW: CSAVE in RESERVE mode with more than 80 bytes of key texts; where does the checksum fall?
 
 ### Extended-series type codes 72/73 and the machine-code header
-Only PocketTools gives 72/73 for PC-1360/1475/1280 and the CSAVE M header layout (00 00 00 00, start hi/lo, (length−1) hi/lo, low nibble first).
+The PC-1360 ROM writes 72, 73 (password) and 76 [ROM:pc1360/B4-1360.rom@689F]; for the PC-1475/1280 only PocketTools gives them, as well as the CSAVE M header layout (00 00 00 00, start hi/lo, (length−1) hi/lo, low nibble first).
 *Test:* ROM: CSAVE / CSAVE M in `pc1360/B*-1360.rom` (now disassembled in `disasm/rom/pc1360/`); HW: record from a PC-1360.
 
 ### New-series stop-bit counts
@@ -313,14 +309,6 @@ Blink character 6F35 (grid) vs 6F36 (table); blink cursor high byte 788E vs 788C
 ### PC-1360K kanji ROM size
 128 KB [S:JAPANESE-DIGIHORI-PC-1360-1360K-KANJI-ROM] vs "+ 256 Kb" [S:POCKET-FREE-FR-PC-1360K-E].
 *Test:* HW: read all 4 pages × 64 KB through 3600 + `LDPC`, check for mirroring.
-
-### PC-1360 3A00/3800 bit assignment
-Gymfan: 3A00 bits 4–7 = ACK, ER, RR, RS [S:GYMFAN-SHARP-PC1350-PC1360-E]; service manual and Berwanger: ER/RR/RS on 3800 bits 1–3 [S:SM-1475 p.2] [S:BERWANGER-1360-SH p.71].
-*Test:* ROM: the SIO OPEN code in banks 4 and 7.
-
-### PC-1360 3C00 value encoding
-The ROM writes 04 or 07+n [ROM:pc1360/B3-1360.rom@4842]; the PC-1475 manual only calls it the "memory map" register [S:SM-1475 p.5].
-*Test:* ROM: trace B3 4DA6/4842/574D with the size codes at IRAM 0C/0F.
 
 ### PC-1475 2E00 "P08/A13" note and PC-2500 "ACK 1–6" labels
 Unexplained [S:SM-1475 p.2] [S:SM-1285 p.2] [S:SM-2500 p.2].
