@@ -90,6 +90,7 @@ CLOAD were repeated there, the others not.
 | PC-1403 | the general device select (codes 00, 10) fails | no error: FF12 b0 is set first, so the ERROR 8 exit at 6377 is never reached. The printer's select does report ERROR 8 (09:4AE0) | 0A:6377 [ROM:pc1403/extrom0a.bin@6377] [ROM:pc1403/extrom09.bin@4AE0] | code |
 | PC-1403 | LPRINT with `&` padding to a serial printer, line limit 5F | blanks run into FF00–FF0E; the padding is computed from the length before the text was cut | 09:5081, 09:5074 [ROM:pc1403/extrom09.bin@5081] | code |
 | PC-1403 | LOAD of an ASCII file that starts with CR or 1A | waits for the end of a frame that never comes | 0A:6F34 [ROM:pc1403/extrom0a.bin@6F34] | code |
+| PC-1403 | CHAIN of a disk program after the old one has executed READ | FF12 b1 is set where the tape CHAIN sets FF13 b1 (the search for DATA), so the first READ may not search: ERROR 1 unless RESTORE came first | 0A:70BC; tape 0A:59FA [ROM:pc1403/extrom0a.bin@70BC] [ROM:pc1403/extrom0a.bin@59FA] | code |
 | PC-1403 | SAVE: the drive does not answer the second select | the carry is not tested, the data goes out anyway | 0A:76E9 [ROM:pc1403/extrom0a.bin@76E9] | code |
 
 ## System
