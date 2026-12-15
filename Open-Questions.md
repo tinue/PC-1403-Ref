@@ -164,6 +164,14 @@ its select [ROM:pc1403/extrom09.bin@4B63], and what the 0E it gets after the 0D 
 [ROM:pc1403/extrom09.bin@4CC6].
 *Test:* HW: CE-140F with a logic analyser: LOAD, CHAIN, LOAD M, EOF at the end of a file; DOC: the CE-140F service manual.
 
+### PC-140x: defects predicted from the PC-1360 code, not tried yet
+The PC-1403 has the same code as three PC-1360 defects: `RESTORE "label"` in a program of merged blocks does not set the current
+block [ROM:pc1403/extrom08.bin@740D]; disk `CHAIN "X:prog","LABEL"` can lose the label when a line is longer than 64 bytes or the
+variables are dropped [ROM:pc1403/extrom0a.bin@70B0]; disk LOAD with protected memory returns without a message
+[ROM:pc1403/extrom0a.bin@6E43]. The causes of two defects seen in the emulator are not traced: `DIM B(A(1))` after CLEAR and the
+extension A(27)… that grows only as the first variable ([PC-140x/PC-140x-ROM-Defects.md](PC-140x/PC-140x-ROM-Defects.md)).
+*Test:* EMU: merged programs with RESTORE "label"; HW with a CE-140F for the other two; ROM: trace both array cases.
+
 ## Tape and BASIC formats
 
 ### PC-1250A tape paper: type 20 or 80?
@@ -305,6 +313,37 @@ CPU pin table: FO5 low selects ROM1, FO1 low ROM2 [S:SM-2500 p.4]; research note
 ### PC-1350 MLRM internal inconsistencies
 Blink character 6F35 (grid) vs 6F36 (table); blink cursor high byte 788E vs 788C (also given as cursor Y); CURRENT TOP low/high 38/39 vs 39/38; RAM2 decode row shows A11 = 0 [S:SHARP-1350-MLRM p.145] [S:SHARP-1350-MLRM p.147-150] [S:SHARP-1350-MLRM p.188].
 *Test:* HW/EMU: PEEK 6F35/6F36 and 788C–788E while the cursor blinks.
+
+### PC-1360 system cells without a known meaning
+Read off the whole ROM, still unexplained: MODE_FLAG FFEC b2 (set at B0:4FD1 [ROM:pc1360/B0-1360.rom@4FD1], no test found); FFEB b5 and b6; FFD6 b4 (set at
+B3:482C [ROM:pc1360/B3-1360.rom@482C], where the PC-1350 would hold `MEM$ = "C"`); FFED = 90 in the "C" memory template; FD01 b6 (B0:4BE1); FD0E b2; FF03
+and the low bits of FF04 (kana input, bank 7). FFEE–FFEF as the address of the extended A() is a reading (unverified).
+*Test:* ROM: search each cell again in all nine images; HW: PEEK them before and after SET MEM, TEXT, kana input.
+
+### PC-1360 cursor and error row after INPUT
+DRAW_LINE_AT sets FD19 only on its path for a line that is too long [ROM:pc1360/B1-1360.rom@75B5], so the error message after a wrong
+INPUT answer behind CURSOR may use an old FD19. Not all two-row callers of ROW_ATTRS [ROM:pc1360/B1-1360.rom@66D9] were checked for a lead byte
+in the last column.
+*Test:* HW: `CURSOR 20,1:INPUT A` answered with a string, see where ERROR 9 appears.
+
+### PC-1360 LCD off for 0.9 ms every 16th tick
+The CPU key wait switches the LCD off briefly on every 16th 2 ms tick [ROM:pc1360/cpu-1360.rom@0154]; why is not known.
+*Test:* HW: scope on an LCD common line.
+
+### PC-1360: MVBD and DP
+Several routines chain `MVBD` without a new `LIDP` ([ROM:pc1360/B3-1360.rom@54F5], [ROM:pc1360/cpu-1360.rom@0255]). They are right only if `MVBD` leaves DP
+behind the last byte; the instruction description says DP + J, on it. `FILD` and `EXBD` are used in this ROM as if DP stays on the last
+byte [ROM:pc1360/B3-1360.rom@4583]. Details: [PC-1350-1360/PC-1360-ROM-Defects.md](PC-1350-1360/PC-1360-ROM-Defects.md#mvbd-and-dp).
+*Test:* HW (any SC61860 machine): `LIDP` to 01 02 03 04, `LP 10`, `LIJ 1`, `MVBD`, `LP 12`, `MVBD`; 12–13 = 02 03: on the last byte, 03 04: behind it.
+
+### PC-1360 manual: RENUM and `RESTORE:`
+The manual says RENUM gives ERROR 9 on `RESTORE:` [S:PC-1360-OPERATION-MANUAL-EN p.258]; the ROM accepts it [ROM:pc1360/B2-1360.rom@4786].
+*Test:* HW: `20 RESTORE:READ A`, RENUM.
+
+### PC-1360 kanji ROM contents
+Bank 6 reads the kanji ROM (page 1: the name dictionary from FD16, page 0: the readings from 8000, 8180). Several suspected defects
+depend on its contents (see the defects page, kanji functions); the order of readings decides whether KANJI_LOOKUP [ROM:pc1360/B6-1360.rom@66D5] is right.
+*Test:* dump the kanji ROM of a PC-1360K (four pages through 3600, `LDPC`).
 
 ### PC-1360K kanji ROM size
 128 KB [S:JAPANESE-DIGIHORI-PC-1360-1360K-KANJI-ROM] vs "+ 256 Kb" [S:POCKET-FREE-FR-PC-1360K-E].
