@@ -20,6 +20,17 @@ or `unknown`. This page explains them.
 | 72, 73, 76, 77 | **LIIH n** (RZ n) | H → I, n → H; sets Z = 0 (utz82) | four encodings of the same thing [S:UTZ82-ISA] |
 | D7 | **CPID n** (SZ n) | compare (DP) with n | "may not be fully implemented" [S:UTZ82-ISA] |
 
+## DATA keeps the address to itself
+
+Status: ROM-verified; the Calc-U-1403 emulator runs the PC-1360 on it.
+
+DATA counts through its own copy of BA and leaves A and B as they were, unless the copied bytes land on them. The
+PC-1360 reads a 16-bit word into A and B with `lii 0x01; lp 0x02; data`, high byte to A, low byte to B
+[ROM:pc1360/B3-1360.rom@4DF4] (also [ROM:pc1360/B0-1360.rom@5603], [ROM:pc1360/B2-1360.rom@67C5]); a CPU that wrote
+the next address into BA between the bytes would load its own address byte into B. The ROMs that read with I = 0
+increment BA themselves afterwards ([ROM:pc1360/B3-1360.rom@4E02]: `data; inca; jrncp; incb`). The PC-1403's and
+PC-1401's ROMs never use BA after a DATA of more than one byte, so they cannot tell.
+
 ## Usage in Sharp ROMs
 
 Counted in the traced code of the pass-1 disassemblies of 14 machines' ROMs (`disasm/`, 44 images, all byte-identical;

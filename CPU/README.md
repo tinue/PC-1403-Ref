@@ -17,5 +17,5 @@ Instruction set, programmer's model, I/O ports and timers, undocumented opcodes,
 | [SC61860-IO-and-Timers.md](SC61860-IO-and-Timers.md) | all | cited | 6 | The CPU's own ports IA/IB/FO, control port 5F, TEST bits and timers. |
 | [SC61860-Instruction-Set.md](SC61860-Instruction-Set.md) | all | cited | 22 | Every SC61860 opcode: encoding, bytes, cycles, flags and aliases, merged from four sources. |
 | [SC61860-Programmers-Model.md](SC61860-Programmers-Model.md) | all | cited | 6 | Registers, internal RAM 00-5F, stack, byte order and the BCD number format of the SC61860. |
-| [SC61860-Undocumented.md](SC61860-Undocumented.md) | all | cited | 4 | The undocumented opcodes (DATA, LDPC, MVMP, LIIH …) and which of them Sharp's ROMs use. |
+| [SC61860-Undocumented.md](SC61860-Undocumented.md) | all | cited | 5 | The undocumented opcodes (DATA, LDPC, MVMP, LIIH …) and which of them Sharp's ROMs use. |
 <!-- files:end -->

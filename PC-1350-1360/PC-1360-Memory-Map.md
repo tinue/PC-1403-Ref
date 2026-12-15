@@ -53,7 +53,9 @@ The gate array has data inputs D0–D3 only [S:SM-1360 p.6]; Gymfan and Lehmayr 
 
 - Cold start (bank 3) clears 3800 and 3A00 [ROM:pc1360/B3-1360.rom@4131].
 - The key scan at cold start writes 1, 2, … 7 to 3E00 and reads port A after each [ROM:pc1360/B3-1360.rom@4190].
-  The eighth strobe line KS8 is the PC-1360/1360K model jumper [S:JAPANESE-DIGIHORI-PC-1360-1360K-KANJI-ROM].
+  The eighth strobe line KS8 is the PC-1360/1360K model jumper [S:JAPANESE-DIGIHORI-PC-1360-1360K-KANJI-ROM]: the
+  ROM drives KS8 alone and reads IA7; IA7 high is the export model, else it sets FFEC b7 (Japanese)
+  [ROM:pc1360/B3-1360.rom@45A2]. The key matrix is below.
 - Pin-level wiring of PO1–PO8 and the CPU's IB inputs: [../Shared/11-Pin-Port.md](../Shared/11-Pin-Port.md) and
   [../Shared/15-Pin-Serial.md](../Shared/15-Pin-Serial.md). Gymfan's 3A00 table (bits 4–7 = ACK, ER, RR, RS)
   disagrees with the service manuals [S:GYMFAN-SHARP-PC1350-PC1360-E] [S:SM-1475 p.2]. The ROM agrees with the manuals:
@@ -73,6 +75,41 @@ generates the slot enables SLT1/SLT2 [S:SM-1475 p.2] [S:SM-1475 p.5]. The ROM wr
 
 So b3 seems to choose the slot at the top of the address space and b0–b2 its size; how the gate array decodes the value
 is a conclusion from these uses (unverified).
+
+### Key matrix
+
+Status: ROM-verified; the Calc-U-1403 emulator types and runs programs on it.
+
+The key scan KEY_SCAN [ROM:pc1360/cpu-1360.rom@00B5] works in two phases. Phase 1 drives IA1–IA6 in turn as
+outputs and reads the IA lines above the driven one; phase 2 writes 1–7 to 3E00 and reads IA1–IA7. A key's code is its
+place in the scan; the export model's key table turns codes into characters and control codes
+[ROM:pc1360/B0-1360.rom@46C0], its shifted table follows [ROM:pc1360/B0-1360.rom@4708]. Rows: the strobe; columns: the
+IA line read (IA1 = port A b0).
+
+| Strobe | IA1 | IA2 | IA3 | IA4 | IA5 | IA6 | IA7 |
+|---|---|---|---|---|---|---|---|
+| KS1 | ) | : | ; | , | SML | DEF | SHIFT |
+| KS2 | ( | / | * | − | Z | A | Q |
+| KS3 | 9 | 6 | 3 | + | X | S | W |
+| KS4 | 8 | 5 | 2 | . | C | D | E |
+| KS5 | 7 | 4 | 1 | 0 | V | F | R |
+| KS6 | ↑ | ↓ | ← | → | B | G | T |
+| KS7 | | | INS | DEL | N | H | Y |
+| KS8 | | | | | | | export jumper |
+| IA1 | | | | MODE | M | J | U |
+| IA2 | | | | CLS | SPC | K | I |
+| IA3 | | | | | ENTER | L | O |
+| IA4 | | | | | | = | P |
+
+- OFF joins IA7 and IA8: OFF_KEY_TEST drives IA7 and reads IA8 [ROM:pc1360/cpu-1360.rom@0139]. BRK is not in the
+  matrix: the ROM reads it as TEST 08 (code 46).
+- SHIFT gives `?` on U, `π` on I, `√` on O, `@` on P, `>` on `)`, `!` on Q, `^` on −, `<` on `(`, `"` on W, `#` on E,
+  `$` on R, `%` on T, `&` on Y; SHIFT CLS is CA, SHIFT ENTER P↔NP [ROM:pc1360/B0-1360.rom@4708].
+- The rows and columns match the PC-1350's matrix (`PC-1350-Memory-Map.md`, SML in place of KANA) but for INS, DEL,
+  N, H and Y, which the PC-1360 has on KS7 instead of the IA1 row.
+- KEY_WAIT takes a key only after two scans agree, keeps 287C b0 set while a key is held and clears it after five
+  empty scans in a row [ROM:pc1360/cpu-1360.rom@017A] [ROM:pc1360/cpu-1360.rom@01DB]. A different key pressed before
+  that counts as the held one: it is ignored and starts the count again [ROM:pc1360/cpu-1360.rom@018F].
 
 ## RAM cards (8000–FFFF)
 
