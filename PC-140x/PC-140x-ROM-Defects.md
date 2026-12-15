@@ -16,7 +16,7 @@ the others are in the BASIC ROM at 8000–FFFF.
 |---|---|---|---|---|
 | PC-1403 | HSN, AHS with a magnitude below 1E-3 | the series divides by 7 where 6 is needed (`ORIM 60` turns the 3 into 7): off by x³/42. `HSN 0.0009` = 9.000001041E-04, correct 9.000001215E-04 | 08:5546; PC-1401 986D the same [ROM:pc1403/extrom08.bin@5546] [ROM:pc1401/bas-1401.rom@986D] | HW (PC-1403H) [HW:2026-12-01 PC-1403H] |
 | PC-1401, PC-1421 | `A$+STR$ LEN B$` with `A$="ABC"`, `B$="XY"` | `2BCX` instead of `ABC2`. LEN marks the whole string buffer as free, and the next string overwrites the one in front. So also `"N="+STR$ LEN A$` = `3=A`, `A$+CHR$ (64+LEN B$)` = `BBCX`, `LEFT$(A$,LEN A$-LEN B$)` = `X`; one LEN as the count of LEFT$ is right | 8774, PC-1421 87C4 [ROM:pc1401/bas-1401.rom@8774] [ROM:pc1421/bas-1421.rom@87C4] | EMU; the PC-1403 is right |
-| PC-1401, PC-1403, PC-1421 | the same strings: `A$+STR$ (B$="XY")` | `ABCX` instead of `ABC1` | not traced | EMU |
+| PC-1401, PC-1403, PC-1421 | the same strings: `A$+STR$ (B$="XY")` | `ABCX` instead of `ABC1`; `"A"+STR$ ("B"="C")` = `AB`. A comparison of strings leaves its operands in the string buffer, and the next string is put behind them | 843B; IN:10C9; PC-1421 848A [ROM:pc1401/bas-1401.rom@843B] [ROM:pc1403/introm.bin@10C9] [ROM:pc1421/bas-1421.rom@848A] | EMU |
 | PC-1421 | `A=2/3`, then `IF A=2/3`; `D=SQR 2`, then `IF D=SQR 2` | false: the calculated side keeps more digits than the variable, and the comparison tests the difference for exactly 0. Two stored values compare correctly | 8686 [ROM:pc1421/bas-1421.rom@8686] | EMU; the PC-1401 and PC-1403 give true |
 | PC-1421 | whole powers and roots: `3^2`, `4^2`, `125 ROT 3`, `CUR 343` | slightly too small, though the display shows 9, 16, 5, 7: `3^2-9` = -9.E-11. So `IF 3^2=9` is false, `B(3^2)` is `B(8)`, `B(125 ROT 3)` is `B(4)`. 305 of the whole powers of 2–99 (exponents 2–6, below 1E9) compare unequal to the product; `INT (X^Y+.5)` is right for all of them. FN_POWER rounds its result with SNAP_X_12 only if digits 9–10 are 99 and digits 11–12 are 95 or more; `3^2` ends in 99 91, `4^2` in 99 94. CUR not traced | ADAB, CPU ROM 1C29 [ROM:pc1421/bas-1421.rom@ADAB] [ROM:pc1421/cpu-1421.rom@1C29] | EMU; the PC-1401 and PC-1403 give 9 |
 | PC-1401 | `INT (14^6)`; `A=14^6`, then `IF A=7529536` | 7529535; false. Only 1 of the same powers compares unequal to the product. `INT (14^6+.5)` is right | not traced | EMU; the PC-1403 and PC-1421 give 7529536 |
@@ -33,10 +33,14 @@ the others are in the BASIC ROM at 8000–FFFF.
 | Machines | Trigger | Effect | Address | Seen |
 |---|---|---|---|---|
 | PC-1401, PC-1403, PC-1421 | an array in the length of a DIM: `DIM A$(3)*B(1)` | the string array gets wrong bounds: ERROR 3 on a valid element | BD6F; 0B:799F [ROM:pc1401/bas-1401.rom@BD6F] [ROM:pc1403/extrom0b.bin@799F] | EMU (1401, 1403H) |
+| PC-1401, PC-1403, PC-1421 | `A(1,2)=5` with A not dimensioned | no error, stores into A(2) | 1A64; IN:19E2; PC-1421 1B1F [ROM:pc1401/cpu-1401.rom@1A64] [ROM:pc1403/introm.bin@19E2] [ROM:pc1421/cpu-1421.rom@1B1F] | EMU |
+| PC-1401, PC-1403, PC-1421 | `CLEAR`, then `DIM B(A(1))` | ERROR 3; right once A(1) has been used | not traced | EMU |
+| PC-1401, PC-1403, PC-1421 | `A(30)=1`, `AB=1`, `A(40)=1` | ERROR 3: the extension A(27)… grows only while it is the first variable | not traced | EMU |
+| PC-1403 | `PRINT USING "&&";1,"ABCDEFGHIJKLMNOPQRST"` | a string cut to the column width gets too many blanks behind it; only as the last item | not traced | EMU (PC-1403H) |
 | PC-1401, PC-1421 | READ in a program in which a line that is only a label stands before the DATA | ERROR 5, or the next DATA line is read | C184 [ROM:pc1401/bas-1401.rom@C184] | EMU; the PC-1403 is right |
 | PC-1401, PC-1421 | `PRINT "13 characters",5` | the string is cut to 8 characters; 12 are shown whole | CA1D [ROM:pc1401/bas-1401.rom@CA1D] | EMU; the PC-1403 shows 12 |
 | PC-1401, PC-1421 | a result shown, 79 characters typed, then ↑ (last answer) | the answer lands inside the typed text and overwrites the CR at 47FF | B4E2 [ROM:pc1401/bas-1401.rom@B4E2] | EMU (1401) |
-| PC-1403 | DELETE when the bytes after the range (FF mark included) are a multiple of 256 | 256 bytes too many are moved, the program end FF03 is 256 too high | 08:78C0 [ROM:pc1403/extrom08.bin@78C0] | code |
+| PC-1403 | DELETE when the bytes after the range (FF mark included) are a multiple of 256 | 256 bytes too many are moved, the program end FF03 is 256 too high | 08:78C0 [ROM:pc1403/extrom08.bin@78C0] | EMU (PC-1403H) |
 | PC-1403 | RENUM with a target that has leading zeros (`GOTO 020`) | wrong line length; the program is damaged | 08:7D6D [ROM:pc1403/extrom08.bin@7D6D] | code |
 | PC-1403 | RENUM of a program with `THEN LOAD` | ERROR 9 | 08:7CF5 [ROM:pc1403/extrom08.bin@7CF5] | code |
 | PC-1403 | `GOTO 0+20`, `GOTO 70000-60000` | ERROR 4: the literal is rejected before the operator after it is seen | 08:735B [ROM:pc1403/extrom08.bin@735B] | code |
@@ -70,6 +74,7 @@ the others are in the BASIC ROM at 8000–FFFF.
 | PC-1401, PC-1421 | `INPUT# "D";Z*` creating A(27)… with 112–118 bytes free where 119 are needed | no ERROR 6; the header overwrites the end mark and up to 6 bytes of the program | A6BA, BCBC [ROM:pc1401/bas-1401.rom@A6BA] [ROM:pc1421/bas-1421.rom@BCBC] | EMU; the PC-1403 gives ERROR 6 |
 | PC-1401, PC-1403 | `INPUT# "D";Z*` with more items on the tape than room, BRK while they load | item data becomes the first variable entry; other arrays are lost | A71A; 0A:60D0 [ROM:pc1401/bas-1401.rom@A71A] [ROM:pc1403/extrom0a.bin@60D0] | EMU |
 | PC-1401 | CLOAD of an old-series program (ID 20) while arrays exist | the program grows into the variables | D098 [ROM:pc1401/bas-1401.rom@D098] | EMU; the PC-1403 drops the variables |
+| PC-1401, PC-1403, PC-1421 | `PRINT# "D";A(I)` | ERROR 3; a plain number as the index is right, as is `A(2+3)` on the PC-1403H | 0A:62B2 [ROM:pc1403/extrom0a.bin@62B2] | EMU |
 | all | CLOAD of a file with a password | the checksum of the password block is read, never compared | 9E44; 0A:5841 [ROM:pc1401/bas-1401.rom@9E44] [ROM:pc1403/extrom0a.bin@5841] | code |
 | PC-1401, PC-1403 | a PC-1211 file | stops with the number of an earlier error | A606; 0A:5FAB [ROM:pc1401/bas-1401.rom@A606] [ROM:pc1403/extrom0a.bin@5FAB] | code |
 
