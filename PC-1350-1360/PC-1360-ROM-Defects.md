@@ -1,12 +1,33 @@
 # PC-1360 ROM defects
 
-Summary: Suspected bugs in the PC-1360 ROM (version 5): trigger, effect and address.
+Summary: Suspected bugs in the PC-1360 ROM (version 5), and the bugs of version 2 that version 5 fixes: trigger, effect and address.
 Scope: PC-1360, PC-1360K (the same ROM); conversion of PC-1350 cards and tapes included
 Sources: ROM:pc1360/*, EMU (the relatives, as marked), PC-1360-OPERATION-MANUAL-EN, SHARP-1350-MLRM
-Status: ROM-verified; read from the code only, none of them seen on a PC-1360
+Status: ROM-verified; version 5 entries read from the code only; most version 2 entries also emulator-verified ([EMU]); none seen on a PC-1360
 
-There is no PC-1360 at hand and no emulator of ours runs its ROM, so every entry is a prediction. "PC-1403: same" means that
+No PC-1360 has been at hand for tests, and the version 5 entries were found before Calc-U-1403 ran the PC-1360 (2026-12-15), so they are predictions. "PC-1403: same" means that
 the same code was tried in Calc-U-1403. Addresses are `bank:address`. The relatives: [../PC-140x/PC-140x-ROM-Defects.md](../PC-140x/PC-140x-ROM-Defects.md).
+
+## Version 2 only (fixed in version 5)
+
+Version 2 is our own dump (`roms/pc1360v2/` of the ROM work; see [PC-1350-1360-Machine-Overview.md](PC-1350-1360-Machine-Overview.md)). Where its code is the same
+as in version 5, the entries above hold for it too. [EMU:Calc-U-1403 PC-1360 v2] = tried in Calc-U-1403 with the version 2
+images, with version 5 as the comparison. Addresses are version 2 addresses.
+
+| Trigger | Effect | Address |
+|---|---|---|
+| `A=("AB"<"ABC")`, `A=(""<"A")` | 0: a string that is the start of the other compares as larger; version 5: 1 [EMU:Calc-U-1403 PC-1360 v2] | B0:6ADE [ROM:pc1360v2/B0-1360.rom@6ADE] |
+| `MID$("ABC",1/0,1)`, `SQR (1/0,2)` | ERROR 1 instead of the operator's error (ERROR 2): the evaluator runs on into the string reader [EMU:Calc-U-1403 PC-1360 v2] | B0:651F [ROM:pc1360v2/B0-1360.rom@651F] |
+| `DIM F(127,127)`, `DIM H(255,63)`, `DIM A(255,255)` | the machine hangs: the size wraps to 0 and 64 KB are cleared; version 5: ERROR 6 [EMU:Calc-U-1403 PC-1360 v2] | B0:7182 [ROM:pc1360v2/B0-1360.rom@7182], B2:4A3B [ROM:pc1360v2/B2-1360.rom@4A3B] |
+| `DIM G(128,63)` | accepted with 519 bytes: G(128,63) is G(0,63), G(127,63) reads memory behind the array [EMU:Calc-U-1403 PC-1360 v2] | B0:7182 [ROM:pc1360v2/B0-1360.rom@7182] |
+| `DIM A$(42,126)*12` (data size FFF9-FFFF) | the machine hangs: no carry test after size + 7 [EMU:Calc-U-1403 PC-1360 v2] | B2:4A54 [ROM:pc1360v2/B2-1360.rom@4A54] |
+| RENUM of `10 RESTORE :A=1` | ERROR 9 IN 10: only CR ends a RESTORE without a target [EMU:Calc-U-1403 PC-1360 v2] | B2:4787 [ROM:pc1360v2/B2-1360.rom@4787] |
+| `OPEN "X:A" FOR INPUT` without `AS #n` | endless loop, BRK does not end it; version 5: ERROR 1 [EMU:Calc-U-1403 PC-1360 v2] | B5:5AB4 [ROM:pc1360v2/B5-1360.rom@5AB4] |
+| `CSAVE@` of a program with ERASE, LLINE, RLINE, GLCURSOR, SORGN, CROTATE, CIRCLE or PAINT | the program stays in PC-1350 form, those statements are lost, no error: their PC-1350 codes are not in the reverse table [EMU:Calc-U-1403 PC-1360 v2] | B4:7035 [ROM:pc1360v2/B4-1360.rom@7035] |
+| `LLINE …,B`, then LLINE or RLINE without B | a box again: FB20 is not cleared at the start, only when FB00-FBFF is used for something else (plotter error, BRK, BEEP with a tone, serial SAVE) | B3:6BB2 [ROM:pc1360v2/B3-1360.rom@6BB2], B3:6E72 [ROM:pc1360v2/B3-1360.rom@6E72] |
+| PC-1360K, kanji text taken over near the end of the input line | the walk can run past FD6F and move the bytes behind it | B7:59BE [ROM:pc1360v2/B7-1360.rom@59BE] |
+| LPRINT to the serial printer, a line number that does not fit the line | one digit too many in the line; a number that ends on the last column stops the line breaks | B4:58E8 [ROM:pc1360v2/B4-1360.rom@58E8] |
+| LPRINT to the serial printer, CS low for more than about 32 ms | the LPRINT ends as after BRK, the rest of the text is dropped without an error; version 5 waits about 45 s | B4:52B4 [ROM:pc1360v2/B4-1360.rom@52B4] |
 
 ## Calculation and strings
 

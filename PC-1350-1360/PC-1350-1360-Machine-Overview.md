@@ -37,6 +37,10 @@ Two hardware generations share the 150 × 32 dot LCD (24 × 4 characters) and th
   both may share one system ROM (unverified).
 - No dumps exist of the PC-1350 version-0 ROM, PC-1360 versions 1 and 3, the PC-1360K kanji ROM or any PC-1365
   [R:report-pc1350].
+- A PC-1360 with ROM version 2 was dumped on 2026-12-15 with the dumper of PC-1403-ROM (`dumper/pc1360/`, to a CE-140F):
+  internal ROM and bank 6 are byte-identical to version 5, bank 5 differs in 3 bytes, the other banks by moved and
+  changed code. Version 5 fixes a number of version 2 bugs: [PC-1360-ROM-Defects.md](PC-1360-ROM-Defects.md)
+  [HW:2026-12-15 PC-1360].
 
 ## Chips
 
@@ -119,7 +123,7 @@ scale with it [S:LEHMAYR-PC-1360-E-HARDWARE].
 |---|---|---|---|---|
 | PC-1350 | `PEEK &FFF0` | CE (206) = version 0, 03 = version 1 | 03 → version 1 | [S:SHARP-1350-MLRM p.151] [ROM:pc1350/bas-1350.rom@FFF0] |
 | PC-1350 | ROM checksum test (RUN mode) | `CALL &802D` → 31887 (CPU ROM), `CALL &802A` → 21946 (BASIC ROM), for version 1 | — | [S:SM-1350 p.4] |
-| PC-1360 | `PEEK &7FFF` (bank 0) | 01, 03, 05 known | 05 → version 5 | [S:GYMFAN-SHARP-PC1350-PC1360-E] [ROM:pc1360/B0-1360.rom@7FFF] |
+| PC-1360 | `PEEK &7FFF` (bank 0) | 01, 03, 05 known; 02 dumped | 05 → version 5 (`pc1360`), 02 → version 2 (`pc1360v2`) | [S:GYMFAN-SHARP-PC1350-PC1360-E] [ROM:pc1360/B0-1360.rom@7FFF] [ROM:pc1360v2/B0-1360.rom@7FFF] |
 | PC-2500 | ROM checksum test | `CALL &802A` → 11147 (CPU ROM), `CALL &8027` → 10127 (ROM1), `CALL &84F9` → 38524 (ROM2) | ROM1 7FFF = 02, ROM2 7FFF = 22 (meaning unknown) | [S:SM-2500 p.2] |
 
 - The PC-1350 system subroutine addresses in the BASIC ROM differ between versions 0 and 1; the CPU ROM addresses are
