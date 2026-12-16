@@ -59,8 +59,11 @@ are in `roms/README.md`.
 A PC-1403H (serial 87004083) was dumped on 2026-11-28 through the CE-126P (`CSAVE M` of each part, copied to RAM
 with `MVWP`): the internal ROM and all four banks are byte-identical to the PC-1403 set [HW:2026-11-28 PC-1403H].
 
-A PC-1360 with ROM version 2 was dumped on 2026-12-15 to a CE-140F (PC-1403-ROM `dumper/pc1360/`, parts 1-9): its
+A PC-1360 with ROM version 2 (Christian Becker's, serial 67048577) was dumped on 2026-12-15 to a CE-140F (PC-1403-ROM `dumper/pc1360/`, parts 1-9): its
 internal ROM equals the version 5 image; the banks are a different build (`roms/pc1360v2/`) [HW:2026-12-15 PC-1360].
+
+`romsum` on Christian Becker's PC-1360 with ROM version 5 (serial 17000362) gave all nine parts `OK` (`IN 8FC9BF75`, `00 AFE1D3D6` … `07 BA7384B6`): the
+version 5 images of PockEmul and MAME are the ROM of a real machine [HW:2026-12-16 PC-1360].
 
 ## PC-1460 checksums and dump
 
