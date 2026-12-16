@@ -3,7 +3,7 @@
 Summary: Cassette encoding, headers, checksums and file types of CSAVE, CSAVE M and PRINT#.
 Scope: the CSAVE/CLOAD, CSAVE M and PRINT#/INPUT# cassette format of the SC61860 machines: old series (PC-1245, PC-1250/1250A/1251/1255, PC-1252/1253), new series (PC-1260/1261/1262, PC-1350, PC-2500, PC-1401/1402, PC-1421, PC-1403/1403H, PC-1425, PC-1450, PC-1460) and extended series (PC-1360, PC-1475, PC-1280). Not covered: writing PC-1211 files (the PC-1403 reads them, see [PC-1403 ID codes](#what-the-pc-1403-rom-reads)), PC-1500, PC-E500. What the bytes of a BASIC program mean: [BASIC-Program-Format.md](BASIC-Program-Format.md). The connector: [11-Pin-Port.md](11-Pin-Port.md).
 Sources: SHARP-1250A-TAPE, SHARP-1260-TAPE, SHARP-1350-MLRM, POCKETTOOLS-EN, GH-POKECOM-GO-PLUS, GH-SC61BOX, ROM:pc1350/cpu-1350.rom, ROM:pc1350/bas-1350.rom, ROM:pc1401/cpu-1401.rom, ROM:pc1403/introm.bin, ROM:pc1403/extrom0a.bin, report-cpu
-Status: cited; ROM-verified: the physical layer, the PC-1350 writer, the PC-1403 writer and reader and the PC-1403 file layouts (also emulator-verified); the extended-series type codes, the machine-code header layout outside the PC-1403 and the data-label length field rest on PocketTools only.
+Status: cited; ROM-verified: the physical layer, the PC-1350 writer, the PC-1403 writer and reader and the PC-1403 file layouts (also emulator-verified); the PC-1360's files also emulator-verified; the PC-1475/1280 type codes, the machine-code header layout outside the PC-1403 and PC-1360 and the data-label length field rest on PocketTools only.
 
 The two Sharp papers are internal, partly hand-corrected typescripts. SHARP-1250A-TAPE mixes in a PC-1211 example
 (see [Conflicts](#conflicts-and-unknowns)). The PC-1350 manual's appendix repeats SHARP-1260-TAPE nearly word for word
@@ -16,7 +16,7 @@ a secondary source that was checked against real recordings by its author.
 |---|---|---|---|---|---|---|
 | old | PC-1245, PC-1250/1250A, PC-1251, PC-1255 | 20 | 21 | 24 | 26 | [S:SHARP-1250A-TAPE p.3-4] |
 | new | PC-1260/61/62, PC-1350, PC-140x, PC-1421, PC-1425, PC-1450, PC-1460 | 70 | 71 | 74 | 76 | [S:SHARP-1260-TAPE p.2-3] [S:SHARP-1350-MLRM p.171] |
-| extended | PC-1360, PC-1475, PC-1280 | 72 | 73 | 74 | 76 | PC-1360 [ROM:pc1360/B4-1360.rom@689F] [ROM:pc1360/B4-1360.rom@657F]; PC-1475, PC-1280: PocketTools `bin2wav.c` only (unverified) |
+| extended | PC-1360, PC-1475, PC-1280 | 72 | 73 | 74 | 76 | PC-1360 [ROM:pc1360/B4-1360.rom@689F] [ROM:pc1360/B4-1360.rom@657F] [EMU:Calc-U-1403 PC-1360 v5]; PC-1475, PC-1280: PocketTools `bin2wav.c` only (unverified) |
 
 The model-to-family assignment is PocketTools' (`bin2wav.c` pc-number switch; manual [S:POCKETTOOLS-EN p.27]); the
 Sharp papers name only the PC-1250A and the PC-1260/1261. The PC-2500 is not in PocketTools' list; it uses the PC-1350
@@ -266,5 +266,8 @@ and then its checksum byte, but never compare the two [ROM:pc1403/extrom0a.bin@5
   its machine code used 76, the same code as the new series [S:GH-POKECOM-GO-PLUS]
   (`test-data/wav/hardware/RESULTS_2026-10-31.md`). The PC-1360 ROM also writes 73 for a program with a password, and reads 70/71
   files of the older machines [ROM:pc1360/B4-1360.rom@689F] [ROM:pc1360/B4-1360.rom@5CBD]; `CSAVE@` writes 70/71 itself.
+  In the emulator the PC-1360 ROM (version 5) writes `CSAVE` with 72 and 73, and its `CSAVE M` (76) and `PRINT#` (74)
+  files are byte for byte the PC-1403's, stop bits and leader included, so those two load on either machine; the
+  PC-1360 loaded every recording back [EMU:Calc-U-1403 PC-1360 v5] (tapes and WAVs in Sharp-Data-Exchange `crates/sharpdx/tests/fixtures/pc1360/`).
 - The research summary's "checksum every 80 (old) / 120 (new) bytes" [R:report-cpu] is refined above: the old series
   writes a checksum every 8 bytes and resets the sum every 80.

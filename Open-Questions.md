@@ -188,7 +188,7 @@ Legend: 80 bytes; flowchart: 120 [S:SHARP-1350-MLRM p.171-172].
 *Test:* HW: CSAVE in RESERVE mode with more than 80 bytes of key texts; where does the checksum fall?
 
 ### Extended-series type codes 72/73 and the machine-code header
-The PC-1360 ROM writes 72, 73 (password) and 76 [ROM:pc1360/B4-1360.rom@689F]; for the PC-1475/1280 only PocketTools gives them, as well as the CSAVE M header layout (00 00 00 00, start hi/lo, (length−1) hi/lo, low nibble first).
+The PC-1360 ROM writes 72, 73 (password) and 76 [ROM:pc1360/B4-1360.rom@689F], and in the emulator its 74/76 files equal the PC-1403's byte for byte [EMU:Calc-U-1403 PC-1360 v5]: settled for the PC-1360. For the PC-1475/1280 only PocketTools gives them, as well as the CSAVE M header layout (00 00 00 00, start hi/lo, (length−1) hi/lo, low nibble first).
 *Test:* ROM: CSAVE / CSAVE M in `pc1360/B*-1360.rom` (now disassembled in `disasm/rom/pc1360/`); HW: record from a PC-1360.
 
 ### New-series stop-bit counts

@@ -379,6 +379,9 @@ Details [ROM:pc1403/extrom0a.bin@79B4] [ROM:pc1403/extrom0a.bin@7A05] [ROM:pc140
 - **LOAD**: 0E; then 17 for the first byte: FF = binary (15 more 17 frames for header bytes 1–15, then 0F), else
   ASCII (12 frames until 1A). **Binary header**, 16 bytes: FF, 20, 00, 00, type (21 SAVE, 10 SAVE M), length (3),
   start (2), 00, entry (2), 00, 00, 0F; SAVE fills bytes 5–14 with 00. LOAD accepts header byte 1 in 20–27.
+  The PC-1360 writes the same header with byte 1 = 30; its LOAD takes 30–37 and stops 20–27, 38 and 40 with ERROR 9,
+  so a binary disk file loads only on the family that wrote it [EMU:Calc-U-1403 PC-1360 v5]. Its `SAVE ,A` and `PRINT#` text files have the
+  PC-1403's form (CR LF, `SAVE ,A` ends in 1A) [EMU:Calc-U-1403 PC-1360 v5].
 - **SAVE / SAVE M**: 10, 11, then without new selects the header and the data in frames of 256 bytes (the first:
   header + 240), each closed by its sum and answered by a status. **SAVE ,A**: 10, then per line a 16 frame and a
   data frame with the text and CR LF (the last one holds the single byte 1A), sum, status.

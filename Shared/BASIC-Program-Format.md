@@ -3,7 +3,7 @@
 Summary: How a tokenised BASIC program is stored in RAM and on tape, and the token tables.
 Scope: how a tokenised BASIC program is stored in RAM and in a CSAVE file on the old series (PC-1245, PC-1250/1251/1255, PC-1252/1253), new series (PC-1260/1261/1262, PC-1350, PC-2500, PC-1401/1402, PC-1421, PC-1403/1403H, PC-1425, PC-1450, PC-1460) and extended series (PC-1360, PC-1475, PC-1280). Tape framing, IDs and checksums: [Tape-Format.md](Tape-Format.md). Token tables: [data/](data/).
 Sources: SHARP-1250A-TAPE, SHARP-1260-TAPE, SHARP-1350-MLRM, ANWENDUNGSHANDBUCH-SHARP-PC1245-1251-1260-1261-I, BERWANGER-1360-SH, PC14XX-INTERNALS, POCKETTOOLS-EN, ROM:pc1250/bas-1250.rom, ROM:pc1350/bas-1350.rom, ROM:pc1403/extrom08.bin, ROM:pc1360/B0-1360.rom, report-cpu
-Status: ROM-verified for the token tables of the models with a dump in `roms/`; line formats cited. PC-1280, PC-1440/1445/1460 and the extended series' compiled line numbers rest on PocketTools only.
+Status: ROM-verified for the token tables of the models with a dump in `roms/`; line formats cited; the PC-1360 tokenizer also emulator-verified. PC-1280 and PC-1440/1445/1460 rest on PocketTools only.
 
 "PocketTools" means the C sources of PocketTools 2.1 (`bas2img.c`, `wav2bin.c`), a secondary source.
 
@@ -142,7 +142,10 @@ code when a word matches the second table [ROM:pc1403/extrom08.bin@6F9B]; `10 RE
 | Line | line number high, low; distance to line end; codes; 0D | [S:BERWANGER-1360-SH p.9] |
 | Keywords | every keyword is two bytes: FE, then the code | [S:BERWANGER-1360-SH p.9, p.65] |
 | Characters | ASCII | [S:BERWANGER-1360-SH p.66] |
-| Numeric line numbers after GOTO/GOSUB etc. | compiled to `1F hi lo` | PocketTools `bas2img.c` (`BAS_EXT_LINE_NB`, unverified) |
+| Numeric line numbers after GOTO/GOSUB etc. | compiled to `1F hi lo` behind GOTO, GOSUB, THEN, RESTORE, ARUN, AUTOGOTO and each `,` of an `ON … GOTO/GOSUB` list, if the number is 1–65279 and followed by `,`, `:` or the line end; else digits (`GOTO 10+1`, `GOTO 0`) | [ROM:pc1360/B0-1360.rom@54E8] [EMU:Calc-U-1403 PC-1360 v5]; PocketTools `bas2img.c` (`BAS_EXT_LINE_NB`) agrees |
+| Blanks | dropped outside strings, inside keywords too (`P R I N T`, `OPEN $`); unlike the PC-1403, also every blank after REM | [EMU:Calc-U-1403 PC-1360 v5] |
+| Lower case | never a keyword, and kept as lower case outside strings (the PC-1403 stores upper case) | [EMU:Calc-U-1403 PC-1360 v5] |
+| Line length | at most 78 body bytes after tokenizing; a longer line is refused with ERROR 3 | [EMU:Calc-U-1403 PC-1360 v5] |
 
 Tokens: [data/tokens-ext-fe.csv](data/tokens-ext-fe.csv), from [ROM:pc1360/B0-1360.rom@58E9] and
 [ROM:pc1475/b0-1475.rom@4C94]; it agrees with Berwanger's list [S:BERWANGER-1360-SH p.65]. The code numbers differ
@@ -151,13 +154,18 @@ XOR (A5), DEFDBL/DEFSNG and file-record keywords; the PC-1360 dump has the Kanji
 Unlike the other families, the ROM table entry is `[flags|len] [token] [handler hi lo] [name]`
 [ROM:pc1360/B0-1360.rom@58E9].
 
+Every keyword, each dotted prefix of every keyword (251 lines) and the rules above were typed on the PC-1360 ROM
+(version 5) in Calc-U-1403 and the program area read back [EMU:Calc-U-1403 PC-1360 v5]; the fixtures are in Sharp-Data-Exchange `crates/sharpdx/tests/fixtures/pc1360/`.
+The ROM's listing (`LIST`, `SAVE ,A`) puts a blank before and after each keyword, writes compiled line numbers in
+decimal and spells FB/FC as ` PI `/` SQR `, inside strings too [EMU:Calc-U-1403 PC-1360 v5].
+
 ## Recognising the format
 
 | Evidence | Format |
 |---|---|
 | Tape ID 20/21 | old |
 | Tape ID 70/71 | new (check model for `EF xx` tokens and the PC-1421 table) |
-| Tape ID 72/73 | extended (PocketTools) |
+| Tape ID 72/73 | extended [ROM:pc1360/B4-1360.rom@689F] |
 | RAM image: FF, then a byte E0–E9 followed by a valid BCD byte | old |
 | RAM image: FF, then two bytes and a length byte that points at a 0D | new or extended |
 | Bytes FE xx inside lines | extended (or a Japanese new-series model, where FE xx are two-byte characters per PocketTools) |
