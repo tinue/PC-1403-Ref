@@ -101,8 +101,9 @@ IA line read (IA1 = port A b0).
 | IA3 | | | | | ENTER | L | O |
 | IA4 | | | | | | = | P |
 
-- OFF joins IA7 and IA8: OFF_KEY_TEST drives IA7 and reads IA8 [ROM:pc1360/cpu-1360.rom@0139]. BRK is not in the
-  matrix: the ROM reads it as TEST 08 (code 46).
+- OFF joins IA7 and IA8: OFF_KEY_TEST drives IA7 and reads IA8 [ROM:pc1360/cpu-1360.rom@0139]. OFF is not a key
+  but the power slide switch at the top right [S:PC-1360-OPERATION-MANUAL-EN p.14]
+  [S:PC-1360-OPERATION-MANUAL-EN p.27]. BRK is not in the matrix: the ROM reads it as TEST 08 (code 46).
 - SHIFT gives `?` on U, `π` on I, `√` on O, `@` on P, `>` on `)`, `!` on Q, `^` on −, `<` on `(`, `"` on W, `#` on E,
   `$` on R, `%` on T, `&` on Y; SHIFT CLS is CA, SHIFT ENTER P↔NP [ROM:pc1360/B0-1360.rom@4708].
 - The rows and columns match the PC-1350's matrix (`PC-1350-Memory-Map.md`, SML in place of KANA) but for INS, DEL,
