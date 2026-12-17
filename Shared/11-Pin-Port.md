@@ -387,6 +387,10 @@ Details [ROM:pc1403/extrom0a.bin@79B4] [ROM:pc1403/extrom0a.bin@7A05] [ROM:pc140
   data frame with the text and CR LF (the last one holds the single byte 1A), sum, status.
 - **PRINT#**: per item a 15 frame, then a data frame: the text, 00, sum, status; a line end is a second 15 frame with
   the data 0D 0A 00. An array `A(*)` goes in one data frame, each element followed by CR LF.
+- **End of a data file**: the PC sends no 1A for `PRINT#` or CLOSE; the CE-140F ends every file opened FOR OUTPUT
+  or APPEND with one 1A when it is closed, an empty file too (the 1A alone); APPEND writes in place of that 1A, so
+  the file keeps one. Files a CE-140F wrote with `PRINT #2,"AB"`, `PRINT #2,A(*)` and APPEND end so and are one
+  byte longer than the data sent [HW:2007-08-15 CE-140F] [EMU:Calc-U-1403 PC-1403H].
 - **INPUT# `A(*)`**: after each element the computer sends FF (another element) or 00 (stop), outside any checksum.
 - **COPY**: same drive letter: one status ends it. Different letters (two disks in one drive): status FF asks for
   the other disk; the PC shows "INSERT DISK INTO d:", waits for ENTER or Y, sends the single byte FF (no select, no
