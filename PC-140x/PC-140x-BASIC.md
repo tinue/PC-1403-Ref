@@ -209,7 +209,7 @@ yet; its table has a per-letter index too (unverified that it works the same).
 The emulator check typed every prefix of every keyword with a dot (194 lines: `10 A.`, `20 AR.` …) and read the lines
 back with `LIST`: each gave the keyword the rule predicts. `10 REN.:P.:X.:MD.` is stored as `EF A8 3A DE 3A EF A1 3A
 80` [EMU:c1403-keyword-abbrev]. The full list with codes and abbreviations is in Sharp-BASIC-Ref, `Keyword-Tokens.md`,
-table `Pc1403`.
+table `Pc140x`, rows tagged `1403` (the PC-1401/1402 and PC-1421 are in the same table).
 
 ### How a typed line is stored (PC-1403)
 
