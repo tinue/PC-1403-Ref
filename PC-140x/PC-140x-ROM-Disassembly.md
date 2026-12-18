@@ -6,8 +6,8 @@ Sources: ROM:pc1401/*, ROM:pc1403/*, ROM:pc1421/*, ROM:pc1425/b1-1425.bin, FISCH
 Status: ROM-verified. The three listings are finished (December 2026): every routine is named, headed and commented, the comments were reviewed against the code, and every image rebuilds byte-identical.
 
 **To answer "what does the ROM do at X", grep the `.asm` for the address** (every line carries it in the comment column),
-not the hex dump. The PC-1403 listings are public: PC-1403-ROM `disasm/pc1403h/`, also in Calc-U-SDK
-`machines/pc1403/disasm/pc1403h/`. All of them are in the maintainer's private PC-1403-ROM-Dev: `disasm/rom/<model>/*.asm`,
+not the hex dump. The listings are public: PC-1403-ROM `disasm/pc1403h/`, `disasm/pc1401/` and `disasm/pc1421/`, also in
+Calc-U-SDK `machines/<machine>/disasm/`. Their sources are in the maintainer's private PC-1403-ROM-Dev: `disasm/rom/<model>/*.asm`,
 with symbol tables in `disasm/notes/<TARGET>-Symbols.md`. In the listings `?` marks a probable reading and `***` a suspected ROM bug
 or a quirk. The bugs are collected in [PC-140x-ROM-Defects.md](PC-140x-ROM-Defects.md), the tests for real machines in
 [PC-140x-ROM-Hardware-Tests.md](PC-140x-ROM-Hardware-Tests.md).

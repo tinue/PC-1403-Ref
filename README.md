@@ -4,7 +4,7 @@ Hardware, firmware and programming reference for the Sharp pocket computers buil
 **SC61860** (ESR-H, 576/768 kHz) and their 11-pin peripheral port: PC-1245/125x, PC-126x, PC-1350/1360/2500,
 PC-1401/1402/1403/1403H/1421, PC-1425/1450/1460/1475/1280, the Tandy PC-3 and the EL-5500 series.
 
-It is the knowledge base behind the planned **Calc-U-1403** emulator (a product of the
+It is the knowledge base behind the **Calc-U-1403** emulator (a product of the
 [Calc-U](https://github.com/tinue/Calc-U) family) and for writing programs and hardware for these machines. Every fact
 carries a citation to a Sharp manual, a period book, a web source or the ROM code, and every document states how far
 it is verified. Written so that an AI agent (or a human) can answer questions without rereading the scanned manuals.
@@ -44,15 +44,17 @@ Inside this repository an agent opens `INDEX.md` or the topic `README.md` first.
 ## ROM code
 
 Many facts are verified against the machines' ROM code (`[ROM:…]` citations). The ROM images and the byte-identical,
-annotated disassemblies of 47 images of 15 machines exist, but are not published yet.
+annotated disassemblies of the PC-1403/1403H, PC-1401/1402, PC-1421 and PC-1360 (ROM versions 5 and 2) are public in
+[PC-1403-ROM](https://github.com/tinue/PC-1403-ROM) (`dumps/`, `disasm/`), as is the dump of the PC-1460, which has no
+listing yet. Those of the other machines are not published.
 
 ## Related repositories
 
 | Repository | What |
 |---|---|
-| [Calc-U](https://github.com/tinue/Calc-U) | Emulators; Calc-U-1403 for these machines is planned |
+| [Calc-U](https://github.com/tinue/Calc-U) | Emulators; Calc-U-1403 runs the PC-1401, PC-1402, PC-1403 and PC-1403H |
 | [PC-1600-Ref](https://github.com/tinue/PC-1600-Ref) | The same kind of reference for the Sharp PC-1500/1500A/1600 (LH5801 family) |
-| [Sharp-BASIC-Ref](https://github.com/tinue/Sharp-BASIC-Ref) | BASIC language references (PC-1500/1600 today) |
+| [Sharp-BASIC-Ref](https://github.com/tinue/Sharp-BASIC-Ref) | BASIC language references (PC-1401/1402/1421, PC-1403, PC-1500, PC-1600) |
 | [Sharp-Data-Exchange](https://github.com/tinue/Sharp-Data-Exchange) | Serial transfer and BASIC tokenizer for Sharp pocket computers |
 
 ## Out of scope

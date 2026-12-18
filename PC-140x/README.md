@@ -10,7 +10,8 @@ The family done in depth: memory maps, system RAM, display, keyboard, ROM routin
 - Bugs in the ROMs → `PC-140x-ROM-Defects.md`; predictions to try on a real machine → `PC-140x-ROM-Hardware-Tests.md`
 - Writing BASIC for these models → `PC-140x-BASIC.md`
 
-Of the annotated disassemblies the ROM pages cite, the PC-1403 ones are published (PC-1403-ROM `disasm/pc1403h/`).
+The annotated disassemblies of all these machines are published: PC-1403-ROM `disasm/pc1403h/`, `disasm/pc1401/` and
+`disasm/pc1421/`.
 
 ## Documents
 

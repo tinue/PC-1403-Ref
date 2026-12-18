@@ -12,9 +12,10 @@ otherwise edit this line: `REF=~/PC-1403-Ref`.
 Two private sibling repositories of the maintainer are used only if they sit next to `$REF` (the family folder
 `sharp/PC-1403/`): `$ROMDEV` = `PC-1403-ROM-Dev` (ROM images and annotated disassemblies of every machine) and
 `$MAT` = `PC-1403-Material` (research reports). If one is missing, say that the ROM code or report is not available
-instead of guessing. The PC-1403H's ROM is public: `$ROM` = **PC-1403-ROM**
-([github.com/tinue/PC-1403-ROM](https://github.com/tinue/PC-1403-ROM)) holds the dump and its five annotated listings
-(`disasm/pc1403h/`), also in Calc-U-SDK `machines/pc1403/disasm/pc1403h/`.
+instead of guessing. The ROMs of the PC-1403/1403H, PC-1401/1402, PC-1421 and PC-1360 are public: `$ROM` = **PC-1403-ROM**
+([github.com/tinue/PC-1403-ROM](https://github.com/tinue/PC-1403-ROM)) holds the dumps and their annotated listings
+(`disasm/pc1403h/`, `pc1401/`, `pc1421/`, `pc1360/`, `pc1360v2/`; also in Calc-U-SDK `machines/<machine>/disasm/`) and
+the dump of the PC-1460, without a listing.
 
 Identify the machine and the topic, then Read **only** the file named in the matching row. Every fact in
 those files carries a citation; [`$REF/CONVENTIONS.md`](../../CONVENTIONS.md) explains the citation forms and
@@ -60,7 +61,7 @@ the source rank. Read it once before you add facts or settle a conflict.
 | Keyboard: matrix, scan routine, key codes, power switch | `PC-140x-Keyboard.md` |
 | Callable ROM routines for machine code: arithmetic, display, keys, tape, printer, PC-1403 far calls between banks | `PC-140x-ROM-Routines.md` |
 | **Writing BASIC** for these models (self-contained prompt document: dialect, limits, errors, pitfalls) | `PC-140x-BASIC.md` |
-| **What the ROM does** at an address / which routine does X / which listings exist | `PC-140x-ROM-Disassembly.md`, then grep `$ROMDEV/disasm/rom/pc1401/*.asm` or `$ROMDEV/disasm/rom/pc1403/*.asm` (PC-1403H without `$ROMDEV`: `$ROM/disasm/pc1403h/*.asm`; every line carries its address) |
+| **What the ROM does** at an address / which routine does X / which listings exist | `PC-140x-ROM-Disassembly.md`, then grep `$ROMDEV/disasm/rom/pc1401/*.asm` or `$ROMDEV/disasm/rom/pc1403/*.asm` (the PC-1421 in `pc1421/`; without `$ROMDEV`: `$ROM/disasm/pc1401/`, `pc1403h/`, `pc1421/`; every line carries its address) |
 | Known **ROM bugs** (trigger, effect, confirmed how); tests still to run on a real machine | `PC-140x-ROM-Defects.md`, `PC-140x-ROM-Hardware-Tests.md` |
 
 ## PC-125x / PC-126x (PC-1245, 1250, 1251, 1255, Tandy PC-3; PC-1260, 1261, 1262)
