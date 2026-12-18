@@ -391,6 +391,16 @@ Details [ROM:pc1403/extrom0a.bin@79B4] [ROM:pc1403/extrom0a.bin@7A05] [ROM:pc140
   or APPEND with one 1A when it is closed, an empty file too (the 1A alone); APPEND writes in place of that 1A, so
   the file keeps one. Files a CE-140F wrote with `PRINT #2,"AB"`, `PRINT #2,A(*)` and APPEND end so and are one
   byte longer than the data sent [HW:2007-08-15 CE-140F] [EMU:Calc-U-1403 PC-1403H].
+- **INPUT# items**: the drive splits the text, by the rules of the PC-1600's own `INPUT#`. Leading spaces are skipped. A
+  string ends at `,`, CR LF, CR or LF and keeps its trailing spaces; a number ends at a space too, and its spaces and
+  the `,` or line end behind them are one delimiter. A string that starts with `"` runs to the next `"`; text behind
+  that is the next item (`"IJ"KL,MN` gives 3 items); a `"` inside a string is text (`OP"QR`). `,,` gives an empty item.
+  A line of 100 characters gives items of 80 and 20. The drive's manual differs on text after a `"` (it is ignored
+  there [S:CE-140F-OPERATION-MANUAL-EN-DE-FR p.23]). Read from item counts and lengths of ten probe files, the same for
+  files written by a CE-140F and by a CE-1600F [HW:2026-12-18 PC-1403H, CE-140F] [EMU:Calc-U-1403 PC-1403H].
+- **EOF and LOF**: LOF counts the closing 1A (1 for an empty file). EOF is 1 after the last item, but 0 after OPEN of
+  an empty file: INPUT# then gives one empty item, and EOF is 1. A PC-1600 with a CE-1600F has EOF 1 at once
+  [HW:2026-12-18 PC-1403H, CE-140F] [HW:2026-12-18 PC-1600, CE-1600F].
 - **INPUT# `A(*)`**: after each element the computer sends FF (another element) or 00 (stop), outside any checksum.
 - **COPY**: same drive letter: one status ends it. Different letters (two disks in one drive): status FF asks for
   the other disk; the PC shows "INSERT DISK INTO d:", waits for ENTER or Y, sends the single byte FF (no select, no
