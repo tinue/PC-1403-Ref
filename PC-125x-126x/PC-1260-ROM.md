@@ -1,12 +1,12 @@
 # PC-1260 / PC-1261 / PC-1262 ROM
 
 Summary: What the ROM of the PC-1260/1261/1262 contains, how it differs from the PC-1401's, its bugs, and tests for a real machine.
-Scope: PC-1260, PC-1261, PC-1262 with the "new" BASIC ROM (one identical dump). Memory cells: [PC-1260-Memory-Map.md](PC-1260-Memory-Map.md).
+Scope: PC-1260, PC-1261, PC-1262 with the "new" BASIC ROM, in the version of a real PC-1261 (see *Two versions*). Memory cells: [PC-1260-Memory-Map.md](PC-1260-Memory-Map.md).
 Sources: ROM:pc1260/cpu-1260.rom, ROM:pc1260/bas-1260.rom, ROM:pc1401/*, SM-1260, PC-1260-MANUAL-EN, EMU (as marked)
-Status: ROM-verified; column *Seen* says what was also observed in MAME, nothing of it on a real machine
+Status: ROM-verified; column *Seen* says what was also observed in MAME; the ROM itself is validated on a real PC-1261, the defects are not yet tried there
 
 The firmware is a close relative of the PC-1401's, without CAL mode and with a two-line display, HELP, easy simulation programs, MERGE
-and CHAIN. `B:` = BASIC ROM, `C:` = CPU ROM. *Seen*: **MAME** = in MAME's `pc1261` (December 2026) with this ROM, **poked** = the same after
+and CHAIN. `B:` = BASIC ROM, `C:` = CPU ROM. *Seen*: **MAME** = in MAME's `pc1261` (December 2026), mostly with 6C7E017D, whose code there is the same, **poked** = the same after
 setting memory by hand, **code** = read only. MAME has no printer and no tape here.
 
 ## Contents
@@ -40,11 +40,12 @@ setting memory by hand, **code** = read only. MAME has no printer and no tape he
 
 | CRC-32 | Where | Difference |
 |---|---|---|
-| 6C7E017D | PockEmul, MAME; the ROM of this page | |
-| 709E4CE8 | a PC-1261, serial 47049109 [HW:2026-12-22 PC-1261] | only the routine at B:D4AA–D5A0, which chooses the part of the text shown while an INPUT waits |
+| 709E4CE8 | a real PC-1261, serial 47049109: validated by `romsum`, the block that differs dumped [HW:2026-12-22 PC-1261] | **the ROM of the listing** |
+| 6C7E017D | PockEmul and MAME; not validated on a real machine | only the routine at B:D4AA–D5A0, which chooses the part of the text shown while an INPUT waits |
 
-Both have the same internal ROM. `romsum` (block D4: E4E0 or 1966) tells them apart. Which one is later is not known; neither is the
-"old" ROM of the books.
+Both have the same internal ROM. `romsum` (block D4: 1966 or E4E0) tells them apart. The citations `[ROM:pc1260/…]` name the files of
+6C7E017D; outside D4AA–D5A0 the bytes are the same in both. 6C7E017D is probably the later one: its routine is 4 bytes shorter, filled up, and
+cuts katakana right. Neither is the "old" ROM of the books.
 
 ## Defects of this ROM
 
@@ -60,8 +61,8 @@ Both have the same internal ROM. `romsum` (block D4: E4E0 or 1966) tells them ap
 | the PRINT mark is on and the printer does not answer | the DEF mark is cleared instead of PRINT (bit of the PC-1401); the next direct calculation clears it | B:CC0D [ROM:pc1260/bas-1260.rom@CC0D] | poked |
 | ↑ while `INPUT "NM=";A$` waits | the prompt text is lost, `?` stays | B:ACB6 [ROM:pc1260/bas-1260.rom@ACB6] | MAME |
 | `10 CURSOR 20:INPUT A$:PRINT A$` | the `_` of the INPUT stays behind the text | B:CF55 [ROM:pc1260/bas-1260.rom@CF55] | MAME |
-| an INPUT that starts in line 2, a reserve key with a keyword at the end of the line, ← | the keyword is not shown, the cursor blinks in line 1 | B:D526 [ROM:pc1260/bas-1260.rom@D526] | MAME |
-| an INPUT that starts in line 2, text that begins with a keyword from a reserve key: `5 WAIT 0`, `10 PRINT "123456789012345678901234567890";`, `20 INPUT A$`, SIN key, A … P | N, O and P are not shown, with Q the text moves on. Not in the ROM 709E4CE8 | B:D4DE [ROM:pc1260/bas-1260.rom@D4DE] | MAME, both ROMs |
+| an INPUT that starts in line 2, a reserve key with a keyword at the end of the line, ← | the keyword is not shown, the cursor blinks in line 1 | B:D52B; 6C7E017D: D526 [ROM:pc1260/bas-1260.rom@D526] | MAME |
+| an INPUT that starts in line 2, text that begins with a keyword from a reserve key: `5 WAIT 0`, `10 PRINT "123456789012345678901234567890";`, `20 INPUT A$`, SIN key, A … P | N, O and P are not shown, with Q the text moves on. Only in 6C7E017D | 6C7E017D: D4DE [ROM:pc1260/bas-1260.rom@D4DE] | MAME, both ROMs |
 | `W`, HELP | π and `^` stand one column too far right | B:E7A7 [ROM:pc1260/bas-1260.rom@E7A7] | MAME |
 | simulation program with ten names and one more equation: `#Y=A+B+C+D+E+F+G+H:Z=1:Y=2` | ERROR 3, though no new name is used | B:DDD7 [ROM:pc1260/bas-1260.rom@DDD7] | MAME |
 | an error in a simulation: `#A=B:C=A*2:D=1/(C-4)`, B = 2 | ERROR 2 stands under A, not under D | B:DB9F [ROM:pc1260/bas-1260.rom@DB9F] | MAME |
@@ -77,6 +78,7 @@ With katakana (203C b7 set; MAME runs so; `PEEK &203C` in RUN mode tells: 136 = 
 | `CHR$ 177+"A"` | the second byte of the character is overwritten | B:8A9F [ROM:pc1260/bas-1260.rom@8A9F] | MAME |
 | 79 characters in B$(0), `LEN (B$(0)+CHR$ 177)`, CL, 5, ← | the cursor leaves the input line; keys go into the string buffer | B:AFDE [ROM:pc1260/bas-1260.rom@AFDE] | MAME |
 | → on a katakana character at the end of the buffer, entry of a simulation | the next keys are stored at 6700 | B:E46D [ROM:pc1260/bas-1260.rom@E46D] | poked |
+| `INPUT A$` in line 2, a katakana first, then a reserve key with a keyword and 12 letters | the katakana turns into a keyword (`RANDOM` for code C0). Only in 709E4CE8 | B:D4FB | MAME |
 | PASS with a katakana character in the seventh place | the same word is ERROR 9, its first six characters unlock | B:C437 [ROM:pc1260/bas-1260.rom@C437] | MAME |
 
 ## Defects shared with the PC-1401

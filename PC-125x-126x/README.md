@@ -15,5 +15,5 @@ PC-1245, PC-1250/1250A, PC-1251 (Tandy PC-3), PC-1252/1253, PC-1255, PC-1260, PC
 | [PC-1250-Memory-Map.md](PC-1250-Memory-Map.md) | 125x/126x | cited | 19 | Memory map of the PC-1245/1250/1251/1255: ROM, RAM, display F800, system RAM, ML area. |
 | [PC-125x-126x-Machine-Overview.md](PC-125x-126x-Machine-Overview.md) | 125x/126x | cited | 18 | Model differences, chips, clocks and ROM versions of the PC-125x and PC-126x families. |
 | [PC-1260-Memory-Map.md](PC-1260-Memory-Map.md) | 125x/126x | cited | 18 | Memory map of the PC-1260/1261/1262: display 2000/2800, system RAM, ML area. |
-| [PC-1260-ROM.md](PC-1260-ROM.md) | 125x/126x | ROM-verified | 10 | What the ROM of the PC-1260/1261/1262 contains, how it differs from the PC-1401's, its bugs, and tests for a real machine. |
+| [PC-1260-ROM.md](PC-1260-ROM.md) | 125x/126x | ROM-verified | 11 | What the ROM of the PC-1260/1261/1262 contains, how it differs from the PC-1401's, its bugs, and tests for a real machine. |
 <!-- files:end -->
