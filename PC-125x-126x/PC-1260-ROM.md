@@ -51,6 +51,7 @@ cuts katakana right. Neither is the "old" ROM of the books.
 
 | Trigger | Effect | Address | Seen |
 |---|---|---|---|
+| `DMS 0+2/3` | 6.666666666E-01 instead of ...667E-01: DMS lets the result of the whole expression be cut, not rounded | B:90E9 [ROM:pc1260/bas-1260.rom@90E9] | MAME |
 | `EQU# n` with a program of exactly 256, 512 … bytes in memory | no ERROR 1: the program is erased without a message. Only the low byte of the length is tested | B:C685 [ROM:pc1260/bas-1260.rom@C685] | MAME |
 | `EQU#` alone, ten times | each call leaves 2 bytes on the CPU stack: after nine ENTER fails, then every line is ERROR 1 | B:C667 [ROM:pc1260/bas-1260.rom@C667] | MAME |
 | `EQU#` alone when the BASIC start was moved by a number that is no multiple of 128 | never ends, BRK and CL do nothing | B:C641 [ROM:pc1260/bas-1260.rom@C641] | poked |
