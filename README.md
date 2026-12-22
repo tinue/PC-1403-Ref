@@ -44,9 +44,8 @@ Inside this repository an agent opens `INDEX.md` or the topic `README.md` first.
 ## ROM code
 
 Many facts are verified against the machines' ROM code (`[ROM:…]` citations). The ROM images and the byte-identical,
-annotated disassemblies of the PC-1403/1403H, PC-1401/1402, PC-1421 and PC-1360 (ROM versions 5 and 2) are public in
-[PC-1403-ROM](https://github.com/tinue/PC-1403-ROM) (`dumps/`, `disasm/`), as is the dump of the PC-1460, which has no
-listing yet. Those of the other machines are not published.
+annotated disassemblies of the PC-1403/1403H, PC-1401/1402, PC-1421, PC-1460 and PC-1360 (ROM versions 5 and 2) are public in
+[PC-1403-ROM](https://github.com/tinue/PC-1403-ROM) (`dumps/`, `disasm/`). Those of the other machines are not published.
 
 ## Related repositories
 

@@ -12,10 +12,9 @@ otherwise edit this line: `REF=~/PC-1403-Ref`.
 Two private sibling repositories of the maintainer are used only if they sit next to `$REF` (the family folder
 `sharp/PC-1403/`): `$ROMDEV` = `PC-1403-ROM-Dev` (ROM images and annotated disassemblies of every machine) and
 `$MAT` = `PC-1403-Material` (research reports). If one is missing, say that the ROM code or report is not available
-instead of guessing. The ROMs of the PC-1403/1403H, PC-1401/1402, PC-1421 and PC-1360 are public: `$ROM` = **PC-1403-ROM**
+instead of guessing. The ROMs of the PC-1403/1403H, PC-1401/1402, PC-1421, PC-1460 and PC-1360 are public: `$ROM` = **PC-1403-ROM**
 ([github.com/tinue/PC-1403-ROM](https://github.com/tinue/PC-1403-ROM)) holds the dumps and their annotated listings
-(`disasm/pc1403h/`, `pc1401/`, `pc1421/`, `pc1360/`, `pc1360v2/`; also in Calc-U-SDK `machines/<machine>/disasm/`) and
-the dump of the PC-1460, without a listing.
+(`disasm/pc1403h/`, `pc1401/`, `pc1421/`, `pc1460/`, `pc1360/`, `pc1360v2/`; also in Calc-U-SDK `machines/<machine>/disasm/`).
 
 Identify the machine and the topic, then Read **only** the file named in the matching row. Every fact in
 those files carries a citation; [`$REF/CONVENTIONS.md`](../../CONVENTIONS.md) explains the citation forms and
