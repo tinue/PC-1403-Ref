@@ -39,7 +39,7 @@ Mask = the suffix printed after `SC61860` (e.g. `SC61860A13`). ROM dump = folder
 | PC-1421 (EL-5510) | | A12 | 768 kHz | 8 K + 32 K | 4 K | pc1421 | [R:report-pc140x] |
 | PC-1403 (EL-5500III) | 1986 | A31 | 768 kHz | 8 K + 4 × 16 K (1 Mbit chip, 64 KB reachable) | 8 K (6878) | pc1403 | [S:SCHULZE-1403-SPB p.203, p.273-277] [S:OM-1403-EN p.217] |
 | PC-1403H | | A31 | 768 kHz | = 1403 | 32 K | pc1403h = pc1403 | [R:report-pc140x] |
-| PC-1425 | | ? | 768 kHz | 8 K + 4 × 16 K | card | pc1425 (CPU ROM may be a 1403 stand-in) | [R:report-pc140x] |
+| PC-1425 | | A31 (by the ROM contents) | 768 kHz | 8 K + 8 × 16 K | card | pc1425 (4 of 8 banks) | [R:report-pc140x] [ROM:pc1425/b1-1425.bin@6901] |
 | PC-1450 (EL-5520) | | ? | 768 kHz | 8 K + 32 K | card | pc1450 | [R:report-pc140x] |
 | PC-1475 | 1987 | A38 | 768 kHz | 8 K + 8 × 16 K | cards only (no internal RAM) | pc1475 | [S:SM-1475 p.4, p.15] |
 | PC-1285 | | A38 | 768 kHz | | | — | [S:SM-1285 p.3, p.15] |

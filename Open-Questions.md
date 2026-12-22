@@ -300,9 +300,9 @@ Sharp's service manual: SC61860A02 (or A01) [S:SM-1250 p.18]; Pühringer: A06 fo
 The PC-1360 service manual prints C0 as E800–FFFF and E000–FFFF, but its drawings show F800 and F000 [S:SM-1360 p.4] [S:PC-1360-SERVICE-MANUAL-ALT-SCAN-15P p.4]; the PC-1475 manual prints F800–FFFF and F000–FFFF [S:SM-1475 p.3].
 *Test:* HW: 2 KB card in slot 1, 32 KB in slot 2; with C0 selected POKE/PEEK E800 and F800.
 
-### PC-1425: 4 or 8 ROM banks? Is the CPU ROM genuine?
-Saretz: the full 128 KB in 8 banks [S:SARETZ-1350-SPB-B p.172]. The dump has 4 banks [ROM:pc1425/b0-1425.bin@4000] and a CPU ROM identical to the PC-1403's [R:report-pc140x]; bank values 08–0B at 3C00 fit the dumps.
-*Test:* HW: write 0C–0F and 00–07 to 3C00 from ML, dump 4000–7FFF; dump 0000–1FFF and compare with pc1403/introm.bin.
+### PC-1425: ROM banks 0C–0F
+The ROM has eight banks (128 KB), the dump four; bank 0B calls 0C and 0E [ROM:pc1425/b3-1425.bin@4128]. Their contents are known only from the calls ([PC-14x5-1475/PC-1425-ROM.md](PC-14x5-1475/PC-1425-ROM.md)).
+*Test:* HW: write 0C–0F to 3C00 from ML, dump 4000–7FFF.
 
 ### PC-1450: is 6000–6FFF RAM fitted?
 Saretz: system area 5C30–5FFF, LCD 7000–70BF, 6000–6FFF a "4 KB RAM option" [S:SARETZ-1350-SPB-B p.169]. The ROM uses 5F01 and probes 5800/5000/4000/2000 [ROM:pc1450/bas-1450.rom@991D]. Which machines have RAM at 6000?

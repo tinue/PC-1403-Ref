@@ -132,12 +132,12 @@ the PC-1403 differs only in SIO, card slot and some functions [S:SARETZ-1350-SPB
 
 | From | To | Use | Source |
 |---|---|---|---|
-| 0000 | 1FFF | CPU ROM (dump = PC-1403 image) | [R:report-pc140x] |
+| 0000 | 1FFF | CPU ROM, the PC-1403's | [ROM:pc1425/cpu-1425.bin@0000] |
 | 3000 | 307B | LCD columns of the 24 characters, block order as the PC-1403 (1–6 at 3000–301D, 10–12 at 301E–302C, 7–9 at 302D–303B, 24–19 at 3040–305D, 15–13 at 305E–306C, 18–16 at 306D–307B) | [S:SARETZ-1350-SPB-B p.175] |
 | 303C / 303D / 307C | | status symbols (kana, SML, STAT, PRO / DEF, SHIFT, HYP, CAL, RUN / DEG, RAD, (, ), M, E, PRINT) | [S:SARETZ-1350-SPB-B p.175] |
 | 3100 | 31BF | image of 3000–30BF | [S:SARETZ-1350-SPB-B p.175] |
 | 3A00, 3C00, 3E00 | | 11-pin outputs, bank latch (08–0B; bit 7 = ACK), key strobes, as PC-1403 | [ROM:pc1425/cpu-1425.bin@0A68] [ROM:pc1425/b2-1425.bin@6585] |
-| 4000 | 7FFF | 4 banks in the dump (08–0B) | [ROM:pc1425/cpu-1425.bin@00A4] |
+| 4000 | 7FFF | 8 banks 08–0F, in the dump 08–0B ([PC-1425-ROM.md](PC-1425-ROM.md)) | [ROM:pc1425/cpu-1425.bin@00A4] [ROM:pc1425/b1-1425.bin@6901] |
 | 8000 | FFFF | RAM card; first 48 bytes reserved, last 1266 bytes system (incl. fixed variables) | [S:SARETZ-1350-SPB-B p.181] |
 | FB10 | FBDF | fixed variables | [S:SARETZ-1350-SPB-B p.181] |
 | FF01–FF08 | | BASIC start, BASIC end, MERGE start, array start (low byte first) | [S:SARETZ-1350-SPB-B p.181] |

@@ -32,11 +32,11 @@ the external ROM [S:EDGAR-PUE-ARTROMVERS]. Known masks (service manuals where th
 | A13 | PC-1350 | [S:SM-1350 p.29] |
 | A14 | PC-2500 | [S:SM-2500 p.4] |
 | A23 | PC-1360 | [S:SM-1360 p.18] |
-| A31 | PC-1403, 1403H, EL-5500III | [S:SCHULZE-1403-SPB p.273-277] [S:EDGAR-PUE-ARTROMVERS] |
+| A31 | PC-1403, 1403H, EL-5500III; PC-1425 by the ROM contents ([../PC-14x5-1475/PC-1425-ROM.md](../PC-14x5-1475/PC-1425-ROM.md)) | [S:SCHULZE-1403-SPB p.273-277] [S:EDGAR-PUE-ARTROMVERS] |
 | A35 | EL-9000 | [S:EDGAR-PUE-ARTROMVERS] |
 | A38 | PC-1475, PC-1285 | [S:SM-1475 p.4] [S:SM-1285 p.3] |
 
-Unknown masks: PC-1250A, 1253H, 1255, 1270, 1280, 1360K, 1365(K), the old PC-1401, 1404G, 1425, 1440, 1445, 1450, 1460,
+Unknown masks: PC-1250A, 1253H, 1255, 1270, 1280, 1360K, 1365(K), the old PC-1401, 1404G, 1440, 1445, 1450, 1460,
 1470U, EL-5500, EL-5520 [S:EDGAR-PUE-ARTROMVERS]. The PC-1405G and 1415G/1416G/1417G appear in Pühringer's list, but
 the PC-1405G uses the 4-bit SC61720 [R:report-pc140x].
 
@@ -51,7 +51,7 @@ internal RAM, execute `DATA`, and copy the buffer to external RAM with `EXWD` or
 
 ## Dumps still missing
 
-PC-1401 old ROM, PC-1425 CPU ROM, PC-1440/1445, PC-1404G,
+PC-1401 old ROM, PC-1425 banks 0C–0F, PC-1440/1445, PC-1404G,
 PC-1350 ROM v0, PC-1360 ROM v1/v3, PC-1360K (system and kanji ROM), PC-1365, the old PC-1260 ROM, separate
 PC-1261/1262 dumps, Tandy PC-3 [R:report-pc140x] [R:report-pc1350] [R:report-pc125x]. The hashes of every dump we have
 are in `roms/README.md`.
