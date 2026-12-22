@@ -276,6 +276,11 @@ converter (data "given by the user") maps 2040 to line 1 positions 13–24 and 2
 (`sharp_convert.py` 73-121). The ROM reading wins until a test says otherwise.
 *Test:* HW: `POKE &2040,&7F` on a PC-1260 and look which line shows the bar.
 
+### PC-126x: which machines have katakana
+The ROM accepts katakana (CHR$ 161–223, the key mark) only when no strap joins IB3 and IB4 (203C b7) [ROM:pc1260/cpu-1260.rom@191A].
+Which models lack the strap, only the Japanese ones?
+*Test:* HW: `PEEK &203C` in RUN mode on a European PC-1261: 08 = strap, 88 = katakana.
+
 ### PC-126x display images at 3000/3800
 Sharp's map and chip-enable table give images at 3000–30BF and 3800–38BF [S:SM-1260 p.5]; PCN lists 28C0–3FFF as "No memory" [S:PCN-ISSUE-39 p.4].
 *Test:* HW: `POKE &2010,&55`, `PEEK &3010`.

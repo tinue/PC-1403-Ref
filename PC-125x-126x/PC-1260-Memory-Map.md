@@ -81,10 +81,11 @@ order [ROM:pc1260/bas-1260.rom@D1D4] [ROM:pc1260/bas-1260.rom@D205] [S:STANGE-12
 
 | Address | Use | Source |
 |---|---|---|
-| 203C | mode: 01 RESERVE, 02 PRO, 08 RUN | [S:PCN-ISSUE-39 p.4] |
+| 203C | mode: 01 RESERVE, 02 PRO, 08 RUN; 80 = machine with katakana | [S:PCN-ISSUE-39 p.4] [ROM:pc1260/cpu-1260.rom@191A] |
 | 203D | 01 BUSY, 02 PRINT, 08 katakana, 10 SML, 20 SHIFT, 40 DEF | [S:PCN-ISSUE-39 p.4] [S:STANGE-1260-MLH p.80] |
-| 203E–203F | not used (PCN), yet the BASIC ROM addresses both | [S:PCN-ISSUE-39 p.4] [ROM:pc1260/bas-1260.rom@D34D] [ROM:pc1260/bas-1260.rom@D373] |
+| 203E–203F | low bytes of the starts − 1 of the last two rows of the text shown; while an INPUT waits 203E = greatest cursor position so far. PCN: not used | [ROM:pc1260/bas-1260.rom@D349] [ROM:pc1260/bas-1260.rom@D4AA] [S:PCN-ISSUE-39 p.4] |
 | 207C | 01 DEG, 02 RAD, 04 GRAD, 20 ERROR, 40 bar mark between ERROR and MEMORY SAFE GUARD | [S:PCN-ISSUE-39 p.4] [S:STANGE-1260-MLH p.80] |
+| 207E–207F | state of the easy simulation programs (207E: 20 heading list, 40 results shown, 80 values being entered) | [ROM:pc1260/cpu-1260.rom@19C2] |
 | 2080–20BF | pending-operand stack, 8 floating-point registers; CPU ROM 0238 points X at 207F | [S:PCN-ISSUE-39 p.4] [ROM:pc1260/cpu-1260.rom@0238] |
 | 283C–283D | not used | [S:PCN-ISSUE-39 p.4] |
 | 283E–283F | pointer to the reserve area; cold start writes 65CF (low byte first) | [S:PCN-ISSUE-39 p.4] [ROM:pc1260/bas-1260.rom@8DC0] |
@@ -99,6 +100,8 @@ From PCN's PC-1261 map unless marked:
 
 | Address | Use | Source |
 |---|---|---|
+| 660D–660F | width in bytes of PRINT columns 1–3 | [ROM:pc1260/bas-1260.rom@8CB3] |
+| 6611–6617 | HELP: flags (6611, 6612), texts of the two display lines | [ROM:pc1260/cpu-1260.rom@1BEB] [ROM:pc1260/cpu-1260.rom@1BF6] |
 | 6618 | horizontal cursor position | [S:PCN-ISSUE-39 p.4] |
 | 6619–661A | start of the MERGEd (editable) program | [S:PCN-ISSUE-39 p.4] |
 | 661B–661C | start of the program being executed | [S:PCN-ISSUE-39 p.4] |
@@ -115,7 +118,7 @@ From PCN's PC-1261 map unless marked:
 | 6648–664F | floating-point accumulator / string pointer | [S:PCN-ISSUE-39 p.4] |
 | 6650–667F | display buffer: 6650–6667 line 1, 6668–667F line 2 | [S:STANGE-1260-MLH p.77] [S:STANGE-1260-MLH p.81] [ROM:pc1260/cpu-1260.rom@1BCD] [ROM:pc1260/cpu-1260.rom@1BD6] |
 | 6680–6681 | auto-power-off count-down | [S:PCN-ISSUE-39 p.4] |
-| 6683–6696 | GOSUB stack (10 return addresses) | [S:PCN-ISSUE-39 p.4] |
+| 6683–6696 | GOSUB stack (10 return addresses); the heading list of the simulation programs uses 6685–6686 and 668E too | [S:PCN-ISSUE-39 p.4] [ROM:pc1260/bas-1260.rom@DFD5] |
 | 6697–66AF | number formatted for display or print | [S:PCN-ISSUE-39 p.4] |
 | 66B8–66CF | print buffer (24 characters) | [S:STANGE-1260-MLH p.81] [S:PCN-ISSUE-39 p.4] |
 | 66D7 | flags: 08 = PRINT=LPRINT | [S:PCN-ISSUE-39 p.4] |
@@ -124,6 +127,7 @@ From PCN's PC-1261 map unless marked:
 | 66E1–66E2 | start of BASIC (FF marker) | [S:STANGE-1260-MLH p.56] [S:ANWENDUNGSHANDBUCH-SHARP-PC1245-1251-1260-1261-I p.43] [ROM:pc1260/bas-1260.rom@8DA4] |
 | 66E3–66E4 | end of BASIC | [S:STANGE-1260-MLH p.56] [S:ANWENDUNGSHANDBUCH-SHARP-PC1245-1251-1260-1261-I p.43] |
 | 66E5–66E6 | WAIT time | [S:PCN-ISSUE-39 p.4] |
+| 66DA | flags of the input line: 01 result shown, 02 error shown, 04 program line, 08 text of a reserve key, 20 typed line, 40 line of a simulation program | [ROM:pc1260/bas-1260.rom@B550] [ROM:pc1260/bas-1260.rom@D2AC] |
 | 66E8 | code of the flashing character | [S:PCN-ISSUE-39 p.4] |
 | 66E9 | cursor location; bit 7 selects DISPLAY2 (2800) | [S:PCN-ISSUE-39 p.4] [ROM:pc1260/cpu-1260.rom@108D] |
 | 66EA | input-buffer pointer, low byte | [S:PCN-ISSUE-39 p.4] |
@@ -136,6 +140,7 @@ From PCN's PC-1261 map unless marked:
 | 6700–6701 | end of the statement just executed | [S:PCN-ISSUE-39 p.5] |
 | 6702–6703 | BASIC position at a halt | [S:PCN-ISSUE-39 p.5] |
 | 6706–675F | FOR/NEXT stack, 5 × 18 bytes | [S:PCN-ISSUE-39 p.5] |
+| 6706–67AF | while a simulation program runs: widths (6706) and up to ten records of name, flags and value (6710) | [ROM:pc1260/bas-1260.rom@DDD7] |
 | 6760–67AF | string buffer, 80 bytes | [S:PCN-ISSUE-39 p.5] |
 | 67B0–67FF | input buffer, 80 bytes; CPU ROM 022A points X at 67AF | [S:STANGE-1260-MLH p.81] [S:PCN-ISSUE-39 p.5] [ROM:pc1260/cpu-1260.rom@022A] |
 
@@ -211,5 +216,5 @@ leaving 5ED0–64FF for the program under test [S:STANGE-1260-MLH p.62].
 - PC-1261 user area 9342 vs 9842 (see above).
 - Images of the 2 KB chips at 6800–7FFF (PC-1260, PC-1262, PC-1261 flat board) are inferred from the decoder truth
   tables, not observed.
-- Stange's 1B2F/1BB0 fill byte 60 vs 20 for 1BCD/1BD6: the new series uses ASCII (20 = space); what 60 is for is
-  not documented here.
+- Stange's 1B2F/1BB0 fill byte 60 vs 20 for 1BCD/1BD6: both show as a blank; the character generator has an empty glyph
+  at 60 [ROM:pc1260/bas-1260.rom@8045].
