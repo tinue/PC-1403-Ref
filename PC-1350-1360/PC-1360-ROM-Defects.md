@@ -35,6 +35,7 @@ images, with version 5 as the comparison. Addresses are version 2 addresses.
 |---|---|---|
 | `"A"+STR$ ("B"="C")` | `AB` instead of `A0`: a comparison of strings leaves its operands in the string buffer. PC-1401, PC-1403H, PC-1421: same | B0:6995 [ROM:pc1360/B0-1360.rom@6995] |
 | `STR$ ("A"="B")` as a direct command | shown as `AB0`, printed as `0`: the display starts at FC60 instead of the string. The relatives show 0 | B1:5E15 [ROM:pc1360/B1-1360.rom@5E15], B1:5F03 [ROM:pc1360/B1-1360.rom@5F03] |
+| `MDF B(1,2)`, B with two dimensions | ERROR 1: the count of the two subscripts is taken for two arguments of MDF. `X=B(1,2)`, `MDF X` works; PC-1403H: right [EMU] | B0:65E3 [ROM:pc1360/B0-1360.rom@65E3] |
 | comparison with 9.9999999995E99 and more | ERROR 2: rounding overflows | B0:6B1B [ROM:pc1360/B0-1360.rom@6B1B] |
 | `A(1,2)=5`, A not dimensioned | no error, stores into A(2). PC-1401, PC-1403H: same | B0:6DF4 [ROM:pc1360/B0-1360.rom@6DF4] |
 | `DIM A$(3)*B(1)` | the array gets wrong bounds, here A$(1). PC-1401, PC-1403H: same | B2:4A04 [ROM:pc1360/B2-1360.rom@4A04] |
