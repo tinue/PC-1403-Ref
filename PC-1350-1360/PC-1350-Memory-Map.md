@@ -74,7 +74,10 @@ Names are Sharp's [S:SHARP-1350-MLRM p.145] [S:SHARP-1350-MLRM p.149-150]; all 1
 | 6F2D | DATA STACK POINTER | | [S:SHARP-1350-MLRM p.149] |
 | 6F2E | FUNCTION STACK POINTER | | [S:SHARP-1350-MLRM p.149] |
 | 6F2F | STRING BUFFER POINTER | set to 60 before calling string routines | [S:SHARP-1350-MLRM p.150] [S:SHARP-1350-MLRM p.154] |
-| 6F35 or 6F36 | BLINK CHARACTER | code of the blinking character (see conflicts) | [S:SHARP-1350-MLRM p.145] [S:SHARP-1350-MLRM p.149] |
+| 6F16 | — | b0 locked module at 8000, b1 writable module, b4 extension ROM found, b5 extension ROM active, b7 export model | [ROM:pc1350/bas-1350.rom@8884] |
+| 6F18–6F1B | — | start and end of the program in the module at 8000 | [ROM:pc1350/bas-1350.rom@8884] |
+| 6F35 | — | pointer of the evaluator's byte stack 74B0–74BF | [ROM:pc1350/cpu-1350.rom@0C4E] |
+| 6F36 | BLINK CHARACTER | code of the character under the blinking cursor | [S:SHARP-1350-MLRM p.149] [ROM:pc1350/bas-1350.rom@D57C] |
 | 6F38 | INPUT BUFFER CURSOR POINTER | | [S:SHARP-1350-MLRM p.149] |
 | 6F39 | USING F/F | decimal point or comma | [S:SHARP-1350-MLRM p.150] |
 | 6F3A | USING M | integer digits | [S:SHARP-1350-MLRM p.150] |
@@ -84,7 +87,7 @@ Names are Sharp's [S:SHARP-1350-MLRM p.145] [S:SHARP-1350-MLRM p.149-150]; all 1
 | 6F40–6F43 | GRAPHIC CURSOR POINTER X, Y | −32768…32767 each | [S:SHARP-1350-MLRM p.149] |
 | 6F5C–6F5F | PREVIOUS ORIGIN POINTER X, Y | end point of the last LINE | [S:SHARP-1350-MLRM p.149] |
 
-Gymfan adds 6F09–6F10 (password, first byte F5), 6F12–6F17 (mode flags), 6F18–6F1D (a second program block),
+Gymfan adds 6F09–6F10 (password, first byte F5), 6F12–6F17 (mode flags), 6F18–6F1D (a second program block: the module's, see above),
 6F59–6F5B (a `JP nm` built in RAM: constant 79 then a target address), 6F62 (LINE/PSET mode) and 6F63–6F6A (LINE
 coordinates) [S:GYMFAN-SHARP-PC1350-PC1360-E]; these are not in the MLRM.
 
@@ -113,12 +116,12 @@ so a straight 60-byte run walks line 1 then line 3.
 
 | Address | Use | Source |
 |---|---|---|
-| 783C | SYM1, status symbols on the left of the screen: b0 SHIFT, b1 DEF, b4 RUN, b5 PRO, b7 SML (b6 kana/"JAPAN" per Gymfan) | [S:SHARP-1350-MLRM p.144] [S:GYMFAN-SHARP-PC1350-PC1360-E] [ROM:pc1350/cpu-1350.rom@153B] |
-| 787C | SYM2, not displayed: angle mode, b0 DEGREE, b1 RADIAN, b2 GRAD | [S:SHARP-1350-MLRM p.144] |
+| 783C | SYM1, status symbols on the left of the screen: b0 SHIFT, b1 DEF, b2 results to the printer, b3 RESERVE, b4 RUN, b5 PRO, b7 SML (b6 kana/"JAPAN" per Gymfan) | [S:SHARP-1350-MLRM p.144] [S:GYMFAN-SHARP-PC1350-PC1360-E] [ROM:pc1350/cpu-1350.rom@153B] |
+| 787C | SYM2, not displayed: angle mode, b0 DEGREE, b1 RADIAN, b2 GRAD, b5 an ERROR message is shown | [S:SHARP-1350-MLRM p.144] |
 | 7080–7087 | answer buffer (computation scratch) | [S:SHARP-1350-MLRM p.141] [S:SHARP-1350-MLRM p.143] |
 | 7090–70A3 | GOSUB stack (10 return addresses) | [S:SHARP-1350-MLRM p.40] [S:GYMFAN-SHARP-PC1350-PC1360-E] |
 | 70A8–70AF | answer memory (last result) | [S:SHARP-1350-MLRM p.141] [S:GYMFAN-SHARP-PC1350-PC1360-E] |
-| 70B0–70B2 | AUTO POWER OFF COUNTER L/M/H | [S:SHARP-1350-MLRM p.146] [S:SHARP-1350-MLRM p.150] |
+| 70B0–70B1 | AUTO POWER OFF COUNTER, FB00 up to 0000 in ticks of 512 ms (the MLRM gives three bytes, 70B0–70B2) | [S:SHARP-1350-MLRM p.146] [S:SHARP-1350-MLRM p.150] [ROM:pc1350/cpu-1350.rom@13B6] |
 | 70B3/70B4 | WAIT COUNTER L/H | [S:SHARP-1350-MLRM p.146] [S:SHARP-1350-MLRM p.149] |
 | 7280–72BF | manual display buffer (from 7280), random-number buffer (7298–729F; RND seed per Gymfan), USING display buffer (from 72A0) | [S:SHARP-1350-MLRM p.141] [S:GYMFAN-SHARP-PC1350-PC1360-E] |
 | 7480–7497 | print buffer (CE-126P) | [S:SHARP-1350-MLRM p.142] [S:GYMFAN-SHARP-PC1350-PC1360-E] |
@@ -127,8 +130,8 @@ so a straight 60-byte run walks line 1 then line 3.
 | 749C/749D | ERROR ADDRESS | [S:SHARP-1350-MLRM p.146] [S:SHARP-1350-MLRM p.150] |
 | 74A0–74BF | function stack | [S:SHARP-1350-MLRM p.142] |
 | 7680–76BF | data stack (operand stack) | [S:SHARP-1350-MLRM p.142] [S:GYMFAN-SHARP-PC1350-PC1360-E] |
-| 7880/7881 | DISPLAY POINTER Y / X (PRINT position, X 0–23, Y 0–3) | [S:SHARP-1350-MLRM p.147] [S:SHARP-1350-MLRM p.149] |
-| 788B/788C | CURSOR POINTER X / Y | [S:SHARP-1350-MLRM p.147] [S:SHARP-1350-MLRM p.149] |
+| 7880/7881 | DISPLAY POINTER Y / X (where the next character is drawn, X 0–23, Y 0–3) | [S:SHARP-1350-MLRM p.147] [S:SHARP-1350-MLRM p.149] |
+| 788B/788C | CURSOR POINTER X / Y (PRINT and CURSOR position) | [S:SHARP-1350-MLRM p.147] [S:SHARP-1350-MLRM p.149] |
 | 788D/788E | BLINK CURSOR L/H (address of the blinking cursor in display RAM) | [S:SHARP-1350-MLRM p.147] |
 | 788F | display control flags (b0 set before single-character output, b2 before line output) | [S:SHARP-1350-MLRM p.160-161] |
 | 78B0 | SIO flags (b7 SIO open) | [S:GYMFAN-SHARP-PC1350-PC1360-E] |
@@ -168,7 +171,8 @@ Number format in the operation registers: [S:SHARP-1350-MLRM p.151]. Generic CPU
 | Port B (5D), F (5E) | IB, FO | serial port and printer lines | [../Shared/15-Pin-Serial.md](../Shared/15-Pin-Serial.md), [../Shared/11-Pin-Port.md](../Shared/11-Pin-Port.md) |
 | Control port (5F) | `OUTC` | b0 display on; cassette XOUT control | [S:SHARP-1350-MLRM p.62] [S:SHARP-1350-MLRM p.124] |
 
-`OUTF` must always write bit 0 of port F as 0 [S:SHARP-1350-MLRM p.72]. There are no other gate-array registers: the
+`OUTF` must always write bit 0 of port F as 0 [S:SHARP-1350-MLRM p.72]: with 1 the module at 8000 replaces the BASIC ROM
+for data reads ([PC-1350-ROM.md](PC-1350-ROM.md#memory-at-8000-behind-the-basic-rom)). There are no other gate-array registers: the
 SC60220 has only the address decoder, the key latch and SIO buffers [S:SM-1350 p.11].
 
 ### Key matrix
@@ -265,10 +269,8 @@ The PC-2500 is a PC-1350 core with a second 32 KB ROM and a plotter; its RAM lay
 
 ## Conflicts and open points
 
-- MLRM, internal: BLINK CHARACTER at 6F35 (system-memory grid) vs 6F36 (address table); BLINK CURSOR H at 788E (grid)
-  vs 788C (table, which also gives 788C as CURSOR POINTER Y); CURRENT TOP L/H at 38/39 (grid) vs 39/38 (table);
-  "EXCLUSIVE TEXT TOP" (grid) vs "EXECUTIVE TEXT TOP" (table) [S:SHARP-1350-MLRM p.145] [S:SHARP-1350-MLRM p.147-150].
-  Test: watch 6F35/6F36 and 788C–788E while a blinking cursor is shown.
+- MLRM, internal: BLINK CHARACTER at 6F35 (system-memory grid) or 6F36 (address table); BLINK CURSOR H at 788E (grid) or 788C (table). The ROM settles both: 6F36 and
+  788D–788E; 6F35 is a stack pointer. "EXCLUSIVE TEXT TOP" (grid) and "EXECUTIVE TEXT TOP" (table) are the same cell [S:SHARP-1350-MLRM p.145] [S:SHARP-1350-MLRM p.147-150].
 - PC-2500 ROM switching: Sharp's CPU pin table (FO1/FO5) vs the research note "bank via write 7100–71FF bit 1"
   [R:report-pc1350]; the ROM uses 7100 as a shadowed output latch and toggles port F bit 0 around reads of
   8000–FFFF [ROM:pc2500/cpu-2500.bin@157C].
