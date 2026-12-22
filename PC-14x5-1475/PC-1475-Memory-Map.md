@@ -121,7 +121,8 @@ Saretz's memory map (decimal in the book) [S:SARETZ-1350-SPB-B p.169], with ROM 
   area 5C00–5FFF is cleared at cold start [ROM:pc1450/bas-1450.rom@991D] [ROM:pc1450/bas-1450.rom@9972]
   [ROM:pc1450/cpu-1450.rom@094D].
 - A start-up path of the CPU ROM clears 7000–70BF [ROM:pc1450/cpu-1450.rom@004B]; the ROM uses 703C, 703D and 707C
-  like the PC-1403's status bytes 303C/303D/307C [ROM:pc1450/cpu-1450.rom@0ACD] (status bit meanings not traced).
+  like the PC-1403's status bytes 303C/303D/307C [ROM:pc1450/cpu-1450.rom@0ACD]. Status bits, start-up, signature of the card:
+  [PC-1450-ROM.md](PC-1450-ROM.md).
 - The research notes give "6000–6FFF RAM" and "LCD 7000–708F" [R:report-pc140x]; the ROM and Saretz put the system
   RAM at 5C30–5FFF and the driver RAM at 7000–70BF (see open questions).
 
