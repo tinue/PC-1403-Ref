@@ -56,7 +56,7 @@ images, with version 5 as the comparison. Addresses are version 2 addresses.
 | CALL of a program that changes X, memory spread over both cards (logical addresses) | BASIC goes on at a wrong address: X is stored again instead of loaded | B0:7B00 [ROM:pc1360/B0-1360.rom@7B00] |
 | a program without END whose last LPRINT ends with `;` | the open line is not printed | B0:60FD [ROM:pc1360/B0-1360.rom@60FD] |
 | PRINT = LPRINT mode, assignment shown, serial probe failed, 11-pin printer ready | ERROR although the printer is ready: the branch is the wrong way round | B0:600F [ROM:pc1360/B0-1360.rom@600F] |
-| numeric INPUT or AREAD with a long entry (over 48 bytes, fewer behind a prompt) | not tokenized, evaluated as typed; keywords in an entry that was not closed with ENTER are read as letters | B1:6E13 [ROM:pc1360/B1-1360.rom@6E13] |
+| numeric INPUT or AREAD with a long entry (over 48 bytes, fewer behind a prompt) | not tokenized, evaluated as typed; keywords in an entry that was not closed with ENTER are read as letters: `10 "A": AREAD X`, `20 PRINT X`, then in RUN mode `SQR4` with 23 times `+0` and DEF A shows 0, with 22 times 2 [EMU] | B1:6E13 [ROM:pc1360/B1-1360.rom@6E13] |
 | `PRINT USING "&…"` in a `,` list with a string cut to the column width | too many blanks. PC-1403H: same | B1:5C3F [ROM:pc1360/B1-1360.rom@5C3F] |
 | PC-1360K, password of 7 characters | also opens with its first 6 characters and any kanji | B2:5083 [ROM:pc1360/B2-1360.rom@5083] |
 
