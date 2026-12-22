@@ -36,6 +36,16 @@ setting memory by hand, **code** = read only. MAME has no printer and no tape he
   [ROM:pc1260/bas-1260.rom@DF14] [ROM:pc1260/bas-1260.rom@DEF5].
 - An old-series tape is converted line by line; lines in a wrong order stay so [ROM:pc1260/bas-1260.rom@D748].
 
+## Two versions of the "new" BASIC ROM
+
+| CRC-32 | Where | Difference |
+|---|---|---|
+| 6C7E017D | PockEmul, MAME; the ROM of this page | |
+| 709E4CE8 | a PC-1261, serial 47049109 [HW:2026-12-22 PC-1261] | only the routine at B:D4AA–D5A0, which chooses the part of the text shown while an INPUT waits |
+
+Both have the same internal ROM. `romsum` (block D4: E4E0 or 1966) tells them apart. Which one is later is not known; neither is the
+"old" ROM of the books.
+
 ## Defects of this ROM
 
 | Trigger | Effect | Address | Seen |
@@ -51,6 +61,7 @@ setting memory by hand, **code** = read only. MAME has no printer and no tape he
 | ↑ while `INPUT "NM=";A$` waits | the prompt text is lost, `?` stays | B:ACB6 [ROM:pc1260/bas-1260.rom@ACB6] | MAME |
 | `10 CURSOR 20:INPUT A$:PRINT A$` | the `_` of the INPUT stays behind the text | B:CF55 [ROM:pc1260/bas-1260.rom@CF55] | MAME |
 | an INPUT that starts in line 2, a reserve key with a keyword at the end of the line, ← | the keyword is not shown, the cursor blinks in line 1 | B:D526 [ROM:pc1260/bas-1260.rom@D526] | MAME |
+| an INPUT that starts in line 2, text that begins with a keyword from a reserve key: `5 WAIT 0`, `10 PRINT "123456789012345678901234567890";`, `20 INPUT A$`, SIN key, A … P | N, O and P are not shown, with Q the text moves on. Not in the ROM 709E4CE8 | B:D4DE [ROM:pc1260/bas-1260.rom@D4DE] | MAME, both ROMs |
 | `W`, HELP | π and `^` stand one column too far right | B:E7A7 [ROM:pc1260/bas-1260.rom@E7A7] | MAME |
 | simulation program with ten names and one more equation: `#Y=A+B+C+D+E+F+G+H:Z=1:Y=2` | ERROR 3, though no new name is used | B:DDD7 [ROM:pc1260/bas-1260.rom@DDD7] | MAME |
 | an error in a simulation: `#A=B:C=A*2:D=1/(C-4)`, B = 2 | ERROR 2 stands under A, not under D | B:DB9F [ROM:pc1260/bas-1260.rom@DB9F] | MAME |
@@ -94,3 +105,4 @@ None has been run. PC-1261; the first ones erase or upset the program in memory.
 | 11 | recorder: two merged programs, the first with `10 "A":GOTO 30` `20 PRINT "ONE"` `25 END` `30 RESTORE "B"` `40 GOTO 20`, the second with `10 "B"` `20 PRINT "TWO"` `25 END`; `RUN "A"` | TWO |
 | 12 | CE-126P: `10 LPRINT CHR$ 251;CHR$ 252;CHR$ 250;CHR$ 253` | π √ frame wave, or `] [ ' ~`: the ROM sends 5D 5B 27 7E [ROM:pc1260/bas-1260.rom@A2F1] |
 | 13 | CE-126P: `10 LPRINT "X",USING "&&&&&&&&&&&&";"ABCDEFGHIJKLM"` | one line, then three empty ones |
+| 14 | reserve key A = `SIN`; PRO: `5 WAIT 0`, `10 PRINT "123456789012345678901234567890";`, `20 INPUT A$`; RUN: `RUN`, SHIFT A, A … N | line 2: ROM 709E4CE8 `567890ABCDEFGHIJKLMN`, ROM 6C7E017D `567890SIN ABCDEFGHIJKLM` and the N missing |
