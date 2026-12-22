@@ -1,27 +1,27 @@
-# New-series single-byte BASIC tokens: PC-1260/1261/1262, PC-1350, PC-2500, PC-1401/1402, PC-1403/1403H, PC-1425, PC-1450 (PC-1421: own file).
+# New-series single-byte BASIC tokens: PC-1260/1261/1262, PC-1350, PC-2500, PC-1401/1402, PC-1403/1403H, PC-1425, PC-1450, PC-1460 (PC-1421: own file).
 # Apart from B9 a code means the same keyword on every model that has it; "notes" lists the ROMs whose keyword table contains it.
-# source: keyword tables in [ROM:pc1260/bas-1260.rom@A43B-A6AB], [ROM:pc1350/bas-1350.rom@A638-A916], [ROM:pc2500/r1-2500.bin@AA91-AD77], [ROM:pc1401/bas-1401.rom@AA91-AD40], [ROM:pc1403/extrom08.bin@446E-4757], [ROM:pc1425/b0-1425.bin@445E-4710], [ROM:pc1450/bas-1450.rom@8658-895F];
+# source: keyword tables in [ROM:pc1260/bas-1260.rom@A43B-A6AB], [ROM:pc1350/bas-1350.rom@A638-A916], [ROM:pc2500/r1-2500.bin@AA91-AD77], [ROM:pc1401/bas-1401.rom@AA91-AD40], [ROM:pc1403/extrom08.bin@446E-4757], [ROM:pc1425/b0-1425.bin@445E-4710], [ROM:pc1450/bas-1450.rom@8658-895F], [ROM:pc1460/extrom00.bin@44AE-47C3];
 # cross-checked against [S:SHARP-1350-MLRM p.138] (PC-1350 internal representation of BASIC) and [S:SHARP-1260-TAPE p.12] (INPUT DF, PRINT DE, END D8).
 # ROM table entry layout: [flags<<4 | name length] [ASCII name] [token] [handler address hi lo].
-# PC-1403/1425 (per PocketTools also PC-1440/1445/1460) add EF-prefixed two-byte tokens: see tokens-new-ef.csv.
+# PC-1403/1425/1460 (per PocketTools also PC-1440/1445) add EF-prefixed two-byte tokens: see tokens-new-ef.csv.
 token_hex,keyword,notes
-80,MDF,in the ROM of PC-1403
-81,REC,in the ROM of PC-1401/1403/1450
-82,POL,in the ROM of PC-1401/1403/1450
-83,ROT,in the ROM of PC-1401/1403/1425/1450
-84,DECI,in the ROM of PC-1401/1403/1450
-85,HEX,in the ROM of PC-1401/1403/1450
-86,TEN,in the ROM of PC-1401/1403/1425/1450
-87,RCP,in the ROM of PC-1401/1403/1425/1450
-88,SQU,in the ROM of PC-1401/1403/1425/1450
-89,CUR,in the ROM of PC-1401/1403/1425/1450
-8A,HSN,in the ROM of PC-1401/1403/1450
-8B,HCS,in the ROM of PC-1401/1403/1450
-8C,HTN,in the ROM of PC-1401/1403/1450
-8D,AHS,in the ROM of PC-1401/1403/1450
-8E,AHC,in the ROM of PC-1401/1403/1450
-8F,AHT,in the ROM of PC-1401/1403/1450
-90,FACT,in the ROM of PC-1401/1403/1425/1450
+80,MDF,in the ROM of PC-1403/1460
+81,REC,in the ROM of PC-1401/1403/1450/1460
+82,POL,in the ROM of PC-1401/1403/1450/1460
+83,ROT,in the ROM of PC-1401/1403/1425/1450/1460
+84,DECI,in the ROM of PC-1401/1403/1450/1460
+85,HEX,in the ROM of PC-1401/1403/1450/1460
+86,TEN,in the ROM of PC-1401/1403/1425/1450/1460
+87,RCP,in the ROM of PC-1401/1403/1425/1450/1460
+88,SQU,in the ROM of PC-1401/1403/1425/1450/1460
+89,CUR,in the ROM of PC-1401/1403/1425/1450/1460
+8A,HSN,in the ROM of PC-1401/1403/1450/1460
+8B,HCS,in the ROM of PC-1401/1403/1450/1460
+8C,HTN,in the ROM of PC-1401/1403/1450/1460
+8D,AHS,in the ROM of PC-1401/1403/1450/1460
+8E,AHC,in the ROM of PC-1401/1403/1450/1460
+8F,AHT,in the ROM of PC-1401/1403/1450/1460
+90,FACT,in the ROM of PC-1401/1403/1425/1450/1460
 91,LN,in every new-series ROM checked
 92,LOG,in every new-series ROM checked
 93,EXP,in every new-series ROM checked
@@ -32,8 +32,8 @@ token_hex,keyword,notes
 98,INT,in every new-series ROM checked
 99,ABS,in every new-series ROM checked
 9A,SGN,in every new-series ROM checked
-9B,DEG,in the ROM of PC-1260/1350/2500/1401/1403/1450
-9C,DMS,in the ROM of PC-1260/1350/2500/1401/1403/1450
+9B,DEG,in the ROM of PC-1260/1350/2500/1401/1403/1450/1460
+9C,DMS,in the ROM of PC-1260/1350/2500/1401/1403/1450/1460
 9D,ASN,in every new-series ROM checked
 9E,ACS,in every new-series ROM checked
 9F,ATN,in every new-series ROM checked
@@ -61,14 +61,14 @@ B4,LIST,in every new-series ROM checked
 B5,LLIST,in every new-series ROM checked
 B6,CSAVE,in every new-series ROM checked
 B7,CLOAD,in every new-series ROM checked
-B8,MERGE,in the ROM of PC-1260/1350/2500/1403/1425/1450
+B8,MERGE,in the ROM of PC-1260/1350/2500/1403/1425/1450/1460
 B9,EQU# / TEST,PC-1260: EQU#; PC-2500: TEST; the code is reused with a different meaning
 BA,MEM#,in the ROM of PC-1260
-BB,OPEN,in the ROM of PC-1350/2500/1403/1425/1450
-BC,CLOSE,in the ROM of PC-1350/2500/1403/1425/1450
-BD,SAVE,in the ROM of PC-1350/2500/1403/1425/1450
-BE,LOAD,in the ROM of PC-1350/2500/1403/1425/1450
-BF,CONSOLE,in the ROM of PC-1350/2500/1425/1450
+BB,OPEN,in the ROM of PC-1350/2500/1403/1425/1450/1460
+BC,CLOSE,in the ROM of PC-1350/2500/1403/1425/1450/1460
+BD,SAVE,in the ROM of PC-1350/2500/1403/1425/1450/1460
+BE,LOAD,in the ROM of PC-1350/2500/1403/1425/1450/1460
+BF,CONSOLE,in the ROM of PC-1350/2500/1425/1450/1460
 C0,RANDOM,in every new-series ROM checked
 C1,DEGREE,in every new-series ROM checked
 C2,RADIAN,in every new-series ROM checked
@@ -106,13 +106,13 @@ E1,AREAD,in every new-series ROM checked
 E2,LPRINT,in every new-series ROM checked
 E3,RETURN,in every new-series ROM checked
 E4,RESTORE,in every new-series ROM checked
-E5,CHAIN,in the ROM of PC-1260/1350/2500/1403/1425/1450
+E5,CHAIN,in the ROM of PC-1260/1350/2500/1403/1425/1450/1460
 E6,GCURSOR,in the ROM of PC-1350/2500
 E7,GPRINT,in the ROM of PC-1350/2500
 E8,LINE,in the ROM of PC-1350/2500
 E9,POINT,in the ROM of PC-1350/2500
 EA,PSET,in the ROM of PC-1350/2500
 EB,PRESET,in the ROM of PC-1350/2500
-EC,BASIC,in the ROM of PC-1350/2500/1425/1450
-ED,TEXT,in the ROM of PC-1350/2500/1425/1450
-EE,OPEN$,in the ROM of PC-1350/2500/1425/1450
+EC,BASIC,in the ROM of PC-1350/2500/1425/1450/1460
+ED,TEXT,in the ROM of PC-1350/2500/1425/1450/1460
+EE,OPEN$,in the ROM of PC-1350/2500/1425/1450/1460

@@ -84,4 +84,5 @@ table. Banks 01 and 03 end in 55 01 at 7FFE–7FFF (the PC-1403's 09 and 0B: 55 
 
 The four banks differ from one another and from erased ROM (16 KB of FF: 690B37D3). None of the five values matches
 any image in `roms/` (whole files and every 8 KB and 16 KB slice): the PC-1460 shares neither its CPU ROM nor a bank
-with the PC-1403 or the PC-1425 dump. The bank-by-bank pairing in the table is by position only.
+with the PC-1403 or the PC-1425 dump. The code of paired banks is nearly the same all the same
+([../PC-14x5-1475/PC-1460-ROM.md](../PC-14x5-1475/PC-1460-ROM.md)).

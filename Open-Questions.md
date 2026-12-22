@@ -71,11 +71,6 @@ Compiled note: pin 10 = IO1, pin 11 = IO2, but its POKE example drives pin 11 wi
 Lehmayr: 3800 b0 drives 15-pin pin 4 (RS) and 11-pin pin 4 [S:LEHMAYR-PC-1360-E-INTERFACES]. Sharp's map: PO5 (BUSY) = b0, PO8 (RS) = b3 [S:SM-1475 p.2] [S:SM-1360 p.6]; the ROM uses it that way [ROM:pc1360/cpu-1360.rom@153D].
 *Test:* HW: POKE &3800 with 1, then 8; measure both connectors.
 
-### PC-1403/1460 11-pin ACK input address (PC-1403 settled: 3C00 b7 [ROM:pc1403/introm.bin@0A68])
-The PC-1460 service-manual scan reproduced by Schulze shows ACK on gate-array input IN1 and IB b4–b7 as read-back inputs [S:SCHULZE-1403-SPB p.279]; Kainka writes "iP8 + Schalt." for pin 9 [S:KAINKA-HW p.88]. The IN1 address and the PC-1460 SIO line bits (PAK/PRQ) are illegible or missing.
-For the PC-1403 the ROM reads ACK as 3C00 b7 and the pins back on IB b4–b7 [ROM:pc1403/extrom09.bin@4A82] [ROM:pc1403/extrom0a.bin@6707]; only the PC-1460 remains.
-*Test:* DOC: a better PC-1460 service-manual scan; ROM: a PC-1460 dump.
-
 ### CE-126P old-scheme timing values
 The select chart marks 1.6 ms, 22 ms, 1.5 ms and ~30 ms, the data chart 500 µs and 480 µs; the edges they refer to are unclear in the scan [S:CE-126P-SERVICE-MANUAL-PARTIAL-12P p.2].
 *Test:* ROM: PC-1250 printer routine WAIT counts; HW with a logic analyser.
@@ -137,8 +132,8 @@ Settled for the flags: bit 4 of the high nibble marks the first entry of a lette
 bits 5 and 6 are read by the statement dispatch as the program/direct permission of the entry before
 [ROM:pc1403/extrom08.bin@66CB] [ROM:pc1403/extrom08.bin@66D3] [ROM:pc1403/extrom08.bin@67BE]; FF57 bit 6 is set
 only by the unreachable PC-1425 re-tokenizer [ROM:pc1403/extrom08.bin@699C]. Still open: Schulze gives each entry a
-bank-code byte [S:SCHULZE-1403-SPB p.187]; the bank-08 tables have none [ROM:pc1403/extrom08.bin@446E].
-*Test:* DOC: which model's tables Schulze's description fits (compare the PC-1425 and PC-1460 keyword tables).
+bank-code byte [S:SCHULZE-1403-SPB p.187]; the bank-08 tables have none [ROM:pc1403/extrom08.bin@446E], nor do the PC-1460's [ROM:pc1460/extrom00.bin@44AE].
+*Test:* DOC: which model's tables Schulze's description fits (compare the PC-1425 keyword table).
 
 ### PC-1403 GOTO/RETURN followed by ':'
 The ROM requires the CR right after the target of `GOTO`, `ON … GOTO` and after `RETURN` in a running program, else
@@ -195,9 +190,10 @@ The PC-1360 ROM writes 72, 73 (password) and 76 [ROM:pc1360/B4-1360.rom@689F], a
 PocketTools: 1/5 stop bits for ID and name, 1/4 for data-file bodies, 1/1 for PC-1401 v1 program bodies [S:POCKETTOOLS-EN p.46]; Sharp only gives about 2 ms / 4 ms [S:SHARP-1260-TAPE p.15].
 *Test:* HW: measure; EMU: count `OUTC` ticks in the PC-1350 header writer.
 
-### PC-1440/1445/1460 EF tokens
-PocketTools lists `EF 5A` CSI, `EF 90` INP, `EF C1` OUT, `EF CC` CIRCLE, `EF CD` PAINT; none is in the PC-1403 or PC-1425 ROM tables.
-*Test:* DOC/ROM: a PC-1460 manual or dump.
+### PC-1440/1445 EF tokens
+PocketTools lists `EF 5A` CSI, `EF 90` INP, `EF C1` OUT for the EF table; none is in the PC-1403, PC-1425 or PC-1460 ROM tables
+(`EF CC` CIRCLE and `EF CD` PAINT are the PC-1460's [ROM:pc1460/extrom00.bin@48BF]).
+*Test:* DOC/ROM: a PC-1440 or PC-1445 manual or dump.
 
 ### Token B9: PC-2500 TEST vs PC-1260 EQU#
 Same code, different keywords [ROM:pc2500/r1-2500.bin@AA91] [ROM:pc1260/bas-1260.rom@A43B]. Does a PC-1260 program using EQU# load on a PC-2500/PC-1350?

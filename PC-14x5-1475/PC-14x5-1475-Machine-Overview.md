@@ -1,7 +1,7 @@
 # PC-1425 / PC-1450 / PC-1460 / PC-1475 / PC-1280 family: machine overview
 
 Summary: Model differences, chips and banking of the PC-1425, 1450, 1460, 1475 and 1280.
-Scope: PC-1425, PC-1450 (= EL-5520), PC-1460, PC-1475, PC-1280, PC-1285. Memory maps: [PC-1475-Memory-Map.md](PC-1475-Memory-Map.md) (with PC-1450 and PC-1425 tables). The PC-1403, whose design the PC-1425/1460 share, is in [../PC-140x/](../PC-140x/); the PC-1360, whose gate-array design the PC-1475/1280 share, is in [../PC-1350-1360/](../PC-1350-1360/).
+Scope: PC-1425, PC-1450 (= EL-5520), PC-1460, PC-1475, PC-1280, PC-1285. Memory maps: [PC-1475-Memory-Map.md](PC-1475-Memory-Map.md) (with PC-1450 and PC-1425 tables). The PC-1460's ROM: [PC-1460-ROM.md](PC-1460-ROM.md). The PC-1403, whose design the PC-1425/1460 share, is in [../PC-140x/](../PC-140x/); the PC-1360, whose gate-array design the PC-1475/1280 share, is in [../PC-1350-1360/](../PC-1350-1360/).
 Sources: SM-1475, SM-1285, SCHULZE-1403-SPB, SARETZ-1350-SPB-B, PC-1460-OPERATION-MANUAL-EN, CE-2H64M-MANUAL, ROM:pc1425, ROM:pc1450, ROM:pc1475, report-pc140x, HW:2026-12-05 PC-1460
 Status: cited. PC-1475/1280/1285 hardware from Sharp service manuals; PC-1425/1450 hardware from Saretz and the ROM dumps only (no service manual in the catalog); PC-1425 CPU ROM may be a PC-1403 stand-in.
 
@@ -55,7 +55,7 @@ Same block structure; gate array LZ92K41 (AS1–AS3 = ROM A14–A16 and RAM A11�
 No service manual for the PC-1425 or PC-1450 is in the catalog; Saretz's appendix lists circuit diagrams
 of both [S:SARETZ-1350-SPB-A p.7]. The PC-1460 service-manual pages reprinted by Schulze show an SC61860A29 and an LZ92K32
 gate array with EXT1–EXT4 outputs, like the PC-1403 [S:SCHULZE-1403-SPB p.279]. Its CPU ROM and all four banks differ
-from the PC-1403's (checksums: [../Family/ROM-Identification.md](../Family/ROM-Identification.md#pc-1460-checksums-and-dump))
+from the PC-1403's, but the code is mostly the same (what differs, bugs: [PC-1460-ROM.md](PC-1460-ROM.md); checksums: [../Family/ROM-Identification.md](../Family/ROM-Identification.md#pc-1460-checksums-and-dump))
 [HW:2026-12-05 PC-1460]. Its BASIC has `CSAVE M`, which its operation manual does not list (the PC-1403's does not
 either) [HW:2026-12-05 PC-1460].
 The PC-1425 uses the SC6976T system ROM [S:SARETZ-1350-SPB-B p.172].

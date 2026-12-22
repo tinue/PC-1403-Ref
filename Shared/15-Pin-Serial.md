@@ -107,7 +107,11 @@ Bit-banged by the CPU: receive [ROM:pc1403/extrom0a.bin@4919] (a second copy for
 [ROM:pc1403/extrom09.bin@5B7C]), send [ROM:pc1403/extrom0a.bin@4A19], line handling in the internal ROM
 [ROM:pc1403/introm.bin@13FB] [ROM:pc1403/introm.bin@1410] [ROM:pc1403/introm.bin@1424] [ROM:pc1403/introm.bin@1436].
 
-### What reaches it
+On the PC-1460 the same code is at the same place or a few bytes away and all of it is reached: `OPEN`, `CLOSE`, `LOAD`, `SAVE` without a
+file name, `INPUT #1`, `PRINT #1`, `CONSOLE`, `OPEN$` [ROM:pc1460/extrom02.bin@4CD4] [ROM:pc1460/extrom02.bin@5132]; its bugs are in
+[../PC-14x5-1475/PC-1460-ROM.md](../PC-14x5-1475/PC-1460-ROM.md#defects). The framing and settings below apply to both.
+
+### What reaches it on the PC-1403
 
 | Path | State on the PC-1403 | Source |
 |---|---|---|

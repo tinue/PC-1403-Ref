@@ -280,8 +280,8 @@ LPRINT in a direct command and LFILES call the init first.
 
 Which hosts use protocol 2 with the CE-126P: PC-1401/EL-5500 per Sharp [S:SM-CE126P p.2]; the CE-129P lists EL-5500,
 PC-1401/1402, PC-1421, PC-1430 [S:SM-CE129P p.1]; the PC-1403 ROM above. For the PC-1350 an emulator that runs the
-real ROM sees command bytes sent while 5F b4 (XOUT) is set [S:GH-SC61BOX] (`sc61box/machine.py`). For the
-PC-1360/1475 and PC-1460 it is still an inference (unverified).
+real ROM sees command bytes sent while 5F b4 (XOUT) is set [S:GH-SC61BOX] (`sc61box/machine.py`). The PC-1460
+uses the PC-1403's code [ROM:pc1460/extrom01.bin@4A13]. For the PC-1360/1475 it is still an inference (unverified).
 
 ## Protocol 3: CE-140F nibble transfer
 

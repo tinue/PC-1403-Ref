@@ -3,7 +3,7 @@
 Summary: How a tokenised BASIC program is stored in RAM and on tape, and the token tables.
 Scope: how a tokenised BASIC program is stored in RAM and in a CSAVE file on the old series (PC-1245, PC-1250/1251/1255, PC-1252/1253), new series (PC-1260/1261/1262, PC-1350, PC-2500, PC-1401/1402, PC-1421, PC-1403/1403H, PC-1425, PC-1450, PC-1460) and extended series (PC-1360, PC-1475, PC-1280). Tape framing, IDs and checksums: [Tape-Format.md](Tape-Format.md). Token tables: [data/](data/).
 Sources: SHARP-1250A-TAPE, SHARP-1260-TAPE, SHARP-1350-MLRM, ANWENDUNGSHANDBUCH-SHARP-PC1245-1251-1260-1261-I, BERWANGER-1360-SH, PC14XX-INTERNALS, POCKETTOOLS-EN, ROM:pc1250/bas-1250.rom, ROM:pc1350/bas-1350.rom, ROM:pc1403/extrom08.bin, ROM:pc1360/B0-1360.rom, report-cpu
-Status: ROM-verified for the token tables of the models with a dump in `roms/`; line formats cited; the PC-1360 tokenizer also emulator-verified. PC-1280 and PC-1440/1445/1460 rest on PocketTools only.
+Status: ROM-verified for the token tables of the models with a dump in `roms/`; line formats cited; the PC-1360 tokenizer also emulator-verified. PC-1280 and PC-1440/1445 rest on PocketTools only.
 
 "PocketTools" means the C sources of PocketTools 2.1 (`bas2img.c`, `wav2bin.c`), a secondary source.
 
@@ -112,9 +112,9 @@ PocketTools adds F1–F4 年 月 日 円 for Japanese models and notes that the 
 
 | File | Models | Notes |
 |---|---|---|
-| [data/tokens-new.csv](data/tokens-new.csv) | PC-1260/61/62, 1350, 2500, 1401/02, 1403/03H, 1425, 1450 | one code space; each model implements a subset. Only B9 clashes: EQU# on the PC-1260, TEST on the PC-2500 |
+| [data/tokens-new.csv](data/tokens-new.csv) | PC-1260/61/62, 1350, 2500, 1401/02, 1403/03H, 1425, 1450, 1460 | one code space; each model implements a subset. Only B9 clashes: EQU# on the PC-1260, TEST on the PC-2500 |
 | [data/tokens-pc1421.csv](data/tokens-pc1421.csv) | PC-1421 (EL-5510) | shares 81–B7 and C0–E4 with the PC-1401; financial keywords at B8–BF, CE–CF, E5–F9. MDF is BB here but 80 on the PC-1403 |
-| [data/tokens-new-ef.csv](data/tokens-new-ef.csv) | PC-1403/03H, PC-1425 (PocketTools: also 1416G/17G, 1440, 1445, 1460) | second byte of the two-byte `EF xx` tokens |
+| [data/tokens-new-ef.csv](data/tokens-new-ef.csv) | PC-1403/03H, PC-1425, PC-1460 (PocketTools: also 1416G/17G, 1440, 1445) | second byte of the two-byte `EF xx` tokens |
 
 The ROM keyword tables used are listed in each CSV header, e.g. [ROM:pc1350/bas-1350.rom@A638] and
 [ROM:pc1403/extrom08.bin@446E]. The PC-1350 table agrees with Sharp's printed code chart [S:SHARP-1350-MLRM p.138].
@@ -186,7 +186,7 @@ decimal and spells FB/FC as ` PI `/` SQR `, inside strings too [EMU:Calc-U-1403 
   Typed into its ROM: `SI.` and `SIN.` store F7 (SINTE), `INT.` F4 (INTE), `MER.` `M` E5 (ERASE), `P.` DE (PRINT);
   every other prefix of a PC-1401 keyword stores what the PC-1401 stores (`abbrev.bas` of sde's PC-1401 fixtures)
   [EMU:c1421-headless].
-- PocketTools lists CSI, INP, OUT, CIRCLE, PAINT in the EF table; they are not in the PC-1403 or PC-1425 ROM tables
-  (presumably PC-1440/1445/1460, no dump checked).
+- PocketTools lists CSI, INP, OUT, CIRCLE, PAINT in the EF table. CIRCLE and PAINT are the PC-1460's
+  [ROM:pc1460/extrom00.bin@48BF]; CSI, INP and OUT are in no ROM checked (presumably PC-1440/1445, no dump).
 - PocketTools puts MDF at 80 for "PC-1401 version 1"; the PC-1401 dump in `roms/` (the later ROM) has no 80 token,
   the PC-1403 has it [ROM:pc1401/bas-1401.rom@AA91] [ROM:pc1403/extrom08.bin@446E].

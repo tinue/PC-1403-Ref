@@ -8,7 +8,8 @@ Status: ROM-verified; column *Seen* says what was also observed
 The bugs were found by reading the code. *Seen*: **HW** = on a real machine, **EMU** = in Calc-U-1403 (December 2026), which
 runs the original ROM, **code** = read only. `?` = probable. The tests still to be run on real machines are in
 [PC-140x-ROM-Hardware-Tests.md](PC-140x-ROM-Hardware-Tests.md). Addresses of the PC-1403 are `bank:address`, IN = internal ROM;
-the others are in the BASIC ROM at 8000–FFFF.
+the others are in the BASIC ROM at 8000–FFFF. The PC-1460 has most of the PC-1403's and some of its own:
+[../PC-14x5-1475/PC-1460-ROM.md](../PC-14x5-1475/PC-1460-ROM.md#defects).
 
 ## Calculation and functions
 
@@ -23,8 +24,8 @@ the others are in the BASIC ROM at 8000–FFFF.
 | PC-1401 | DEGREE, `POL(1,1E-6)` or 1E-5 | angle Z = 0 instead of 5.7E-05 | 96F7 [ROM:pc1401/bas-1401.rom@96F7] | EMU; the PC-1403 is right |
 | PC-1421 | the same | 1E-6: Z = 0; 1E-5: 5.124690313E-04 instead of 5.729577951E-04 | ACBB [ROM:pc1421/bas-1421.rom@ACBB] | EMU |
 | PC-1401 | CAL mode: 2 y^x 3 +/- =, then 8 SHIFT cube root | E; C-CE before the 8 avoids it. Not on the PC-1421, whose CAL mode has no cube root | 97ED [ROM:pc1401/bas-1401.rom@97ED] | EMU; the PC-1403 gives 2 |
-| PC-1403 | number with two points or repeated E: `1.2.3`, `1E-100` | read as 1.23 and 1; further E's and a second `-` in the exponent are skipped | IN:0C49 [ROM:pc1403/introm.bin@0C49] | code |
-| PC-1403 | one subscript in HEX form: `B(HEX 10)` | the letter of the array is lost | 08:5EB4 [ROM:pc1403/extrom08.bin@5EB4] | code |
+| PC-1403 | number with two points or repeated E: `1.2.3`, `1E-100` | read as 1.23 and 1; further E's and a second `-` in the exponent are skipped | IN:0C49 [ROM:pc1403/introm.bin@0C49] | EMU (PC-1403H) |
+| PC-1403 | one subscript in HEX form: `B(HEX 10)` | the letter of the array is lost: ERROR 1 or 3 | 08:5EB4 [ROM:pc1403/extrom08.bin@5EB4] | EMU (PC-1403H) |
 | PC-1403 | multiplication M:N × BA with a product of 8000 or more | false overflow; the array code never gets there, the matrix code copies the fault harmlessly | IN:17D8 [ROM:pc1403/introm.bin@17D8] | code |
 | PC-1421 | `USING "####"`, then `MDF 1.6*10`; `USING "###.##"`, then `MDF 1E-11` | 16, with mask `"####."` 20; ERROR 2 | A4D1 [ROM:pc1421/bas-1421.rom@A4D1] | EMU |
 
@@ -42,8 +43,8 @@ the others are in the BASIC ROM at 8000–FFFF.
 | PC-1401, PC-1421 | a result shown, 79 characters typed, then ↑ (last answer) | the answer lands inside the typed text and overwrites the CR at 47FF | B4E2 [ROM:pc1401/bas-1401.rom@B4E2] | EMU (1401) |
 | PC-1403 | DELETE when the bytes after the range (FF mark included) are a multiple of 256 | 256 bytes too many are moved, the program end FF03 is 256 too high | 08:78C0 [ROM:pc1403/extrom08.bin@78C0] | EMU (PC-1403H) |
 | PC-1403 | RENUM with a target that has leading zeros (`GOTO 020`) | wrong line length; the program is damaged | 08:7D6D [ROM:pc1403/extrom08.bin@7D6D] | code |
-| PC-1403 | RENUM of a program with `THEN LOAD` | ERROR 9 | 08:7CF5 [ROM:pc1403/extrom08.bin@7CF5] | code |
-| PC-1403 | `GOTO 0+20`, `GOTO 70000-60000` | ERROR 4: the literal is rejected before the operator after it is seen | 08:735B [ROM:pc1403/extrom08.bin@735B] | code |
+| PC-1403 | RENUM of a program with `THEN LOAD` | ERROR 9 | 08:7CF5 [ROM:pc1403/extrom08.bin@7CF5] | EMU (PC-1403H) |
+| PC-1403 | `GOTO 0+20`, `GOTO 70000-60000` | ERROR 4: the literal is rejected before the operator after it is seen | 08:735B [ROM:pc1403/extrom08.bin@735B] | EMU (PC-1403H, `0+20`) |
 | PC-1403 | PRINT of a string that crosses a 256-byte page | shown cut off: the text expander stops at any page crossing | 08:6B0B, 09:52B2 [ROM:pc1403/extrom08.bin@6B0B] [ROM:pc1403/extrom09.bin@52B2] | code |
 | PC-1421 | `AB$="X"`, `DIM AB$(2)`, `ERASE AB$` | the simple variable is emptied, the array stays. Number arrays are right | A3AB [ROM:pc1421/bas-1421.rom@A3AB] | EMU |
 | PC-1421 | `ERASE` of an array created before the extension A(27)… | the pointer 46BE keeps its old value; `A(*)` on tape then uses a wrong address (that part: code) | A133 [ROM:pc1421/bas-1421.rom@A133] | EMU |

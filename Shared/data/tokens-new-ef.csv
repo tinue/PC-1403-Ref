@@ -1,14 +1,14 @@
-# Two-byte BASIC tokens EF xx of the PC-1403/1403H and PC-1425 (PocketTools also assigns this table to PC-1416G/1417G/1440/1445/1460).
+# Two-byte BASIC tokens EF xx of the PC-1403/1403H, PC-1425 and PC-1460 (PocketTools also assigns this table to PC-1416G/1417G/1440/1445).
 # token_hex gives both bytes as stored in the program: prefix EF, then the code from the ROM table.
-# source: secondary keyword tables in [ROM:pc1403/extrom08.bin@485A-48DE] and [ROM:pc1425/b0-1425.bin@4813-4954];
+# source: secondary keyword tables in [ROM:pc1403/extrom08.bin@485A-48DE] , [ROM:pc1425/b0-1425.bin@4813-4954] and [ROM:pc1460/extrom00.bin@48BF-49C3];
 # EF prefix: [S:PC14XX-INTERNALS] and PocketTools wav2bin.c table CodeNew2 / bas2img.c BAS_NEW_CODE.
 # ROM table entry layout as in tokens-new.csv; the table holds only the second byte.
 token_hex,keyword,notes
-EF 5A,CSI,PocketTools wav2bin.c CodeNew2 only; not in the PC-1403 or PC-1425 ROM table (unverified; PC-1440/1445/1460 per PocketTools)
-EF 80,EOF,in the ROM of PC-1403/1425
-EF 81,DSKF,in the ROM of PC-1403/1425
-EF 82,LOF,in the ROM of PC-1403/1425
-EF 83,LOC,in the ROM of PC-1403/1425
+EF 5A,CSI,PocketTools wav2bin.c CodeNew2 only; not in the PC-1403, PC-1425 or PC-1460 ROM table (unverified; PC-1440/1445 per PocketTools)
+EF 80,EOF,in the ROM of PC-1403/1425/1460
+EF 81,DSKF,in the ROM of PC-1403/1425/1460
+EF 82,LOF,in the ROM of PC-1403/1425/1460
+EF 83,LOC,in the ROM of PC-1403/1425/1460
 EF 86,NCR,in the ROM of PC-1425
 EF 87,NPR,in the ROM of PC-1425
 EF 88,PND,in the ROM of PC-1425
@@ -17,36 +17,36 @@ EF 8A,PXD,in the ROM of PC-1425
 EF 8B,PFD,in the ROM of PC-1425
 EF 8C,BDS,in the ROM of PC-1425
 EF 8D,PDS,in the ROM of PC-1425
-EF 90,INP,PocketTools wav2bin.c CodeNew2 only; not in the PC-1403 or PC-1425 ROM table (unverified; PC-1440/1445/1460 per PocketTools)
+EF 90,INP,PocketTools wav2bin.c CodeNew2 only; not in the PC-1403, PC-1425 or PC-1460 ROM table (unverified; PC-1440/1445 per PocketTools)
 EF 98,NDS,in the ROM of PC-1425
 EF 99,TDS,in the ROM of PC-1425
 EF 9A,XDS,in the ROM of PC-1425
 EF 9B,FDS,in the ROM of PC-1425
-EF A1,XOR,in the ROM of PC-1403
-EF A8,RENUM,in the ROM of PC-1403/1425
-EF A9,DELETE,in the ROM of PC-1403/1425
-EF B0,FILES,in the ROM of PC-1403/1425
-EF B1,LFILES,in the ROM of PC-1403/1425
-EF B2,INIT,in the ROM of PC-1403/1425
-EF B3,KILL,in the ROM of PC-1403/1425
-EF B4,NAME,in the ROM of PC-1403/1425
-EF B5,SET,in the ROM of PC-1403/1425
-EF B6,COPY,in the ROM of PC-1403/1425
-EF B7,CONVERT,in the ROM of PC-1425
+EF A1,XOR,in the ROM of PC-1403/1460
+EF A8,RENUM,in the ROM of PC-1403/1425/1460
+EF A9,DELETE,in the ROM of PC-1403/1425/1460
+EF B0,FILES,in the ROM of PC-1403/1425/1460
+EF B1,LFILES,in the ROM of PC-1403/1425/1460
+EF B2,INIT,in the ROM of PC-1403/1425/1460
+EF B3,KILL,in the ROM of PC-1403/1425/1460
+EF B4,NAME,in the ROM of PC-1403/1425/1460
+EF B5,SET,in the ROM of PC-1403/1425/1460
+EF B6,COPY,in the ROM of PC-1403/1425/1460
+EF B7,CONVERT,in the ROM of PC-1425/1460
 EF C0,ERASE,in the ROM of PC-1425
-EF C1,OUT,PocketTools wav2bin.c CodeNew2 only; not in the PC-1403 or PC-1425 ROM table (unverified; PC-1440/1445/1460 per PocketTools)
-EF C2,LLINE,in the ROM of PC-1425
-EF C3,RLINE,in the ROM of PC-1425
-EF C4,GLCURSOR,in the ROM of PC-1425
-EF C5,LTEXT,in the ROM of PC-1425
-EF C6,GRAPH,in the ROM of PC-1425
-EF C7,LF,in the ROM of PC-1425
-EF C8,CSIZE,in the ROM of PC-1425
-EF C9,COLOR,in the ROM of PC-1425
-EF CA,SORGN,in the ROM of PC-1425
-EF CB,CROTATE,in the ROM of PC-1425
-EF CC,CIRCLE,PocketTools wav2bin.c CodeNew2 only; not in the PC-1403 or PC-1425 ROM table (unverified; PC-1440/1445/1460 per PocketTools)
-EF CD,PAINT,PocketTools wav2bin.c CodeNew2 only; not in the PC-1403 or PC-1425 ROM table (unverified; PC-1440/1445/1460 per PocketTools)
-EF E0,OUTPUT,in the ROM of PC-1403/1425
-EF E1,APPEND,in the ROM of PC-1403/1425
-EF E2,AS,in the ROM of PC-1403/1425
+EF C1,OUT,PocketTools wav2bin.c CodeNew2 only; not in the PC-1403, PC-1425 or PC-1460 ROM table (unverified; PC-1440/1445 per PocketTools)
+EF C2,LLINE,in the ROM of PC-1425/1460
+EF C3,RLINE,in the ROM of PC-1425/1460
+EF C4,GLCURSOR,in the ROM of PC-1425/1460
+EF C5,LTEXT,in the ROM of PC-1425/1460
+EF C6,GRAPH,in the ROM of PC-1425/1460
+EF C7,LF,in the ROM of PC-1425/1460
+EF C8,CSIZE,in the ROM of PC-1425/1460
+EF C9,COLOR,in the ROM of PC-1425/1460
+EF CA,SORGN,in the ROM of PC-1425/1460
+EF CB,CROTATE,in the ROM of PC-1425/1460
+EF CC,CIRCLE,in the ROM of PC-1460
+EF CD,PAINT,in the ROM of PC-1460
+EF E0,OUTPUT,in the ROM of PC-1403/1425/1460
+EF E1,APPEND,in the ROM of PC-1403/1425/1460
+EF E2,AS,in the ROM of PC-1403/1425/1460

@@ -85,11 +85,12 @@ the source rank. Read it once before you add facts or settle a conflict.
 | Task / topic | Read (under `$REF/PC-14x5-1475/`) |
 |---|---|
 | Model differences, chips, banking per model | `PC-14x5-1475-Machine-Overview.md` |
+| PC-1460 ROM: contents, differences from the PC-1403, bugs, extra keywords | `PC-1460-ROM.md` |
 | PC-1475 memory map (and PC-1450, PC-1425 notes) | `PC-1475-Memory-Map.md` |
 
 ## ROM disassembly toolchain
 
-Byte-identical disassemblies of every dumped ROM (15 machines, `$ROMDEV/disasm/rom/<model>/`) live in `$ROMDEV/disasm/`;
+Byte-identical disassemblies of every dumped ROM (16 machines, `$ROMDEV/disasm/rom/<model>/`) live in `$ROMDEV/disasm/`;
 the PC-1401 and PC-1403 are annotated furthest. Answer ROM questions
 from the `.asm` sources and `disasm/notes/<TARGET>-Symbols.md`, not from a hex dump of `$ROMDEV/roms/`. To **change** the
 disassembly, edit the `.ann` (never the `.asm`), then regenerate and verify:
