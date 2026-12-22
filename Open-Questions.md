@@ -278,8 +278,9 @@ converter (data "given by the user") maps 2040 to line 1 positions 13–24 and 2
 
 ### PC-126x: which machines have katakana
 The ROM accepts katakana (CHR$ 161–223, the key mark) only when no strap joins IB3 and IB4 (203C b7) [ROM:pc1260/cpu-1260.rom@191A].
-Which models lack the strap, only the Japanese ones?
-*Test:* HW: `PEEK &203C` in RUN mode on a European PC-1261: 08 = strap, 88 = katakana.
+One PC-1261 has the strap, so no katakana: `PEEK &203C` in RUN mode shows 8 [HW:2026-12-22 PC-1261]. Which models lack
+it, only the Japanese ones?
+*Test:* HW: `PEEK &203C` in RUN mode on a Japanese machine: 136 = katakana, 8 = strap.
 
 ### PC-126x display images at 3000/3800
 Sharp's map and chip-enable table give images at 3000–30BF and 3800–38BF [S:SM-1260 p.5]; PCN lists 28C0–3FFF as "No memory" [S:PCN-ISSUE-39 p.4].

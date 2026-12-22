@@ -59,7 +59,7 @@ setting memory by hand, **code** = read only. MAME has no printer and no tape he
 | after MERGE: CLOAD of reserve keys in RESERVE mode | programs may be joined with a stale pointer | B:984B [ROM:pc1260/bas-1260.rom@984B] | the last part poked |
 | CLOAD of an old-series program while arrays exist | the arrays are lost, B(0) gives ERROR 3 until RUN or CLEAR | B:D748 [ROM:pc1260/bas-1260.rom@D748] | poked |
 
-With katakana (203C b7 set; MAME runs so; which machines have it is open, `PEEK &203C` in RUN mode tells: 88 = yes, 08 = no):
+With katakana (203C b7 set; MAME runs so; `PEEK &203C` in RUN mode tells: 136 = yes, 8 = no; a PC-1261 showed 8 [HW:2026-12-22 PC-1261]):
 
 | Trigger | Effect | Address | Seen |
 |---|---|---|---|
