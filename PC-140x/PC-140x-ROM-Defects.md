@@ -27,7 +27,7 @@ the others are in the BASIC ROM at 8000–FFFF. The PC-1460 has most of the PC-1
 | PC-1421 | the same | 1E-6: Z = 0; 1E-5: 5.124690313E-04 instead of 5.729577951E-04 | ACBB [ROM:pc1421/bas-1421.rom@ACBB] | EMU |
 | PC-1401 | CAL mode: 2 y^x 3 +/- =, then 8 SHIFT cube root | E; C-CE before the 8 avoids it. Not on the PC-1421, whose CAL mode has no cube root | 97ED [ROM:pc1401/bas-1401.rom@97ED] | EMU; the PC-1403 gives 2 |
 | PC-1403 | number with two points or repeated E: `1.2.3`, `1E-100` | read as 1.23 and 1; further E's and a second `-` in the exponent are skipped | IN:0C49 [ROM:pc1403/introm.bin@0C49] | EMU (PC-1403H) |
-| PC-1403 | one subscript in HEX form: `B(HEX 10)` | the letter of the array is lost: ERROR 1 or 3 | 08:5EB4 [ROM:pc1403/extrom08.bin@5EB4] | EMU (PC-1403H) |
+| PC-1403 | one subscript in HEX form: `B(HEX 10)` | the letter of the array is lost: ERROR 3 | 08:5EB4 [ROM:pc1403/extrom08.bin@5EB4] | EMU (PC-1403H) |
 | PC-1403 | multiplication M:N × BA with a product of 8000 or more | false overflow; the array code never gets there, the matrix code copies the fault harmlessly | IN:17D8 [ROM:pc1403/introm.bin@17D8] | code |
 | PC-1421 | `USING "####"`, then `MDF 1.6*10`; `USING "###.##"`, then `MDF 1E-11` | 16, with mask `"####."` 20; ERROR 2 | A4D1 [ROM:pc1421/bas-1421.rom@A4D1] | EMU |
 
