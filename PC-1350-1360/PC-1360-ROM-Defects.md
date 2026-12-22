@@ -88,7 +88,7 @@ images, with version 5 as the comparison. Addresses are version 2 addresses.
 | Trigger | Effect | Address |
 |---|---|---|
 | serial LOAD or `INPUT #1` when 4 bytes arrive behind a line end | FF3F is overwritten with FF: no reserve key is found until the area is rewritten | B4:4F10 [ROM:pc1360/B4-1360.rom@4F10], B4:52D8 [ROM:pc1360/B4-1360.rom@52D8] |
-| `INPUT #1 A,B`, bytes held from behind a line end contain another one (`1` CR `3` CR) | the last character before that line end is read again: B = 1. PC-1460: same [EMU] | B4:5534 [ROM:pc1360/B4-1360.rom@5534] |
+| `INPUT #1 A,B,C`, the sender goes on without handshake (`1` CR `3` CR `5` CR): the bytes held from behind a line end contain another one | the last character before that line end is read again: 1, 3, 3. PC-1460 [EMU], PC-1450 and PC-1350 (MAME): same | B4:5534 [ROM:pc1360/B4-1360.rom@5534] |
 | serial LOAD, a line end among these bytes | the CR goes into the next line, text up to the next line end is lost | B4:4F10 [ROM:pc1360/B4-1360.rom@4F10] |
 | serial or disk LOAD of an ASCII line of 255 or 256 bytes | passes the 80-character test: the sum has 8 bits | B4:5599 [ROM:pc1360/B4-1360.rom@5599] |
 | LOAD of an ASCII line that the tokenizer refuses (ERROR 1 or 3) | stored as plain text if it has at most 80 bytes | B4:5694 [ROM:pc1360/B4-1360.rom@5694], B5:4E82 [ROM:pc1360/B5-1360.rom@4E82] |

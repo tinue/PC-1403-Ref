@@ -48,7 +48,7 @@ its bank values changed to 08–0B and, for the plotter and LLIST, the serial ou
 | `LLIST` to the serial port, a keyword with prefix EF at the line end | another keyword is printed: `LFILES` as `NEW` | right | 01:56A2 [ROM:pc1460/extrom01.bin@56A2] | EMU |
 | port open, `CONSOLE 10`, `LFILES "X:"` | the width is not checked | ERROR 3 | 02:78BB [ROM:pc1460/extrom02.bin@78BB] | EMU |
 | `PRINT #1A*` in code A | the first value is sent, then ERROR 1 | – (not reachable on the PC-1403) | 02:51DC [ROM:pc1460/extrom02.bin@51DC] | EMU |
-| `INPUT #1 A,B`, the sender goes on without handshake after the line end (`1` CR `3` CR) | the last character before a line end is read again: B = 1. The byte taken from the 4-byte receive buffer is marked one place too low | – (not reachable on the PC-1403) | 02:5556 [ROM:pc1460/extrom02.bin@5556] | EMU (the buffer poked) |
+| `INPUT #1 A,B,C`, the sender goes on without handshake after the line ends (`1` CR `3` CR `5` CR) | the last character before a line end that was held is read again: 1, 3, 3 (seen so on the PC-1450 in MAME). The byte taken from the 4-byte receive buffer is marked one place too low | – (not reachable on the PC-1403) | 02:5556 [ROM:pc1460/extrom02.bin@5556] | EMU (the buffer poked) |
 | `PASS "A"`, then LOAD of a binary disk file, or serial LOAD in code B | the new program is protected by the old password | cleared | 02:6E22, 02:4CD4 [ROM:pc1460/extrom02.bin@6E22] [ROM:pc1460/extrom02.bin@4CD4] | code |
 | `INPUT #2,B(1/0)` | no ERROR 2; the item goes into some element | ERROR 2 | 02:6CB5 [ROM:pc1460/extrom02.bin@6CB5] | code |
 
