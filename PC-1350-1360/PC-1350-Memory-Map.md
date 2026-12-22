@@ -252,18 +252,17 @@ The PC-2500 is a PC-1350 core with a second 32 KB ROM and a plotter; its RAM lay
 
 | Item | PC-2500 | Source |
 |---|---|---|
-| ROM at 8000–FFFF | ROM1 = BASIC, ROM2 = business software; CPU FO5 low selects ROM1, FO1 low ROM2 | [S:SM-2500 p.2] [S:SM-2500 p.4] |
+| ROM at 8000–FFFF | ROM1 = BASIC, ROM2 = business software. The latch 7100 (write only, copy 6D8D) selects what runs: b1–b3 = 000 ROM1, b1 alone ROM2, all three an extension ROM (not fitted). For data reads only, port F b0 = 1 maps ROM2, or with latch b3 a second module, at 8000 | [S:SM-2500 p.2] [ROM:pc2500/cpu-2500.bin@14A1] [ROM:pc2500/cpu-2500.bin@0620] [ROM:pc2500/cpu-2500.bin@0657] |
 | RAM card | 8 KB card at 4000–5FFF with image at 2000; 16 KB at 2000–5FFF (as PC-1350) | [S:SM-2500 p.2] |
 | Internal RAM | 4 KB 6000–6FFF | [S:SM-2500 p.2] |
 | Fixed variables | 6C50–6D1F (Saretz) | [S:SARETZ-1350-SPB-B p.170] |
-| Reserve area | 6D20–6D6E | [S:SARETZ-1350-SPB-B p.170] |
+| Reserve area | 6D20–6D6F, 80 bytes, the last one FF | [S:SARETZ-1350-SPB-B p.170] [ROM:pc2500/cpu-2500.bin@16F0] |
 | System RAM | 6D6F–6FFF; BASIC start pointer 6D91/6D92, end 6D93, array pointer 6D97 | [S:SARETZ-1350-SPB-B p.154] [S:SARETZ-1350-SPB-B p.170] [ROM:pc2500/cpu-2500.bin@1555] |
 | Display | DISP1–5 at 7000, 7200, 7400, 7600, 7800 (7C bytes each + system bytes), as PC-1350 | [S:SARETZ-1350-SPB-B p.170-171] |
-| Key ports | "KEY PORT 1" 7A00, "KEY PORT 2" (7B00/7C00); the CPU ROM writes 7A00, 7B00 and 7C00 | [S:SM-2500 p.2] [ROM:pc2500/cpu-2500.bin@047C] [ROM:pc2500/cpu-2500.bin@00D6] |
-| Output latch | 7100: the CPU ROM keeps a copy in 6D8D and writes it to 7100 (bits 1–3 used); likely the LED/remote latch of the SC61J216F (unverified) | [ROM:pc2500/cpu-2500.bin@14F3] [S:SM-2500 p.7] |
+| Key ports | 7A00 b0–b3 = KO1–KO4, 7B00 b0–b3 = KO5–KO8, keys read on IA1–IA8. IA8 with KO5: print mode switch, KO6: SHIFT, KO7: export link, KO8: power switch at OFF. 7C00 is no key strobe: 01 at the start, 00 before power off | [S:SM-2500 p.2] [ROM:pc2500/cpu-2500.bin@045C] |
+| Output latches | 7700: LEDs, b0 CAPS, b1 kana; 7300: tape remote, 01 on, 02 off, then 00; 7500: 02 written at the start, meaning open | [ROM:pc2500/cpu-2500.bin@147F] [ROM:pc2500/r1-2500.bin@A98D] [ROM:pc2500/r1-2500.bin@880D] |
 
-- The PC-2500 CPU ROM never uses 6F01; it uses 6D91 instead [ROM:pc2500/cpu-2500.bin@0A05]. No disassembly of
-  `roms/pc2500` exists yet; these addresses come from a byte search and a short decode.
+- The PC-2500 CPU ROM never uses 6F01; it uses 6D91 instead [ROM:pc2500/cpu-2500.bin@0A05].
 - The service-manual RAM map labels the second half of each display block "ACK 1" … "ACK 6" [S:SM-2500 p.2]; the
   meaning is unknown.
 
@@ -271,6 +270,4 @@ The PC-2500 is a PC-1350 core with a second 32 KB ROM and a plotter; its RAM lay
 
 - MLRM, internal: BLINK CHARACTER at 6F35 (system-memory grid) or 6F36 (address table); BLINK CURSOR H at 788E (grid) or 788C (table). The ROM settles both: 6F36 and
   788D–788E; 6F35 is a stack pointer. "EXCLUSIVE TEXT TOP" (grid) and "EXECUTIVE TEXT TOP" (table) are the same cell [S:SHARP-1350-MLRM p.145] [S:SHARP-1350-MLRM p.147-150].
-- PC-2500 ROM switching: Sharp's CPU pin table (FO1/FO5) vs the research note "bank via write 7100–71FF bit 1"
-  [R:report-pc1350]; the ROM uses 7100 as a shadowed output latch and toggles port F bit 0 around reads of
-  8000–FFFF [ROM:pc2500/cpu-2500.bin@157C].
+- PC-2500 auto power off: 655 s in the ROM [ROM:pc2500/cpu-2500.bin@1279]; the service manual gives 14.5 minutes.
