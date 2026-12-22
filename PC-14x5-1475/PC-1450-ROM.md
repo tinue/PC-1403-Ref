@@ -3,7 +3,7 @@
 Summary: What the PC-1450's ROM contains, which finished ROMs it shares code with, its start-up, its bugs, and tests for a real machine.
 Scope: PC-1450 (= EL-5520) only. Shared behaviour is in [../PC-140x/](../PC-140x/); the memory map is in [PC-1475-Memory-Map.md](PC-1475-Memory-Map.md#pc-1450-el-5520).
 Sources: ROM:pc1450/*, ROM:pc1401/*, ROM:pc1403/*, ROM:pc1350/*, EMU (as marked)
-Status: ROM-verified; nothing was run on a PC-1450 or with its ROM. *Seen* says where the same code was tried
+Status: ROM-verified; bugs run with this ROM in MAME, nothing on a real PC-1450. *Seen* says where
 
 The ROM is a PC-1401 (CAL mode, statistics, 16 characters) with the PC-1403's additions (several programs, serial port, katakana, SML; no matrices) on the PC-1350's hardware.
 
@@ -37,6 +37,8 @@ The ROM is a PC-1401 (CAL mode, statistics, 16 characters) with the PC-1403's ad
 | Trigger | Effect | Address | Seen |
 |---|---|---|---|
 | `HSN 0.0009` | off by x³/42: the series divides by 7 instead of 6 | A7FC [ROM:pc1450/bas-1450.rom@A7FC] | MAME, PC-1403H |
+| `DMS 0+2/3` | 6.666666666E-01 instead of ...667E-01: the end result is cut, not rounded | A8B0 [ROM:pc1450/bas-1450.rom@A8B0] | MAME, PC-1403H |
+| `HCS -229` | ERROR 2 instead of 1.420385925E 99 | A82D [ROM:pc1450/bas-1450.rom@A82D] | MAME, PC-1403H |
 | `POL (1,1E-6)` | angle 0 | A6A8 [ROM:pc1450/bas-1450.rom@A6A8] | MAME, PC-1401 |
 | `B(HEX 10)` | the array letter is lost: ERROR 3 | 9062 [ROM:pc1450/bas-1450.rom@9062] | MAME, PC-1403H |
 | `"A"+STR$ ("B"="C")` | a string comparison leaves its operands in the string buffer | 91FC [ROM:pc1450/bas-1450.rom@91FC] | MAME, PC-1401, PC-1403H |
