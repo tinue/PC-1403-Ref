@@ -81,6 +81,7 @@ The state is in FE0F–FE27: FE16 = table shown + 1, FE10 and FE11 last column a
 | a function of one argument with two: `SIN (4,7.8)`, also ASC, LEN, NOT, `-(4,7.8)` | 0.0992, the value of `XDS (4,7.8)` | ERROR 9 | 08:5ABC [ROM:pc1425/b0-1425.bin@5ABC] | EMU |
 | a string in only one of the last two arguments: `BDS (1,2,"A")`, `TDS (4,"A")`, `PXD ("A",1)` | crash: the RTN goes into RAM, then MEMORY ALL CLEAR O.K.? `NCR ("A",1)` is safe | ERROR 9 | 08:5B70, 5BD7 [ROM:pc1425/b0-1425.bin@5B70] | EMU |
 | `NCR (200,50)` | ERROR 2: the product exceeds 1E100 before the division | 4.538583779E 47 | 08:7B28 [ROM:pc1425/b0-1425.bin@7B28] | EMU |
+| `INPUT #1 A,B`, the sender goes on without handshake after the line end (`1` CR `3` CR) | the last character before a line end is read again: B = 1. The byte taken from the 4-byte receive buffer is marked one place too low | 3 | 0A:54AF [ROM:pc1425/b2-1425.bin@54AF] | EMU (with the PC-1460's ROM) |
 | program locked with `PASS "w";`: `CLEAR` | ERROR 1, but A–Z are 0 already | nothing changed | 08:709A [ROM:pc1425/b0-1425.bin@709A] | EMU |
 | the same, `10 DIM B(5)`, `RUN` twice | ERROR 3 IN 10 the second time: RUN no longer deletes the arrays | runs | 08:70AE [ROM:pc1425/b0-1425.bin@70AE] | EMU |
 

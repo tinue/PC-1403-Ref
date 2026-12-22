@@ -44,6 +44,11 @@ The ROM is a PC-1401 (CAL mode, statistics, 16 characters) with the PC-1403's ad
 | `PRINT USING "&&&&&&&&&&";AB$,"X"` with 13 characters | the X is missing: the padding is counted from the uncut length | DF7D [ROM:pc1450/bas-1450.rom@DF7D] | PC-1403H, cut to 12 |
 | the same as a serial LPRINT, no CE-126P | blanks run into 5F00–5F0E, the program is lost | DF8A [ROM:pc1450/bas-1450.rom@DF8A] | code |
 | `PRINT USING B$(0);A$(0)` with 30 katakana, 60 times `&` | blanks over 5F00–5F09, the program is lost | DF91 [ROM:pc1450/bas-1450.rom@DF91] | PC-1403H |
+| `INPUT #1 A,B`, the sender goes on without handshake after the line end (`1` CR `3` CR) | the last character before a line end is read again: B = 1 | FC8C [ROM:pc1450/bas-1450.rom@FC8C] | PC-1460 |
+| `A$="X"`, `C=D`, `INPUT #1 A` | ERROR 9: a flag of the last variable read is not cleared (`ANID` where the PC-1403 has `ANIM`) | F9CD [ROM:pc1450/bas-1450.rom@F9CD] | code |
+| SAVE in code A of a line whose text is longer than 256 characters (26 times RESTORE) | the number of the last error instead of ERROR 6; the end code is not sent | EE1B [ROM:pc1450/bas-1450.rom@EE1B] | code |
+| serial LOAD in code B with a length above 10000H − program start | no ERROR 6, the data go over the system RAM; SAVE never sends such a length | EADC [ROM:pc1450/bas-1450.rom@EADC] | code |
+| `1234+` SIN `5+` SIN typed in RUN mode | the line scrolls two columns too early: `34+SIN 5+SIN _` | E46A [ROM:pc1450/bas-1450.rom@E46A] | code |
 
 Not here: the PC-1401's LEN, CHR$ kana, CUR, READ label and LLIST BRK bugs (from the code).
 
@@ -55,3 +60,4 @@ Not here: the PC-1401's LEN, CHR$ kana, CUR, READ label and LLIST BRK bugs (from
 | `10 AB$="ABCDEFGHIJKLM"`, `20 PRINT USING "&&&&&&&&&&";AB$,"X"`, RUN | `ABCDEFGH` without the X |
 | `HSN 0.0009` | 9.000001041E-04 (correct 9.000001215E-04) |
 | without a card: `PEEK &5800` … `PEEK &5805` | 16, 17, 18, 19, 20, 21 |
+| `1234+`, SIN key, `5+`, SIN key | `34+SIN 5+SIN _` (correct `1234+SIN 5+SIN _`) |
