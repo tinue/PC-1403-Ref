@@ -169,7 +169,7 @@ The slide switch (RSV / PRO / RUN / OFF) is read on IB4 and key-matrix lines; ON
 | PC-1261 described by PCN | old | its keyword table sits at A255–A4CE | [S:PCN-ISSUE-39 p.5] |
 | PC-1260/61/62 masks | SC613256FG53, FG76, FG77 | which mask is "old" or "new" is unknown | [S:SM-1260 p.2] [S:SM-1260 p.7] [S:SM-1262 p.2] |
 | PC-1245 vs PC-1250 | own CPU ROM (517 bytes differ) and own BASIC ROM | | [ROM:pc1245/cpu-1245.rom@0000] [R:report-pc125x] |
-| PC-1252/1253 | CPU A04 and own BASIC ROM | cold-start vector 43C9 instead of 44E9 | [ROM:pc1253/sc61860A04.rom@000F] [ROM:pc1250/cpu-1250.rom@000F] |
+| PC-1252/1253 | CPU A04 and own BASIC ROM, see [PC-1253-ROM.md](PC-1253-ROM.md) | cold-start vector 43C9 instead of 44E9 | [ROM:pc1253/sc61860A04.rom@000F] [ROM:pc1250/cpu-1250.rom@000F] |
 
 Stange's search program for unknown versions looks for the first keyword `ARE(AD)` between 8000 and A000
 [S:STANGE-1260-MLH p.83]. yagshi says the PC-1262 ROM looks like the late PC-1261 ROM [S:YAGSHI-POCKETCOM-JP].
