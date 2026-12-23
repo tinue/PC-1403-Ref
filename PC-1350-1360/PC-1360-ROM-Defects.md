@@ -99,6 +99,7 @@ images, with version 5 as the comparison. Addresses are version 2 addresses.
 | `PRINT #1` or disk PRINT# of a string with CHR$ 31 | taken for a line number; garbage behind the string | B4:5A08 [ROM:pc1360/B4-1360.rom@5A08], B5:61F4 [ROM:pc1360/B5-1360.rom@61F4] |
 | CS stays low for about 45 s | a wrong byte is sent after the time-out | B4:52B2 [ROM:pc1360/B4-1360.rom@52B2] |
 | direct LPRINT behind a `:` to the serial port, ERROR 1 | a later PRINT goes to the 11-pin printer until CLS or CA | B4:50C3 [ROM:pc1360/B4-1360.rom@50C3] |
+| 11-pin printer: `LPRINT` of 20 characters with `;`, then `LPRINT A$(0)` with 80 characters | about ten more lines after the text, whatever stands from FB00 on: only the low byte of the end address is compared [EMU] | B4:6C1C [ROM:pc1360/B4-1360.rom@6C1C] |
 | LPRINT of several lines, printer fails in one before the last | ERROR 8 can be lost | B4:6C1C [ROM:pc1360/B4-1360.rom@6C1C] |
 
 ## CE-140F disk drive
