@@ -56,7 +56,9 @@ are exact [ROM:pc1403/introm.bin@09EE] [ROM:pc1403/introm.bin@0AB1]. The `TEST 0
 (see [SC61860-IO-and-Timers.md](../CPU/SC61860-IO-and-Timers.md#test-inputs-test-n-6b)).
 The PC-1250 writer does the same with the same numbers: 2 kHz and 4 kHz, 2 ms per bit, 4 and 5 stop bits (19 bits, 38 ms a
 byte), 8 s leader, 2 s gap in `PRINT#` files [ROM:pc1250/bas-1250.rom@704E] [ROM:pc1250/bas-1250.rom@7077]. The F0 at the end
-has 4 and 3 stop bits, then the tone goes off [ROM:pc1250/bas-1250.rom@6FBD].
+has 4 and 3 stop bits, then the tone goes off [ROM:pc1250/bas-1250.rom@6FBD]. Its reader takes 19 samples per bit, 19 cycles
+apart, and does not look for a leader: any start bit begins a byte. It accepts 20, 21 and 80 for programs, 26 for `CLOAD M`,
+24 and 8F for data [ROM:pc1250/bas-1250.rom@7400] [ROM:pc1250/bas-1250.rom@71D7].
 
 ### The PC-1403 reader
 

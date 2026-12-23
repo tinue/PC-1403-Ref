@@ -188,7 +188,7 @@ confirms them [ROM:pc1250/bas-1250.rom@412A]:
 | SETCOM | 9B | 6B75 | `SETCOM baud,parity,bits,stop,device[,device...]` or `SETCOM OFF`: baud 300 (default), 110, 1200; parity N, E, O; 8 or 7 bits; 1 or 2 stop bits; devices KI (keyboard), DO (display), PO (printer), CI and CO (CLOAD, CSAVE), the names of SETDEV on the CE-158. Empty fields keep their commas: `SETCOM ,,,,KI`; PCN's form with three commas is ERROR 1. Settings in C6B8, devices in C6B7 | [ROM:pc1250/bas-1250.rom@4398] [ROM:pc1250/bas-1250.rom@6B75] [EMU:MAME pc1250]; [S:PCN-ISSUE-26 p.2] |
 | KEY | 99 | 6D95 | `KEY ON`, `KEY OFF` are valid statements | [ROM:pc1250/bas-1250.rom@424A] [S:PCN-ISSUE-26 p.2] |
 | COM$ | 89 | 1312 (function dispatcher) | function token | [ROM:pc1250/bas-1250.rom@41A9] [S:PCN-ISSUE-26 p.2] |
-| ROM | 9E | 6DA2 | loads a BASIC or machine-code program through the 11-pin port: sends 7C, then receives 8-byte blocks each followed by a checksum; writes from B831 on and updates the program pointers; a last block starting with 75 carries the password | [ROM:pc1250/bas-1250.rom@4364] [S:POCKEMUL-PC-1251-ROM-INSTRUCTION-DETAIL-FR] |
+| ROM | 9E | 6DA2 | loads a BASIC or machine-code program through the 11-pin port: sends 7C, then receives 8-byte blocks each followed by a checksum; writes from B831 on and updates the program pointers; a last block of 8 bytes starting with F5 carries the password [ROM:pc1250/bas-1250.rom@739D] (the PockEmul text says 75) | [ROM:pc1250/bas-1250.rom@4364] [S:POCKEMUL-PC-1251-ROM-INSTRUCTION-DETAIL-FR] |
 | ERROR | 96 | 1705 | handler is the CPU-ROM routine that raises error 1 | [ROM:pc1250/bas-1250.rom@41F7] [ROM:pc1250/cpu-1250.rom@1705] |
 | DEBUG | B5 | 1705 | same | [ROM:pc1250/bas-1250.rom@41E0] |
 
