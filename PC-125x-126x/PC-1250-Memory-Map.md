@@ -34,8 +34,9 @@ Notes:
   gives 00 [S:PCN-ISSUE-24 p.2].
 - PCN issue 24 (an early report) saw user RAM at 8000–87FF repeated every 2 KB up to C000 and, on a PC-1251, more
   RAM at C000 imaged at D000 [S:PCN-ISSUE-24 p.2]. Issue 26 gives the map above with RAM at C000–C7FF and 8000–BFFF
-  unused on the PC-1250 [S:PCN-ISSUE-26 p.2]. The cold-start probe tests B800, B000, A000 and 8000 and would mistake
-  images for RAM, so issue 26 fits the ROM better; open question.
+  unused on the PC-1250 [S:PCN-ISSUE-26 p.2]. The cold-start probe needs both: B800 must not be RAM on the PC-1250
+  (issue 26), and on the PC-1251 its 2 KB must appear again at B000 (issue 24), or the probe would go on downwards; see
+  *RAM placement*.
 - With the SC43536's 8-bit address latch (ϕAL), its 256-byte page repeating through F800–FFFF is plausible; how
   F900 and E000–EFFF behave has not been checked against hardware (unverified).
 
@@ -67,8 +68,11 @@ Token list: [../Shared/data/tokens-pc125x.csv](../Shared/data/tokens-pc125x.csv)
 ## RAM placement
 
 At cold start (CPU ROM 0000 → 44E9 → 45DE) the BASIC ROM writes the pattern 50…57 to internal RAM 30–37, swaps four
-bytes with B800 and back, and compares. If B800 is RAM it repeats the test at B000, A000 and 8000 (steps of 08, 10,
-20 in the high byte); the lowest block that passes is the RAM base, otherwise the base is C000
+bytes with B800 and back, and compares. If B800 is not RAM, the base is C000. Else it goes down to B000, A000 and 8000
+(steps of 08, 10, 20 in the high byte): it writes 50…53 to the block found so far and 54…57 to the next lower one. When
+the first is still intact, the lower block is taken for more RAM; when it has changed, the lower block is an image and the
+search ends. That the lower block is RAM at all is never tested, so the scheme rests on the images: MAME has none and
+shows MEM 5534 on the pc1251 instead of 3486
 [ROM:pc1250/bas-1250.rom@4604] [ROM:pc1250/bas-1250.rom@462E] [ROM:pc1250/bas-1250.rom@46B7]
 [ROM:pc1250/bas-1250.rom@471C]. The BASIC start pointer C6E1/C6E2 is then set to base + 30 (PC-1250 ROM) or
 base + 00 (PC-1245 ROM, which has no reserve area); if the stored pointer already equals that value the program is
