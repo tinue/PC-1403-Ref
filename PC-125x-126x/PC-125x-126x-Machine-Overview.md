@@ -168,7 +168,7 @@ The slide switch (RSV / PRO / RUN / OFF) is read on IB4 and key-matrix lines; ON
 | dump `roms/pc1260` | **new** | table at A43C, 800F = `JP D1D4`, all 23 vectors equal Stange's "new" column; a 3-byte `CALL` ends just before C1A9 | [ROM:pc1260/bas-1260.rom@8000] [ROM:pc1260/bas-1260.rom@A43C] [ROM:pc1260/bas-1260.rom@C1A6] |
 | PC-1261 described by PCN | old | its keyword table sits at A255–A4CE | [S:PCN-ISSUE-39 p.5] |
 | PC-1260/61/62 masks | SC613256FG53, FG76, FG77 | which mask is "old" or "new" is unknown | [S:SM-1260 p.2] [S:SM-1260 p.7] [S:SM-1262 p.2] |
-| PC-1245 vs PC-1250 | own CPU ROM (517 bytes differ) and own BASIC ROM | | [ROM:pc1245/cpu-1245.rom@0000] [R:report-pc125x] |
+| PC-1245 vs PC-1250 | own CPU ROM and own BASIC ROM, see [PC-1245-ROM.md](PC-1245-ROM.md) | | [ROM:pc1245/cpu-1245.rom@0000] [R:report-pc125x] |
 | PC-1252/1253 | CPU A04 and own BASIC ROM, see [PC-1253-ROM.md](PC-1253-ROM.md) | cold-start vector 43C9 instead of 44E9 | [ROM:pc1253/sc61860A04.rom@000F] [ROM:pc1250/cpu-1250.rom@000F] |
 
 Stange's search program for unknown versions looks for the first keyword `ARE(AD)` between 8000 and A000

@@ -1,7 +1,7 @@
 # PC-1250 / PC-1251 / PC-1255 ROM
 
 Summary: What the ROM of the PC-1250/1251/1255 contains, its hidden commands for a serial device, the limits of its BASIC, and its bugs with triggers.
-Scope: PC-1250, PC-1250A, PC-1251, PC-1251H, PC-1255, Tandy PC-3: byte-identical ROMs, only the RAM differs. Memory cells: [PC-1250-Memory-Map.md](PC-1250-Memory-Map.md). Not the PC-1245 and PC-1252/1253, which have ROMs of their own.
+Scope: PC-1250, PC-1250A, PC-1251, PC-1251H, PC-1255, Tandy PC-3: byte-identical ROMs, only the RAM differs. Memory cells: [PC-1250-Memory-Map.md](PC-1250-Memory-Map.md). Not the [PC-1245](PC-1245-ROM.md) and [PC-1252/1253](PC-1253-ROM.md), which have ROMs of their own.
 Sources: ROM:pc1250/cpu-1250.rom, ROM:pc1250/bas-1250.rom, EMU (as marked)
 Status: ROM-verified; column *Seen* says what was also observed in MAME; nothing was tried on a real machine
 

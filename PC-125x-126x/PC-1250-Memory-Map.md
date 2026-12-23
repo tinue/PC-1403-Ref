@@ -1,7 +1,7 @@
 # PC-1245 / PC-1250 / PC-1251 / PC-1255 memory map
 
 Summary: Memory map of the PC-1245/1250/1251/1255: ROM, RAM, display F800, system RAM, ML area.
-Scope: the old series — PC-1245, PC-1250, PC-1250A, PC-1251, PC-1251H, PC-1255, Tandy PC-3; the PC-1252/1253 share the layout of system RAM and display but have their own ROMs (only spot-checked). Not PC-1260/1261/1262: see [PC-1260-Memory-Map.md](PC-1260-Memory-Map.md). Model differences: [PC-125x-126x-Machine-Overview.md](PC-125x-126x-Machine-Overview.md).
+Scope: the old series — PC-1245, PC-1250, PC-1250A, PC-1251, PC-1251H, PC-1255, Tandy PC-3; the PC-1252/1253 share the layout of system RAM and display but have ROMs of their own, see [PC-1253-ROM.md](PC-1253-ROM.md). Not PC-1260/1261/1262: see [PC-1260-Memory-Map.md](PC-1260-Memory-Map.md). Model differences: [PC-125x-126x-Machine-Overview.md](PC-125x-126x-Machine-Overview.md).
 Sources: SM-1250, PCN-ISSUE-24, PCN-ISSUE-26, PCN-ISSUE-40, PCN-ISSUE-42, ANWENDUNGSHANDBUCH-SHARP-PC1245-1251-1260-1261-I, PC-1251H-PC-1252H-TECHNICAL-MANUAL-JP, TRS-80-PC-3-OWNERS-MANUAL, POCKETTOOLS-EN, POCKEMUL-PC-1251-ROM-INSTRUCTION-DETAIL-FR, YAGSHI-POCKETCOM-JP, ROM:pc1250/cpu-1250.rom, ROM:pc1250/bas-1250.rom, ROM:pc1245/bas-1245.rom, GH-SC61BOX
 Status: cited; RAM probing, BASIC start pointer, display clear and cold-start values ROM-verified; mirror images rest on PCN only.
 
@@ -77,7 +77,7 @@ shows MEM 5534 on the pc1251 instead of 3486
 [ROM:pc1250/bas-1250.rom@471C]. The BASIC start pointer C6E1/C6E2 is then set to base + 30 (PC-1250 ROM) or
 base + 00 (PC-1245 ROM, which has no reserve area); if the stored pointer already equals that value the program is
 kept [ROM:pc1250/bas-1250.rom@46A8] [ROM:pc1250/bas-1250.rom@4664] [ROM:pc1250/bas-1250.rom@4671]
-[ROM:pc1245/bas-1245.rom@46A8]. C6C4/C6C5 receives base − 1 (meaning unverified) [ROM:pc1250/bas-1250.rom@46AE].
+[ROM:pc1245/bas-1245.rom@46A8]. C6C4/C6C5 receives base − 1, the byte before the reserve area [ROM:pc1250/bas-1250.rom@46AE]; on the PC-1245 it is 49CA, before the fixed reserve keys in ROM [ROM:pc1245/bas-1245.rom@49CB].
 
 | Region | PC-1245 | PC-1250, PC-3 | PC-1251, PC-1250A | PC-1251H, PC-1255 | Source |
 |---|---|---|---|---|---|
@@ -111,7 +111,7 @@ Pointers are stored low byte first [S:PCN-ISSUE-26 p.3].
 | Address | Use | Source |
 |---|---|---|
 | C6A0–C70F | pointers and flags of the interpreter | [S:PCN-ISSUE-26 p.3] |
-| C6C4–C6C5 | set at cold start to (RAM base − 1), or from the module header at 200A | [ROM:pc1250/bas-1250.rom@4656] [ROM:pc1250/bas-1250.rom@46AE] |
+| C6C4–C6C5 | start of the reserve area − 1: set at cold start to (RAM base − 1), or from the module header at 200A | [ROM:pc1250/bas-1250.rom@4656] [ROM:pc1250/bas-1250.rom@46AE] |
 | C6D9 | flags; bit 5 (20) = password set | [S:ANWENDUNGSHANDBUCH-SHARP-PC1245-1251-1260-1261-I p.26] |
 | C6E1–C6E2 | start of BASIC (address of the FF marker) | [S:PCN-ISSUE-26 p.3] [S:ANWENDUNGSHANDBUCH-SHARP-PC1245-1251-1260-1261-I p.21] [ROM:pc1250/bas-1250.rom@4664] |
 | C6E3–C6E4 | end of BASIC | [S:PCN-ISSUE-26 p.3] [S:ANWENDUNGSHANDBUCH-SHARP-PC1245-1251-1260-1261-I p.21] |
@@ -246,5 +246,5 @@ reads; `CSAVE M` / `CLOAD M` save and load memory ranges. None of these is in th
 - RAM images: PCN-24 (RAM at 8000–87FF, 2 KB images up to C000) vs PCN-26 (C000–C7FF only) [S:PCN-ISSUE-24 p.2]
   [S:PCN-ISSUE-26 p.2].
 - The module header at 2000–200B: no document names the device (unverified).
-- C6C4/C6C5 and F87C–F87F: meaning unknown.
+- F87C–F87F: meaning unknown.
 - PC-1255 base A000: inferred from the probe and the RAM size.
