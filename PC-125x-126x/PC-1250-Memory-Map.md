@@ -187,8 +187,9 @@ CL 02, SHIFT 09, DEF 0A, ↑ 0C, ↓ 0D, → 0E, ← 0F, SPC 11.
 
 ## Power-off mark (PC-1251)
 
-At power-off the ROM leaves internal RAM 30–37 = 50 51 52 53 54 55 56 57; at power-on it keeps the program only if
-that mark is present, otherwise it cold-starts and clears memory [S:GH-SC61BOX] (`sc61box/machine.py` 437-442).
+The ROM leaves a mark in internal RAM 30–37: 50 51 … 57 when the power switch turns it off
+[ROM:pc1250/bas-1250.rom@4A54], A0 A1 … A7 at the auto power off [ROM:pc1250/cpu-1250.rom@1EA3]. At power-on it keeps
+the program only if one of the two is there, otherwise it cold-starts and clears memory [ROM:pc1250/bas-1250.rom@45E9].
 
 ## CPU-ROM routines useful from machine code
 
