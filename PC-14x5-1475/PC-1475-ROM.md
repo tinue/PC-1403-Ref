@@ -3,7 +3,7 @@
 Summary: What the PC-1475's ROM contains, its double precision, matrix and statistics CALLs, and its bugs with triggers.
 Scope: PC-1475. Memory: [PC-1475-Memory-Map.md](PC-1475-Memory-Map.md). What it shares with the PC-1360: [../PC-1350-1360/](../PC-1350-1360/).
 Sources: ROM:pc1475/*
-Status: ROM-verified except the statistics at B7:4F6A-5D73, read once only; no emulator runs this machine, nothing was tried on a real one. Column *Seen*: **run** = the ROM's routine run by itself on a small CPU core (file card: with a model of the card), **code** = read only
+Status: ROM-verified; no emulator runs this machine, nothing was tried on a real one. Column *Seen*: **run** = the ROM's routine run by itself on a small CPU core (file card: with a model of the card), **code** = read only
 
 `B2:5462` = bank 2, address 5462. The ROM is the PC-1360's, bank for bank, with the PC-1403's CAL mode and matrices (banks 6 and 7); double precision, the RAM file card and the statistics are new.
 
@@ -42,6 +42,9 @@ Status: ROM-verified except the statistics at B7:4F6A-5D73, read once only; no e
 | linear equations (`CALL &1F94`) with an overflow, BRK or OFF | `E` = 9 instead of 4; CAL mode shows ERROR | B7:4AF1 [ROM:pc1475/b7-1475.rom@4AF1] | run |
 | matrix menu, `.` as first key of a number | refused: `.5` becomes 5 | B6:6050 [ROM:pc1475/b6-1475.rom@6050] | run |
 | all y equal, `CALL &1FA0` | a = 0 and `E` = 0 instead of a = y | B7:5C11 [ROM:pc1475/b7-1475.rom@5C11] | run |
+| x and y about 1E30, or about 1E-26, `CALL &1FA0` | r, a and b are 0 and `E` = 0: the product of the two sums of squares leaves the range of numbers; a and b in CAL mode are right | B7:5C11 [ROM:pc1475/b7-1475.rom@5C11] | run |
+| `DIM MD(2,255)`, `CALL &1FA0` or `CALL &1F9C` | the first row is counted three times, the others not at all: 256 columns become 0 | B7:5C6B [ROM:pc1475/b7-1475.rom@5C6B] | run |
+| inverse of a singular matrix of 4x4 or more | sometimes a meaningless matrix instead of error 3: only a pivot of exactly 0 is refused, not a rounding residue | B7:5297 [ROM:pc1475/b7-1475.rom@5297] | run |
 | x = 1.234567 seven times | sx = 0.00002; with constant x a and b may appear instead of an error | B7:5D74 [ROM:pc1475/b7-1475.rom@5D74] | run |
 | STAT mode with one variable, key C | a meaningless number or E | B6:78D6 [ROM:pc1475/b6-1475.rom@78D6] | run |
 | rows inserted in the STAT data while A(27) exists, then `PRINT #"T";A*` | wrong data on the tape; `INPUT #` stores to a wrong address | B7:61FB [ROM:pc1475/b7-1475.rom@61FB] | run; tape: code |
