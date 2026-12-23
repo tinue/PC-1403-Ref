@@ -34,6 +34,7 @@ images, with version 5 as the comparison. Addresses are version 2 addresses.
 | Trigger | Effect | Address |
 |---|---|---|
 | `"A"+STR$ ("B"="C")` | `AB` instead of `A0`: a comparison of strings leaves its operands in the string buffer. PC-1401, PC-1403H, PC-1421: same | B0:6995 [ROM:pc1360/B0-1360.rom@6995] |
+| `10 PRINT "ABC";USING LEFT$ ("###"+STR$ 5,3);1` | `  1`: STR$ in a computed format spoils the column, the ABC is lost. PC-1401, PC-1421, PC-1350: same; PC-1403H and PC-1450 are right | B1:5985 [ROM:pc1360/B1-1360.rom@5985] |
 | `STR$ ("A"="B")` as a direct command | shown as `AB0`, printed as `0`: the display starts at FC60 instead of the string. The relatives show 0 | B1:5E15 [ROM:pc1360/B1-1360.rom@5E15], B1:5F03 [ROM:pc1360/B1-1360.rom@5F03] |
 | `MDF B(1,2)`, B with two dimensions | ERROR 1: the count of the two subscripts is taken for two arguments of MDF. `X=B(1,2)`, `MDF X` works; PC-1403H: right [EMU] | B0:65E3 [ROM:pc1360/B0-1360.rom@65E3] |
 | `DMS 0+2/3` | 6.666666666E-01 instead of ...667E-01: DMS lets the result of the whole expression be cut. PC-1403H: same [EMU] | CPU:0615 [ROM:pc1360/cpu-1360.rom@0615] |

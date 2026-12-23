@@ -86,7 +86,7 @@ With katakana (203C b7 set; MAME runs so; `PEEK &203C` in RUN mode tells: 136 = 
 
 From [../PC-140x/PC-140x-ROM-Defects.md](../PC-140x/PC-140x-ROM-Defects.md), repeated with this ROM in MAME, same result: `"B"+STR$ (LEN "AB")` = `2A`,
 `"A"+STR$ ("B"="C")` = `AB`, `1+` and 15 parentheses = ERROR 1, `RND 6` = 7, `1.2.3`, `1E-100`, `A(1,2)=5`, `DIM A$(3)*B(1)`, `DIM C(B(1))` after CLEAR, `A(40)=1` after
-`AB=1`, READ past a line that is only a label. The same code, not repeated: CSAVE M with a calculated address, CLOAD of 120 bytes, INPUT# into
+`AB=1`, READ past a line that is only a label, `PRINT "ABC";USING LEFT$ ("###"+STR$ 5,3);1` = `  1`. The same code, not repeated: CSAVE M with a calculated address, CLOAD of 120 bytes, INPUT# into
 A(27)…. Not here: the late prompt after BRK in LLIST (code). `PRINT "13 characters",5` shows 12 characters here.
 
 ## Tests for a real machine
