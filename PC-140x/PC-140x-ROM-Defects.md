@@ -31,6 +31,7 @@ the others are in the BASIC ROM at 8000–FFFF. The PC-1460 has most of the PC-1
 | PC-1403 | number with two points or repeated E: `1.2.3`, `1E-100` | read as 1.23 and 1; further E's and a second `-` in the exponent are skipped | IN:0C49 [ROM:pc1403/introm.bin@0C49] | EMU (PC-1403H) |
 | PC-1403 | one subscript in HEX form: `B(HEX 10)` | the letter of the array is lost: ERROR 3 | 08:5EB4 [ROM:pc1403/extrom08.bin@5EB4] | EMU (PC-1403H) |
 | PC-1403 | multiplication M:N × BA with a product of 8000 or more | false overflow; the array code never gets there, the matrix code copies the fault harmlessly | IN:17D8 [ROM:pc1403/introm.bin@17D8] | code |
+| PC-1403, PC-1475 | determinant that reaches 1E100 only by the last rounding: `DIM X(1,1)`, `X=0`, `X(0,0)=1.250000002E49`, `X(1,1)=7.999999987E50`, `CALL &1F74` | `E` = 0 and `X` unchanged instead of `E` = 4: E is written before the rounding. With ...E51 E is 4 | 0B:5D74 [ROM:pc1403/extrom0b.bin@5D74] | EMU (PC-1403H) |
 | PC-1421 | `USING "####"`, then `MDF 1.6*10`; `USING "###.##"`, then `MDF 1E-11` | 16, with mask `"####."` 20; ERROR 2 | A4D1 [ROM:pc1421/bas-1421.rom@A4D1] | EMU |
 
 ## BASIC statements and the line editor
