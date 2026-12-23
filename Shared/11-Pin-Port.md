@@ -113,12 +113,13 @@ Used with CE-125 and CE-126P on hosts that have SEL lines [S:SM-CE126P p.2] [S:C
 | H | H | ACL (printer clear) | OP3 (ACL) |
 
 [S:SM-CE126P p.2] [S:CE-125-SERVICE-MANUAL p.9]. The CE-125 forces ACK low externally whenever SEL2 is low, so the
-computer sees no ACK unless the printer is selected [S:CE-125-SERVICE-MANUAL p.9]. How remote OFF is signalled in this
-scheme is not stated (the CE-126P CPU has a separate "remote off" pulse output) [S:SM-CE126P p.3].
+computer sees no ACK unless the printer is selected [S:CE-125-SERVICE-MANUAL p.9]. Remote OFF is SEL1 low again: the PC-1250 ROM
+switches on with SEL1 = H, SEL2 = L and off with both low [ROM:pc1250/bas-1250.rom@7EF8] [ROM:pc1250/bas-1250.rom@7F0B].
 
 Timing drawn for the device-select phase: SEL2 high; SEL1 pulses high 1.6 ms, low 22 ms, high 1.5 ms (each SEL1+SEL2
 pulse = ACL); BUSY rises about 30 ms after the first pulse and ACK answers ("PCU select")
-[S:CE-126P-SERVICE-MANUAL-PARTIAL-12P p.2].
+[S:CE-126P-SERVICE-MANUAL-PARTIAL-12P p.2]. The PC-1250 ROM sends two pulses of 1.4 ms with about 3 to 6 ms between them, so the 22 ms do not come
+from it [ROM:pc1250/bas-1250.rom@7E21].
 
 **Data transfer** (SEL1 = L, SEL2 = H, bit-serial):
 
@@ -128,8 +129,19 @@ pulse = ACL); BUSY rises about 30 ms after the first pulse and ACK answers ("PCU
 
 [S:SM-CE126P p.2] [S:CE-125-SERVICE-MANUAL p.9]. The chart marks 500 µs and 480 µs intervals in the BUSY/ACK cycle
 [S:CE-126P-SERVICE-MANUAL-PARTIAL-12P p.2]. A print line is 24 characters = 192 BUSY pulses, followed by the print
-command code 0D [S:SM-CE126P p.2] [S:CE-125-SERVICE-MANUAL p.9]. Bit order within a byte is not stated for this scheme
-(LSB first in the newer scheme below).
+command code 0D [S:SM-CE126P p.2] [S:CE-125-SERVICE-MANUAL p.9]. Bytes go LSB first [ROM:pc1250/bas-1250.rom@7C7D].
+
+**Lines in the PC-1250 ROM**: BUSY = FO b0, DOUT = FO b1; SEL1, SEL2, ACK, DIN = IB b4, b5, b6, b7. DIN low = printer busy, the computer then waits without limit;
+high = error, given up after 3 s [ROM:pc1250/bas-1250.rom@7C7D].
+
+**A serial device on the same port** (`SETCOM`, PC-1250/1251/1255) is called with a command byte. The device is unknown:
+
+1. SEL2 high; SEL1, BUSY, DOUT low. ACK must be low; tried for 1.4 s, else ERROR 8.
+2. SEL1 high for 1.4 ms, then SEL1 low and SEL2 low; both stay low from now on. The CE-125 holds ACK low in this state and cannot answer.
+3. The command byte, LSB first: DOUT, wait for ACK low, BUSY high, wait for ACK high (0.1 s), BUSY low.
+4. DIN must be low, ACK low again. Data follow in either direction; 0D ends a text.
+
+[ROM:pc1250/bas-1250.rom@7E5B]. The commands: [PC-1250-ROM.md](../PC-125x-126x/PC-1250-ROM.md).
 
 ## Timer ticks used below
 

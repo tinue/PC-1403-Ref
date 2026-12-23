@@ -22,7 +22,7 @@ patched, as MAME has none of them; **code** = read only. In the examples `E` sta
 ## Facts
 
 - FOR: 5 levels, GOSUB: 10 [ROM:pc1250/bas-1250.rom@5291]. `WAIT` counts 1/64 s [ROM:pc1250/bas-1250.rom@5C7D].
-- The printer is looked for only at power-on and at CL; without one LPRINT and LLIST do nothing [ROM:pc1250/bas-1250.rom@7E21].
+- The printer is looked for only at power-on and at CL; without one LPRINT and LLIST do nothing [ROM:pc1250/bas-1250.rom@7E21]. `LLIST 10,10` is ERROR 1: a single line cannot be listed on the printer [ROM:pc1250/bas-1250.rom@7BD4].
 - `NEW` in PRO mode also removes a password [ROM:pc1250/bas-1250.rom@560D]. The blanks after REM are lost [ROM:pc1250/bas-1250.rom@60B8].
 - An implied `*` is accepted only before a variable and π after a number or variable; `(3)π` is ERROR 1 [ROM:pc1250/cpu-1250.rom@1546].
 - A module at 2000–3FFF begins with 50 51 52 53; 2004 = 0 keywords only, 1 keywords and a program, 2 a program only; 2005 its start; 2007 ≠ 0 its lines cannot be listed; 200A its
@@ -76,4 +76,6 @@ No answer is ERROR 8. The CE-125 cannot be meant: it holds ACK low while SEL2 is
 | direct calculation with the print mark on, printer fails, result a string | no error | B:608A [ROM:pc1250/bas-1250.rom@608A] | MAME* |
 | `10 LPRINT "X",USING "&&&&&&&&&&&&&&";"ABCDEFGHIJKLMNO"` | 79 characters are sent instead of 26 | B:6946 [ROM:pc1250/bas-1250.rom@6946] | MAME* |
 | SETCOM …,PO without a device, `LPRINT 1` | no ERROR 8; with DO: ERROR 1 | B:7C34, B:56C2 [ROM:pc1250/bas-1250.rom@7C34] [ROM:pc1250/bas-1250.rom@56C2] | MAME* |
+| `10 LPRINT INKEY$+"AB"`, device KI, which does not answer | AB appears on the display instead of the printer | B:7EF1 [ROM:pc1250/bas-1250.rom@7EF1] | MAME* |
+| device DO, `10 USING "###"`, `20 PRINT 1/0` | after ERROR 2 the format is lost, the output stays switched to the device until CL | B:7C57 [ROM:pc1250/bas-1250.rom@7C57] | MAME* |
 | `SETCOM 300*1^.5,,,,KI` | wrong settings: `^` uses the same cell | B:6B75 [ROM:pc1250/bas-1250.rom@6B75] | MAME |
