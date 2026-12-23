@@ -30,7 +30,7 @@ Status: ROM-verified except the statistics at B7:4F6A-5D73, read once only; no e
 | `HTN`, `AHT`, `AHS` near 1E-2 | the last digits are wrong | B2:6A48 [ROM:pc1475/b2-1475.rom@6A48] | run |
 | `INT (-1234567890123456789-.00001)` | ...789 instead of ...790: the last guard digit is dropped | B2:6DB3 [ROM:pc1475/b2-1475.rom@6DB3] | run |
 | `USING "####.#"`, `MDF 9.96#` | 0 | B2:718A [ROM:pc1475/b2-1475.rom@718A] | run |
-| `A=1/7`, then `(-128)^A` | ERROR 2 predicted instead of -2 | B7:7446 [ROM:pc1475/b7-1475.rom@7446] | run, with base -1 |
+| `A=1/7`, then `(-128)^A`; `A=1/9`, then `(-512)^A` | ERROR 2 instead of -2; `(-128)^(1/7)` is right. The PC-1401, 1403, 1421 and 1360 fail with 1/7 in the emulator | B7:7446 [ROM:pc1475/b7-1475.rom@7446] | run |
 | `RSET A$=""` | 256 bytes too many are written | B2:5266 [ROM:pc1475/b2-1475.rom@5266] | code |
 | ENG, TAB 2, `999.999 =` | 10.00E 00 instead of 1.00E 03 | B6:5A9D [ROM:pc1475/b6-1475.rom@5A9D] | run |
 
