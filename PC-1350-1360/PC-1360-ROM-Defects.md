@@ -51,6 +51,8 @@ images, with version 5 as the comparison. Addresses are version 2 addresses.
 | NEXT that overflows | ERROR 2 with the number of the last program line instead of the NEXT line. PC-1401 and PC-1403H are right | B2:59E0 [ROM:pc1360/B2-1360.rom@59E0] |
 | `RESTORE "label"` with merged programs, the label in another block | the next GOTO or GOSUB may look for its line in that block; a label not found gives a wrong line number in the message | B2:5E23 [ROM:pc1360/B2-1360.rom@5E23] |
 | RENUM of `THEN LOAD M …` or `THEN SET …` | ERROR 9, though the line runs | B2:479C [ROM:pc1360/B2-1360.rom@479C] |
+| RENUM of a program with `ON ERROR GOTO 0` | ERROR 9 IN that line, nothing is renumbered; `GOTO 20` there is right [EMU:Calc-U-1403 PC-1360] | B2:4723 [ROM:pc1360/B2-1360.rom@4723] |
+| reserve key A = `SIN`; `10 CLS:WAIT 0:PRINT "ABCDEFGHIJKLMNOPQRSTUV":CURSOR 22,0:INPUT A`, then SHIFT A | the machine hangs, BRK included; with a blank in the text it works [EMU:Calc-U-1403 PC-1360] | B0:7821 [ROM:pc1360/B0-1360.rom@7821] |
 | RENUM with a DATA item that reads like `GOTO 13` | the bytes of the number are taken for text, the end of the line can be missed | B2:4752 [ROM:pc1360/B2-1360.rom@4752] |
 | `CLEAR` as a direct command with protected memory | ERROR 1, but A–Z are cleared | B2:4F42 [ROM:pc1360/B2-1360.rom@4F42] |
 | `LINE` with a pattern that is not the same in both bytes | the two halves of the pattern are exchanged against the manual (p. 190) | B2:5108 [ROM:pc1360/B2-1360.rom@5108] |
@@ -79,6 +81,7 @@ images, with version 5 as the comparison. Addresses are version 2 addresses.
 | Trigger | Effect | Address |
 |---|---|---|
 | `CLOAD M "AB";2^14`, `CSAVE M "AB";2^14,&4010` | the name is spoiled by ^, LOG, SIN …; CSAVE M also loses the start address when the end address uses them. PC-1403: same for CSAVE M | B4:5E20 [ROM:pc1360/B4-1360.rom@5E20], B4:616B [ROM:pc1360/B4-1360.rom@616B] |
+| `PRINT #"AB";A(2^1)`, `INPUT #"AB";A(2^1)` | the name is lost in the same way [EMU:Calc-U-1403 PC-1360] | B4:6614, B4:62F1 [ROM:pc1360/B4-1360.rom@6614] |
 | CLOAD M, read error in the last block | not noticed: the last checksum is not read | B4:5E20 [ROM:pc1360/B4-1360.rom@5E20] |
 | `PRINT# A(I)`, `INPUT# A(I)` without a file name or with one | ERROR 3: only a number is read for the check. PC-1403H: same for `PRINT# "D";A(I)` | B4:6772 [ROM:pc1360/B4-1360.rom@6772] |
 | INPUT# of a file variable of another size or type | not refused: the label on the tape is never compared | B4:643F [ROM:pc1360/B4-1360.rom@643F] |
