@@ -308,10 +308,6 @@ The ROM has eight banks (128 KB), the dump four; bank 0B calls 0C and 0E [ROM:pc
 Saretz: system area 5C30–5FFF, LCD 7000–70BF, 6000–6FFF a "4 KB RAM option" [S:SARETZ-1350-SPB-B p.169]. The ROM uses 5F01 and probes 5800/5000/4000/2000 [ROM:pc1450/bas-1450.rom@991D]. Which machines have RAM at 6000?
 *Test:* HW: PC-1450 without card, POKE/PEEK 6000 and 6800.
 
-### PC-2500 ROM1/ROM2 switching
-CPU pin table: FO5 low selects ROM1, FO1 low ROM2 [S:SM-2500 p.4]; research note: "write 7100 bit 1" [R:report-pc1350]. The ROM toggles port F bit 0 around single reads [ROM:pc2500/cpu-2500.bin@157C] and treats 7100 as a latch with a copy at 6D8D [ROM:pc2500/cpu-2500.bin@14F3].
-*Test:* ROM: add a pc2500 target to `disasm/` and trace every OUTF and 7100 write.
-
 ### PC-1350 MLRM internal inconsistencies
 Blink character 6F35 (grid) vs 6F36 (table); blink cursor high byte 788E vs 788C (also given as cursor Y); CURRENT TOP low/high 38/39 vs 39/38; RAM2 decode row shows A11 = 0 [S:SHARP-1350-MLRM p.145] [S:SHARP-1350-MLRM p.147-150] [S:SHARP-1350-MLRM p.188].
 *Test:* HW/EMU: PEEK 6F35/6F36 and 788C–788E while the cursor blinks.

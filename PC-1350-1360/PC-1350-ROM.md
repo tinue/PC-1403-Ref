@@ -1,7 +1,7 @@
 # PC-1350 ROM
 
 Summary: What the PC-1350's ROM contains, the memory at 8000 (program modules, extension ROM), and its bugs with triggers.
-Scope: PC-1350, version with `ROM:pc1350/bas-1350.rom`. The PC-2500 shares most of the code. Memory map: [PC-1350-Memory-Map.md](PC-1350-Memory-Map.md); PC-1360: [PC-1360-ROM-Defects.md](PC-1360-ROM-Defects.md).
+Scope: PC-1350, version with `ROM:pc1350/bas-1350.rom`. The PC-2500 shares most of the code: [PC-2500-ROM.md](PC-2500-ROM.md). Memory map: [PC-1350-Memory-Map.md](PC-1350-Memory-Map.md); PC-1360: [PC-1360-ROM-Defects.md](PC-1360-ROM-Defects.md).
 Sources: ROM:pc1350/*, ROM:pc1360/*, ROM:pc1450/*, EMU (MAME pc1350 with these images)
 Status: ROM-verified; most bugs also seen in MAME, none on a real PC-1350
 

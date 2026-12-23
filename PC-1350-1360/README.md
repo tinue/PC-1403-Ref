@@ -17,4 +17,5 @@ PC-1350, PC-2500, PC-1360/1360K, PC-1365/1365K.
 | [PC-1350-ROM.md](PC-1350-ROM.md) | 1350/1360 | ROM-verified | 7 | What the PC-1350's ROM contains, the memory at 8000 (program modules, extension ROM), and its bugs with triggers. |
 | [PC-1360-Memory-Map.md](PC-1360-Memory-Map.md) | 1350/1360 | cited | 20 | Memory map of the PC-1360: ROM banks, RAM banks, gate-array registers, module slots. |
 | [PC-1360-ROM-Defects.md](PC-1360-ROM-Defects.md) | 1350/1360 | ROM-verified | 16 | Suspected bugs in the PC-1360 ROM (version 5), and the bugs of version 2 that version 5 fixes: trigger, effect and address. |
+| [PC-2500-ROM.md](PC-2500-ROM.md) | 1350/1360 | ROM-verified | 6 | What the PC-2500's three ROMs contain, how they work together, the business software's machine code, and the bugs with triggers. |
 <!-- files:end -->
