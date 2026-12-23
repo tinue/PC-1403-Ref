@@ -54,7 +54,9 @@ A stop bit has no end of its own: the 4 kHz tone stays on until the next `OUTC`.
 ticks the ROM lets pass between nibbles: on the PC-1403 each `TEST 02` wait after a byte adds exactly one, so its counts
 are exact [ROM:pc1403/introm.bin@09EE] [ROM:pc1403/introm.bin@0AB1]. The `TEST 02` flag is set once per 2 ms and cleared when tested [HW:2026-11-30 PC-1403H]
 (see [SC61860-IO-and-Timers.md](../CPU/SC61860-IO-and-Timers.md#test-inputs-test-n-6b)).
-The PC-1250 writer was not traced; `TEST 80` appears in its BASIC ROM at [ROM:pc1250/bas-1250.rom@7400].
+The PC-1250 writer does the same with the same numbers: 2 kHz and 4 kHz, 2 ms per bit, 4 and 5 stop bits (19 bits, 38 ms a
+byte), 8 s leader, 2 s gap in `PRINT#` files [ROM:pc1250/bas-1250.rom@704E] [ROM:pc1250/bas-1250.rom@7077]. The F0 at the end
+has 4 and 3 stop bits, then the tone goes off [ROM:pc1250/bas-1250.rom@6FBD].
 
 ### The PC-1403 reader
 
@@ -165,7 +167,7 @@ Reserve-program bytes are the stored key texts; SHIFT-key labels are one byte ea
 | Command | `CSAVE M` exists on the PC-1460, absent from its operation manual (as from the PC-1403's) | [HW:2026-12-05 PC-1460] |
 | Header bytes (PocketTools) | 00 00 00 00, start hi, start lo, (length − 1) hi, (length − 1) lo; low nibble first | PocketTools `WriteHeadToBinWav`; the same layout from the PC-1403 ROM [EMU:c1403-csave-bytes] |
 | Header bytes, PC-1403 ROM | internal RAM 1F 1E 1D 1C, start hi, start lo, (end − start) hi, lo. `CSAVE M` never sets 1C–1F: they hold whatever the expression evaluation left in the upper half of floatY (18–1F) | [ROM:pc1403/extrom0a.bin@5734] |
-| Header bytes, real machines | PC-1251 ROM: 00 00 00 60, start hi, start lo, last address hi, lo (nibble-swapped on tape) [S:GH-SC61BOX] (`basic/pc1251/cassette.py` 42); a PC-1360K recording has EF C0 00 00 in the four bytes PocketTools writes as 00 [S:GH-POKECOM-GO-PLUS] (`test-data/wav/hardware/RESULTS_2026-10-31.md`). A reader must not insist on zeros there. A PC-1403H wrote 33 32 32 34 in one save and 33 34 30 35 in four others (all 8500, {8192, 16384} bytes) [HW:2026-11-28 PC-1403H]. After a cold boot the PC-1403H ROM writes 00 00 00 00 [EMU:c1403-csave-bytes]; the bytes are floatY leftovers (row above). | |
+| Header bytes, real machines | PC-1251: 00 00 00 60, start hi, start lo, then by a Python tool the last address [S:GH-SC61BOX] (`basic/pc1251/cassette.py` 42); that is wrong, the ROM writes end - start as in the new series [ROM:pc1250/bas-1250.rom@6EB3], and the first four bytes are what floatY held; a PC-1360K recording has EF C0 00 00 in the four bytes PocketTools writes as 00 [S:GH-POKECOM-GO-PLUS] (`test-data/wav/hardware/RESULTS_2026-10-31.md`). A reader must not insist on zeros there. A PC-1403H wrote 33 32 32 34 in one save and 33 34 30 35 in four others (all 8500, {8192, 16384} bytes) [HW:2026-11-28 PC-1403H]. After a cold boot the PC-1403H ROM writes 00 00 00 00 [EMU:c1403-csave-bytes]; the bytes are floatY leftovers (row above). | |
 | Body | data, [cs] every 8 (old) / 120 (new) | [S:SHARP-1250A-TAPE p.4] [S:SHARP-1260-TAPE p.3]; new: confirmed on 72 KB from a PC-1403H, every 120-byte block checked [HW:2026-11-28 PC-1403H] |
 | End | old: F0; new: FF, FF, [cs] (the first FF is in the sum) | same; new: confirmed on a PC-1403H [HW:2026-11-28 PC-1403H] |
 | Loading on the PC-1403 | `CLOAD M` takes ID 76 only, checks the name block, the header checksum and every full 120-byte block, and stops after the last byte: FF FF and the checksum of the last block are never read. The target address (header or `CLOAD M "name";addr`) is not range-checked | [ROM:pc1403/extrom0a.bin@5DE5] |
