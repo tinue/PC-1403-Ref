@@ -31,6 +31,8 @@ The ROM shares its source with the PC-1450 (hardware, serial port, TEXT, tape), 
 | `10 PRINT "ABC";USING LEFT$ ("###"+STR$ 5,3);1` | `  1`: STR$ in a computed format spoils the column, the ABC is lost | [ROM:pc1350/bas-1350.rom@D414] | MAME |
 | numbers typed wrongly: `1.2.3`, `1E-100`, `1E123`, `1E--2` | taken without an error as 1.23, 1, 1E23 and 100 | [ROM:pc1350/cpu-1350.rom@0EC2] | MAME |
 | `DMS 0+2/3` | 6.666666666E-01 instead of ...667E-01: the end result is cut, not rounded; after `DMS 1+1/0` (ERROR 2) the next `2/3` is cut, too | [ROM:pc1350/bas-1350.rom@91D0] | MAME |
+| first calculation after the memory was lost, such as `1/7` | may be cut: 1.428571428E-01, the second time ...429E-01. The start does not clear the mark that DMS sets | CPU 036F [ROM:pc1350/cpu-1350.rom@036F] | MAME |
+| `A=1/7`, then `(-128)^A` | ERROR 2; `(-128)^(1/7)` = -2 is right. PC-1261 and PC-1450: same | [ROM:pc1350/bas-1350.rom@9163] | MAME |
 | `RND 6` with the seed 0.217391304347 | 7 | [ROM:pc1350/bas-1350.rom@8F6D] | MAME |
 | `VAL A$(0)` with 80 characters | the CR behind the string lands in the input buffer: LEFT recalls an empty line | [ROM:pc1350/bas-1350.rom@8D58] | MAME |
 | `DIM A$(3)*B(1)` | creates A$(1): the length overwrites the subscript | [ROM:pc1350/bas-1350.rom@BF7E] | MAME |
