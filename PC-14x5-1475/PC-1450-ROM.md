@@ -37,7 +37,7 @@ The ROM is a PC-1401 (CAL mode, statistics, 16 characters) with the PC-1403's ad
 | Trigger | Effect | Address | Seen |
 |---|---|---|---|
 | `HSN 0.0009` | off by x³/42: the series divides by 7 instead of 6 | A7FC [ROM:pc1450/bas-1450.rom@A7FC] | MAME, PC-1403H |
-| `DMS 0+2/3` | 6.666666666E-01 instead of ...667E-01: the end result is cut, not rounded | A8B0 [ROM:pc1450/bas-1450.rom@A8B0] | MAME, PC-1403H |
+| `DMS 0+2/3` | 6.666666666E-01 instead of ...667E-01: the end result is cut, not rounded; after `DMS 1+1/0` (ERROR 2) the next `2/3` is cut, too | A8B0 [ROM:pc1450/bas-1450.rom@A8B0] | MAME, PC-1403H |
 | `HCS -229` | ERROR 2 instead of 1.420385925E 99 | A82D [ROM:pc1450/bas-1450.rom@A82D] | MAME, PC-1403H |
 | `POL (1,1E-6)` | angle 0 | A6A8 [ROM:pc1450/bas-1450.rom@A6A8] | MAME, PC-1401 |
 | `B(HEX 10)` | the array letter is lost: ERROR 3 | 9062 [ROM:pc1450/bas-1450.rom@9062] | MAME, PC-1403H |

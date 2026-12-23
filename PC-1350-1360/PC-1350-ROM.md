@@ -29,7 +29,7 @@ The ROM shares its source with the PC-1450 (hardware, serial port, TEXT, tape), 
 | 16 nested `(` | ERROR 1 instead of ERROR 5 | [ROM:pc1350/cpu-1350.rom@102B] | MAME |
 | `PRINT "A"+STR$ ("B"="C")`; `STR$ ("A"="B")` | `AB` instead of `A0`; `AB0` instead of `0`: a comparison leaves its operands in the string buffer | [ROM:pc1350/bas-1350.rom@8AC0] | MAME |
 | numbers typed wrongly: `1.2.3`, `1E-100`, `1E123`, `1E--2` | taken without an error as 1.23, 1, 1E23 and 100 | [ROM:pc1350/cpu-1350.rom@0EC2] | MAME |
-| `DMS 0+2/3` | 6.666666666E-01 instead of ...667E-01: the end result is cut, not rounded | [ROM:pc1350/bas-1350.rom@91D0] | MAME |
+| `DMS 0+2/3` | 6.666666666E-01 instead of ...667E-01: the end result is cut, not rounded; after `DMS 1+1/0` (ERROR 2) the next `2/3` is cut, too | [ROM:pc1350/bas-1350.rom@91D0] | MAME |
 | `RND 6` with the seed 0.217391304347 | 7 | [ROM:pc1350/bas-1350.rom@8F6D] | MAME |
 | `VAL A$(0)` with 80 characters | the CR behind the string lands in the input buffer: LEFT recalls an empty line | [ROM:pc1350/bas-1350.rom@8D58] | MAME |
 | `DIM A$(3)*B(1)` | creates A$(1): the length overwrites the subscript | [ROM:pc1350/bas-1350.rom@BF7E] | MAME |
