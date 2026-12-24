@@ -35,7 +35,10 @@ Two hardware generations share the 150 × 32 dot LCD (24 × 4 characters) and th
 - The PC-1360K and PC-1360 differ in the KS8 key-strobe jumper, which tells the firmware which model it runs on
   [S:JAPANESE-DIGIHORI-PC-1360-1360K-KANJI-ROM]. The PC-1360 dump contains the kanji-ROM access code (see below), so
   both may share one system ROM (unverified).
-- No dumps exist of the PC-1350 version-0 ROM, PC-1360 versions 1 and 3, the PC-1360K kanji ROM or any PC-1365
+- The Japanese and the export PC-1350 have the same ROM: two machines with version 0, one with kanji markings on its keys, gave
+  identical dumps (Patrick Zumstein, received 2026-12-23) [HW:2026-12-23 PC-1350]. The link between KO7 and IA8 tells the ROM
+  which one it runs on [ROM:pc1350/cpu-1350.rom@04F2]. Both ROM versions are in PC-1403-ROM.
+- No dumps exist of the PC-1360 versions 1 and 3, the PC-1360K kanji ROM or any PC-1365
   [R:report-pc1350].
 - A PC-1360 with ROM version 2 was dumped on 2026-12-15 with the dumper of PC-1403-ROM (`dumper/pc1360/`, to a CE-140F):
   internal ROM and bank 6 are byte-identical to version 5, bank 5 differs in 3 bytes, the other banks by moved and

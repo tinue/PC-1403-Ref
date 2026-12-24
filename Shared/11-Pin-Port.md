@@ -52,7 +52,7 @@ Sources per column:
   Kainka confirms PC-1245/51/60/62 use B5–B8, F1, F2 [S:KAINKA-HW p.88].
 - PC-1401/02/21: Kainka only (no service manual in the corpus): F1, F2, B7, B8; B5/B6 not on the connector
   [S:KAINKA-HW p.87-88].
-- PC-1350: BUSY on FO3, DOUT on FO2 [S:SM-1350 p.8] [S:SHARP-1350-MLRM p.72]; Kainka: pins 4/5 = F3/F2, pins 8/9 = B8/B7,
+- PC-1350: BUSY on FO3, DOUT on FO2 [S:SM-1350 p.8] [S:SHARP-1350-MLRM p.72], ACK = IB b6, DIN = IB b7 (below); Kainka: pins 4/5 = F3/F2, pins 8/9 = B8/B7,
   pins 10/11 unused [S:KAINKA-HW p.88]. IB b0–b5 are taken by the serial port (see 15-Pin-Serial.md) [S:SM-1350 p.7].
   The MLRM warns that FO b0 must be written as 0 with `OUTF` [S:SHARP-1350-MLRM p.72].
 - PC-1403/1425/1460: the PC-1460 service manual (reproduced by Schulze) gives FO3 = BUSY, IB8 = DIN, IB7 = DOUT input,
@@ -81,7 +81,9 @@ The ROMs side with the schematics: the PC-1250 BASIC ROM and the PC-1401 and PC-
 routines that poll IB b6 twice with a `WAIT` between and return C=1/C=0 — the shape of an ACK-high / ACK-low wait —
 while IB b7 is read only once per call [ROM:pc1250/bas-1250.rom@7D0C] [ROM:pc1250/bas-1250.rom@7CDF]
 [ROM:pc1401/cpu-1401.rom@0B6A] [ROM:pc1350/cpu-1350.rom@0A73]. This page therefore uses ACK = IB b6, DIN = IB b7
-for PC-125x/126x/1401 and lists PC-1350 as a conflict until its printer routine is traced. See Open Questions.
+for PC-125x/126x/1401. On the PC-1350 the ROM settles it: its device select waits for ACK on IB b6 after XOUT and after each bit
+of the code, and tests DIN on IB b7 after the byte [ROM:pc1350/bas-1350.rom@A3E8] [ROM:pc1350/cpu-1350.rom@0A73], against the
+pin table and the MLRM. For the PC-125x/126x see Open Questions.
 
 ## Electrical notes
 
@@ -291,8 +293,8 @@ LPRINT in a direct command and LFILES call the init first.
 [S:SM-CE126P p.3] [S:SM-CE129P p.3]. The PC-1350 manual calls the same input "Error" [S:SHARP-1350-MLRM p.72].
 
 Which hosts use protocol 2 with the CE-126P: PC-1401/EL-5500 per Sharp [S:SM-CE126P p.2]; the CE-129P lists EL-5500,
-PC-1401/1402, PC-1421, PC-1430 [S:SM-CE129P p.1]; the PC-1403 ROM above. For the PC-1350 an emulator that runs the
-real ROM sees command bytes sent while 5F b4 (XOUT) is set [S:GH-SC61BOX] (`sc61box/machine.py`). The PC-1460
+PC-1401/1402, PC-1421, PC-1430 [S:SM-CE129P p.1]; the PC-1403 ROM above. The PC-1350 uses it too: its ROM sends the
+code with 5F b4 (XOUT) set [ROM:pc1350/bas-1350.rom@A3E8], without the PC-1403's answer phase. The PC-1460
 uses the PC-1403's code [ROM:pc1460/extrom01.bin@4A13]. For the PC-1360/1475 it is still an inference (unverified).
 
 ## Protocol 3: CE-140F nibble transfer

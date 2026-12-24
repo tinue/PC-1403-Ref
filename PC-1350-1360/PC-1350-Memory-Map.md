@@ -74,7 +74,7 @@ Names are Sharp's [S:SHARP-1350-MLRM p.145] [S:SHARP-1350-MLRM p.149-150]; all 1
 | 6F2D | DATA STACK POINTER | | [S:SHARP-1350-MLRM p.149] |
 | 6F2E | FUNCTION STACK POINTER | | [S:SHARP-1350-MLRM p.149] |
 | 6F2F | STRING BUFFER POINTER | set to 60 before calling string routines | [S:SHARP-1350-MLRM p.150] [S:SHARP-1350-MLRM p.154] |
-| 6F16 | — | b0 locked module at 8000, b1 writable module, b4 extension ROM found, b5 extension ROM active, b7 export model | [ROM:pc1350/bas-1350.rom@8884] |
+| 6F16 | — | b0 locked module at 8000, b1 writable module, b4 extension ROM found, b5 extension ROM active, b7 Japanese model (0: export model) | [ROM:pc1350/bas-1350.rom@8884] [ROM:pc1350/cpu-1350.rom@04F2] |
 | 6F18–6F1B | — | start and end of the program in the module at 8000 | [ROM:pc1350/bas-1350.rom@8884] |
 | 6F35 | — | pointer of the evaluator's byte stack 74B0–74BF | [ROM:pc1350/cpu-1350.rom@0C4E] |
 | 6F36 | BLINK CHARACTER | code of the character under the blinking cursor | [S:SHARP-1350-MLRM p.149] [ROM:pc1350/bas-1350.rom@D57C] |
@@ -166,7 +166,7 @@ Number format in the operation registers: [S:SHARP-1350-MLRM p.151]. Generic CPU
 | Item | Address / port | Function | Source |
 |---|---|---|---|
 | Key strobe | write 7E00–7FFF | data bits 0–6 → KO1–KO7 (P-channel open drain); keys read on IA1–IA8 with `INA` | [S:SHARP-1350-MLRM p.63-64] [S:SM-1350 p.11] [ROM:pc1350/cpu-1350.rom@044E] |
-| Key strobe bit 6 | 7E00 b6 | "export bridge" (model jumper) per Gymfan | [S:GYMFAN-SHARP-PC1350-PC1360-E] [ROM:pc1350/cpu-1350.rom@04F7] |
+| Key strobe bit 6 | 7E00 b6 | KO7, no keys: the "export bridge" (Gymfan) joins it with IA8 in the export model. The ROM reads it once at each start: without it 6F16 b7 := 1, the Japanese mode (katakana, ¥) | [S:GYMFAN-SHARP-PC1350-PC1360-E] [ROM:pc1350/cpu-1350.rom@04F2] [ROM:pc1350/bas-1350.rom@874F] |
 | Port A (5C) | IA1–IA8 | key matrix (a second key group strobed by IA itself) | [S:SHARP-1350-MLRM p.63] |
 | Port B (5D), F (5E) | IB, FO | serial port and printer lines | [../Shared/15-Pin-Serial.md](../Shared/15-Pin-Serial.md), [../Shared/11-Pin-Port.md](../Shared/11-Pin-Port.md) |
 | Control port (5F) | `OUTC` | b0 display on; cassette XOUT control | [S:SHARP-1350-MLRM p.62] [S:SHARP-1350-MLRM p.124] |

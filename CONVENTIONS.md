@@ -28,7 +28,7 @@ The status keyword comes first; a remark may follow (`Status: cited; the PC-1401
 | Form | Meaning |
 |---|---|
 | `[S:<ID> p.<n>]` or `[S:<ID> p.<n>-<m>]` | Document `<ID>` from [`sources/sources.yaml`](sources/sources.yaml), PDF page `<n>` (the PDF page index, not the printed page number). Omit the page only for one-page sources (web pages). |
-| `[ROM:<folder>/<file>@<addr>]` | Checked in the ROM image `roms/<folder>/<file>` at CPU address `<addr>` (hex, no prefix). Folder and file are those of the maintainer's ROM-work repository (PC-1403-ROM-Dev, private). The images and listings of the PC-1403/1403H, PC-1401/1402, PC-1421, PC-1460 and PC-1360 are public in PC-1403-ROM, some under other names (`pc1403/` is `dumps/pc1403h/` there); those of the other machines are not published. |
+| `[ROM:<folder>/<file>@<addr>]` | Checked in the ROM image `roms/<folder>/<file>` at CPU address `<addr>` (hex, no prefix). Folder and file are those of the maintainer's ROM-work repository (PC-1403-ROM-Dev, private). The images and listings of the PC-1403/1403H, PC-1401/1402, PC-1421, PC-1460, PC-1350 and PC-1360 are public in PC-1403-ROM, some under other names (`pc1403/` is `dumps/pc1403h/` there); those of the other machines are not published. |
 | `[HW:<date> <machine>]` | Observed on that date on the maintainer's machine or one run for this project by a tester (the dumper, `romsum` and our own dumps are in PC-1403-ROM). |
 | `[EMU:<scenario>]` | Observed in the emulator running scenario `<scenario>` (phase 4 onward). |
 | `[R:<report>]` | Taken from one of the maintainer's research reports (`research/report-*.md`, not published) without a primary source yet. Replace it as soon as possible. |

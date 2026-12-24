@@ -47,9 +47,9 @@ The tape writers of the PC-1350, PC-1401 and PC-1403 all write 20 (2 kHz) and 30
 
 ## Shared interfaces
 
-### 11-pin ACK/DIN bit assignment (PC-125x/126x/1350)
-CPU pin tables: IB8 (b7) = ACK, IB7 (b6) = Din [S:SM-1250 p.6] [S:SM-1260 p.3] [S:SM-1350 p.7]; MLRM agrees (IB7 "Error", IB8 "Data Acknowledge") [S:SHARP-1350-MLRM p.72]. Schematics and CE-125 manual: IB8 = data in, IB7 = ACK [S:SM-1250 p.12] [S:SM-1260 p.12] [S:CE-125-SERVICE-MANUAL p.8], as does [R:report-cpu]. ROM polling patterns favour ACK = b6 [ROM:pc1250/bas-1250.rom@7D0C] [ROM:pc1350/cpu-1350.rom@0A73].
-*Test:* ROM: trace the PC-1350 LPRINT path to the INB/TSIA 40 and TSIA 80 routines (which bit is polled, which is shifted in). HW: drive pin 9 and read `INB`.
+### 11-pin ACK/DIN bit assignment (PC-125x/126x)
+CPU pin tables: IB8 (b7) = ACK, IB7 (b6) = Din [S:SM-1250 p.6] [S:SM-1260 p.3]. Schematics and CE-125 manual: IB8 = data in, IB7 = ACK [S:SM-1250 p.12] [S:SM-1260 p.12] [S:CE-125-SERVICE-MANUAL p.8], as does [R:report-cpu]. ROM polling patterns favour ACK = b6 [ROM:pc1250/bas-1250.rom@7D0C]; on the PC-1350 the ROM settles it so [ROM:pc1350/bas-1350.rom@A3E8].
+*Test:* ROM: trace the PC-1250 LPRINT path the same way (which bit is polled, which is shifted in). HW: drive pin 9 and read `INB`.
 
 ### Device-select byte values (XOUT protocol)
 Settled for the PC-1403 by the ROM: 0F = presence test, an answer on ACK is required (printer probe), 20 = printer select before every printed line, 10 before tape operations, 41 = CE-140F with a command byte, 45 = CE-140F with no command byte (cold start, MEM_PACK_OFF), 00 = deselect at the end of a tape operation and on BREAK [ROM:pc1403/extrom09.bin@4A72] [ROM:pc1403/extrom09.bin@4A7B] [ROM:pc1403/extrom0a.bin@6306] [ROM:pc1403/extrom0a.bin@658E] [ROM:pc1403/extrom0a.bin@630A]; details in [Shared/11-Pin-Port.md](Shared/11-Pin-Port.md). The CE-126P switches its cassette relay on with 10 and off with 00 [HW:2026-12-04 CE-126P]. The PC-1401 sends 0F, 20, 10 and 00 with XOUT alone, DOUT low, and awaits no answer [ROM:pc1401/bas-1401.rom@A875] (details in [Shared/11-Pin-Port.md](Shared/11-Pin-Port.md)). Still open: what the CE-126P does with 0F and what the CE-140F does with 45 (own entry).
