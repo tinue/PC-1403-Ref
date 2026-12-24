@@ -11,7 +11,7 @@ Status: cited; the BASIC tests are checked against the dumps; the CPU-mask list 
 |---|---|---|---|
 | PC-1401 | does the keyword `FACT` exist (`FACT 3`)? | yes = new ROM (the dump in `roms/pc1401/`, whose keyword table has FACT, token 90); old ROM only knows `FAC` | [R:report-pc140x] [ROM:pc1401/bas-1401.rom@AA91] |
 | PC-1401 | `CALL 43107` / `CALL 43108` | new ROM entry points; old ROM: `43007` / `43008` | [R:report-pc140x] |
-| PC-1350 | `PEEK &FFF0` | `&CE` = ROM v0, `&03` = ROM v1 (the dump has 03) | [R:report-pc1350] [ROM:pc1350/bas-1350.rom@FFF0] |
+| PC-1350 | `PEEK &FFF0` | `&CE` = ROM v0, `&03` = ROM v1 (dumps: both) | [R:report-pc1350] [ROM:pc1350/bas-1350.rom@FFF0] [ROM:pc1350v0/bas-1350.rom@FFF0] |
 | PC-1360 | `PEEK &7FFF` (bank 0 selected) | 1, 2, 3 or 5 = ROM version (dumps: 05 and 02) | [R:report-pc1350] [ROM:pc1360/B0-1360.rom@7FFF] [ROM:pc1360v2/B0-1360.rom@7FFF] |
 | PC-1350 vs PC-1360 | `PEEK &FFF3` | 206 = PC-1350 (the dump has CE), 249 = PC-1360 | [R:report-pc1350] [ROM:pc1350/bas-1350.rom@FFF3] |
 | PC-1403 | `CALL &1FD0`, then `PEEK &FC00` / `PEEK &FC01` | ROM version from banks 09/0B (1 = 0223, 2 = 0229, 3 = 0233; the dump is 3) | [S:SCHULZE-1403-SPB p.205] [ROM:pc1403/introm.bin@1FD0] |

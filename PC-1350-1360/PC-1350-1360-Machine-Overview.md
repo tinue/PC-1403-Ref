@@ -121,8 +121,8 @@ scale with it [S:LEHMAYR-PC-1360-E-HARDWARE].
 
 | Model | Test | Values | This dump | Source |
 |---|---|---|---|---|
-| PC-1350 | `PEEK &FFF0` | CE (206) = version 0, 03 = version 1 | 03 → version 1 | [S:SHARP-1350-MLRM p.151] [ROM:pc1350/bas-1350.rom@FFF0] |
-| PC-1350 | ROM checksum test (RUN mode) | `CALL &802D` → 31887 (CPU ROM), `CALL &802A` → 21946 (BASIC ROM), for version 1 | — | [S:SM-1350 p.4] |
+| PC-1350 | `PEEK &FFF0` | CE (206) = version 0, 03 = version 1 | 03 → version 1 (`pc1350`), CE → version 0 (`pc1350v0`) | [S:SHARP-1350-MLRM p.151] [ROM:pc1350/bas-1350.rom@FFF0] [ROM:pc1350v0/bas-1350.rom@FFF0] |
+| PC-1350 | ROM checksum test (RUN mode) | `CALL &802D` → 31887 (CPU ROM, both versions), `CALL &802A` → 21946 (BASIC ROM, version 0; the service manual gives only this value), 39380 (version 1) | both, seen in MAME | [S:SM-1350 p.4] [ROM:pc1350v0/bas-1350.rom@802A] [ROM:pc1350/bas-1350.rom@802A] |
 | PC-1360 | `PEEK &7FFF` (bank 0) | 01, 03, 05 known; 02 dumped | 05 → version 5 (`pc1360`), 02 → version 2 (`pc1360v2`) | [S:GYMFAN-SHARP-PC1350-PC1360-E] [ROM:pc1360/B0-1360.rom@7FFF] [ROM:pc1360v2/B0-1360.rom@7FFF] |
 | PC-2500 | ROM checksum test | `CALL &802A` → 11147 (CPU ROM), `CALL &8027` → 10127 (ROM1), `CALL &84F9` → 38524 (ROM2) | ROM1 7FFF = 02, ROM2 7FFF = 22 (meaning unknown) | [S:SM-2500 p.2] |
 

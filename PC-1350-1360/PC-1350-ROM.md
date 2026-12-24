@@ -1,8 +1,8 @@
 # PC-1350 ROM
 
 Summary: What the PC-1350's ROM contains, the memory at 8000 (program modules, extension ROM), and its bugs with triggers.
-Scope: PC-1350, version with `ROM:pc1350/bas-1350.rom`. The PC-2500 shares most of the code: [PC-2500-ROM.md](PC-2500-ROM.md). Memory map: [PC-1350-Memory-Map.md](PC-1350-Memory-Map.md); PC-1360: [PC-1360-ROM-Defects.md](PC-1360-ROM-Defects.md).
-Sources: ROM:pc1350/*, ROM:pc1360/*, ROM:pc1450/*, EMU (MAME pc1350 with these images)
+Scope: PC-1350, ROM version 1 (`ROM:pc1350/bas-1350.rom`); what version 0 does otherwise in its own section. The PC-2500 shares most of the code: [PC-2500-ROM.md](PC-2500-ROM.md). Memory map: [PC-1350-Memory-Map.md](PC-1350-Memory-Map.md); PC-1360: [PC-1360-ROM-Defects.md](PC-1360-ROM-Defects.md).
+Sources: ROM:pc1350/*, ROM:pc1350v0/*, ROM:pc1360/*, ROM:pc1450/*, EMU (MAME pc1350 with these images)
 Status: ROM-verified; most bugs also seen in MAME, none on a real PC-1350
 
 The ROM shares its source with the PC-1450 (hardware, serial port, TEXT, tape), the PC-1260 (display rows) and the PC-1401 (evaluator); the graphics statements are the forerunner of the PC-1360's.
@@ -73,3 +73,37 @@ The ROM shares its source with the PC-1450 (hardware, serial port, TEXT, tape), 
 | up arrow or LIST in a locked module | the bytes behind the program end are shown as lines | [ROM:pc1350/bas-1350.rom@E208] | code |
 | CSAVE: program that fills its last 120-byte block, with the block sum FF | CLOAD does not find the end and the program is lost | [ROM:pc1350/bas-1350.rom@97DA] | code |
 | CLOAD M: error in the last block | not noticed | [ROM:pc1350/bas-1350.rom@9B12] | code |
+
+## Version 0
+
+`PEEK &FFF0` = 206. The CPU ROM is the same; most of the BASIC ROM lies elsewhere, so only its jump vectors 8006-8089 and the CPU ROM may be called by
+programs for both versions. Eleven of the defects above were tried again in MAME and are in version 0, too (1,POINT; A(1,2)=5; STR$ of a comparison; computed USING; wrongly typed numbers; DMS; 1/7 after a memory loss; (-128)^A; DIM A$(3)*B(1); READ with a label line; PSET (10,LN 0)); the others were not. Addresses here are version 0 addresses.
+
+**Binary serial transfer.** Version 0 accepts the code `B` in OPEN with 8 data bits, `OPEN "1200,N,8,1,B,C,&1A"` (version 1: ERROR 1) [ROM:pc1350v0/bas-1350.rom@FA08]. Without checksums:
+
+| Statement | Bytes | Source |
+|---|---|---|
+| SAVE, LOAD | FF, length − 1 (high, low), the program | [ROM:pc1350v0/bas-1350.rom@F2A6] |
+| SAVE, LOAD in RESERVE mode | FF, the 144 bytes 6F6F-6FFE | [ROM:pc1350v0/bas-1350.rom@F30D] |
+| PRINT #1, INPUT #1: A-Z, A(n) | FE 00 00 00 00, 8 bytes per variable (last byte first), 0D | [ROM:pc1350v0/bas-1350.rom@F184] |
+| arrays, two-letter variables | the 5 label bytes of the entry, then the data | [ROM:pc1350v0/bas-1350.rom@F22F] |
+
+Defects that version 1 no longer has:
+
+| Trigger | Effect | Address | Seen |
+|---|---|---|---|
+| `LEN (B$(0)+"25 characters")` with 58 characters in B$(0) | 83 instead of ERROR 5: the string runs into the input line | [ROM:pc1350v0/cpu-1350.rom@0E3F] | MAME |
+| `"A"+STR$ LEN "XY"` | `2X` instead of `A2` | [ROM:pc1350v0/bas-1350.rom@8C4C] | MAME |
+| `DIM B(5):PRINT #A(1)` | ERROR 3; afterwards A(n) no longer means A-Z | [ROM:pc1350v0/bas-1350.rom@9D39] | MAME |
+| INPUT with a prompt, SHIFT + left | the cursor goes into the prompt | [ROM:pc1350v0/bas-1350.rom@E248] | MAME |
+| INPUT at a CURSOR position, wrong answer, then CLS or a cursor key | the message stays; the answer comes back in column 0 | [ROM:pc1350v0/bas-1350.rom@DF6E] [ROM:pc1350v0/bas-1350.rom@E0B4] | MAME |
+| BRK after CLS, or a cursor key after BRK, then typing | the line is drawn over the BREAK message | [ROM:pc1350v0/bas-1350.rom@CF14] [ROM:pc1350v0/bas-1350.rom@E0F5] | MAME |
+| `CURSOR 0,0:PRINT "X"` with the RUN line in the last row, then an error or BRK | the ERROR or BREAK message is not visible | [ROM:pc1350v0/bas-1350.rom@CFA6] | MAME |
+| string result of 73 and more characters | its last row is overwritten | [ROM:pc1350v0/bas-1350.rom@D99A] | MAME |
+| CSAVE M with locked memory | not refused | [ROM:pc1350v0/bas-1350.rom@955A] | MAME* |
+| automatic power-off, RAM card changed, power on | goes on with the old pointers | [ROM:pc1350v0/bas-1350.rom@86F9] | code |
+| `CLOAD?` of a file whose last block is full, more lines in memory | no error | [ROM:pc1350v0/bas-1350.rom@98C8] | code |
+| MERGE, then serial LOAD | the block pointers of the old program stay | [ROM:pc1350v0/bas-1350.rom@F3DA] | code |
+| RESTORE n in RAM with a program module in | searches the module | [ROM:pc1350v0/bas-1350.rom@C226] | code |
+| POKE, INPUT#, OPEN, CONSOLE in a program module | mostly ERROR 1 | [ROM:pc1350v0/bas-1350.rom@C168] [ROM:pc1350v0/bas-1350.rom@9F8B] [ROM:pc1350v0/bas-1350.rom@F945] [ROM:pc1350v0/bas-1350.rom@FA8F] | code |
+| BREAK, single step or TRON in a program module | wrong line number | [ROM:pc1350v0/bas-1350.rom@A876] | code |
