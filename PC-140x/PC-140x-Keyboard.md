@@ -416,7 +416,8 @@ PC-1403 loop, read off the code [ROM:pc1403/introm.bin@149A] [ROM:pc1403/introm.
 ## Katakana input (PC-1403 / PC-1403H)
 
 The ROM of the export PC-1403H holds the complete Japanese mode: katakana on the display and the printer, and romaji
-input. Two bits switch it on, without a change to the hardware:
+input. Two bits switch it on, without a change to the hardware (other models:
+[Japanese-Mode.md](../Shared/Japanese-Mode.md)):
 
 | Step | Effect | Source |
 |---|---|---|

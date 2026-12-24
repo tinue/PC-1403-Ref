@@ -46,6 +46,7 @@ the source rank. Read it once before you add facts or settle a conflict.
 | 15-pin serial (PC-1350/1360/1460/1475), CE-130T | `Shared/15-Pin-Serial.md` |
 | Printers, cassette interfaces, disk drive, memory modules | `Shared/Peripherals.md` |
 | Cassette encoding, headers, checksums, file types | `Shared/Tape-Format.md` |
+| Katakana (Japanese mode) on an export machine: the POKEs per model | `Shared/Japanese-Mode.md` |
 | BASIC program layout in memory/on tape, token tables | `Shared/BASIC-Program-Format.md` (tables: `Shared/data/tokens-*.csv`) |
 
 ## PC-140x (PC-1401, 1402, 1403, 1403H, 1421; EL-5500II/III)

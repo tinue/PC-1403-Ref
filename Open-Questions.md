@@ -280,6 +280,7 @@ converter (data "given by the user") maps 2040 to line 1 positions 13–24 and 2
 The ROM accepts katakana (CHR$ 161–223, the key mark) only when no strap joins IB3 and IB4 (203C b7) [ROM:pc1260/cpu-1260.rom@191A].
 One PC-1261 has the strap, so no katakana: `PEEK &203C` in RUN mode shows 8 [HW:2026-12-22 PC-1261]. Which models lack
 it, only the Japanese ones?
+`POKE &203C,136` switches it on for a machine with the strap ([Japanese-Mode.md](Shared/Japanese-Mode.md)).
 *Test:* HW: `PEEK &203C` in RUN mode on a Japanese machine: 136 = katakana, 8 = strap.
 
 ### PC-126x display images at 3000/3800
