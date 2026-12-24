@@ -413,6 +413,39 @@ PC-1403 loop, read off the code [ROM:pc1403/introm.bin@149A] [ROM:pc1403/introm.
 | OUT5 (gate array, 3E00 bit 7) "Japan/Export version selection" | the ROM writes 80 to 3E00, reads IA8, and clears FF16 bit 7 (Japanese mode) when IA8 is high, sets it when IA8 stays low: a missing link from OUT5 to IA8 selects the Japanese mode. An export PC-1403H has the link: FF16 reads 00 after power-on | [S:SCHULZE-1403-SPB p.277] [ROM:pc1403/introm.bin@0F3B] [HW:2026-12-01 PC-1403H] |
 | Reset button | CPU pin RES; with a key held keeps the program, alone leads to `MEMORY ALL CLEAR O.K.?` | [S:SCHULZE-1403-SPB p.275] [S:LAUE-1403-SH p.108] |
 
+## Katakana input (PC-1403 / PC-1403H)
+
+The ROM of the export PC-1403H holds the complete Japanese mode: katakana on the display and the printer, and romaji
+input. Two bits switch it on, without a change to the hardware:
+
+| Step | Effect | Source |
+|---|---|---|
+| `POKE &FF16,128` | Japanese mode, in place of the missing link above; the next power-on clears it again | [HW:2026-12-24 PC-1403H] [ROM:pc1403/introm.bin@0F3B]; the clearing: [EMU:c1403h-kana] |
+| `POKE &303C,1` | katakana input, the カナ mark lights; in place of the KANA key, which the export panel lacks | [HW:2026-12-24 PC-1403H] [ROM:pc1403/extrom08.bin@5BB7] |
+
+Example, in RUN mode after the two POKEs: `SHIFT W`, `H A R O − W A − R U D O`, `SHIFT W`, `ENTER` shows ﾊﾛ-ﾜ-ﾙﾄﾞ
+(the minus sign stands in for the long vowel mark) [HW:2026-12-24 PC-1403H].
+
+- A letter shows as itself until a vowel completes the syllable, then the kana replaces it
+  [ROM:pc1403/extrom0b.bin@5761]. SHIFT + key gives its usual character, so `SHIFT W` is the quote mark.
+- Commands cannot be typed while カナ is lit, their letters become kana: `POKE &303C,0` gives ERROR 1. Switching off
+  and on ends the mode [EMU:c1403h-kana].
+- SML toggles the small kana (303C b1) for the next syllable: SML, T, U gives ｯ [ROM:pc1403/extrom08.bin@5BCD]
+  [EMU:c1403h-no-link].
+- Without 303C b0, `CHR$` shows the kana as soon as FF16 b7 is set: `CHR$ 177` is ｱ [EMU:c1403h-kana].
+- With the link open the ROM sets FF16 b7 itself at every start; kana strings then work in program lines, `LIST`,
+  `LEN` (one per kana), and on the CE-126P with `LLIST` and `LPRINT` [EMU:c1403h-no-link].
+
+Keys with a kana function. The first three positions have no key on the export panel
+[ROM:pc1403/extrom08.bin@4240] [ROM:pc1403/extrom0b.bin@55B5]:
+
+| Key | Code | Gives |
+|---|---|---|
+| KO5 × IA5 | 3F | KANA: katakana input on/off, only with FF16 b7 set |
+| KO6 × IA5 | 47 | the voicing marks ﾞ and ﾟ in turn; after a lone N or M the kana ﾝ; with SHIFT the middle dot ･ |
+| KO7 × IA5 | 4F | the long vowel mark ｰ; with SHIFT `\` (¥ in Japanese mode) |
+| +/−, x→M, RM, M+ | 3A, 1F, 27, 2F | ｡ ｢ ｣ ､ while カナ is lit |
+
 ## Emulator model
 
 Per `INA`: start from the IA output latch (5C) bits that are outputs; add IA m for every pressed key whose strobe line

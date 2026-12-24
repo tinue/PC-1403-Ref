@@ -121,9 +121,11 @@ Same offsets on both generations: PC-1403 303C/303D/307C, PC-1401 603C/603D/607C
   exactly these values [ROM:pc1401/bas-1401.rom@C293] [ROM:pc1403/extrom08.bin@747F]; the DRG key cycles
   DEG → RAD → GRAD [ROM:pc1403/extrom08.bin@4FDF] [ROM:pc1401/cpu-1401.rom@149D]. Laue tested the odd combinations
   (DE + RAD acts as RAD) [S:LAUE-1403-SH p.32]. An emulator must draw DE, G and RAD as three separate segments.
-- Katakana: with FF16 bit 7 set and 303C bit 0, codes A0–DF show katakana [S:SCHULZE-1403-SPB p.208]; Laue says
-  the Japanese characters are not displayed on his machine, only printed [S:LAUE-1403-SH p.32]. The PC-1403 ROM does
-  hold katakana glyphs (see the character generator).
+- Katakana: with FF16 bit 7 set, codes A0–DF show katakana [ROM:pc1403/extrom09.bin@44C7]. Schulze also asks for 303C
+  bit 0 [S:SCHULZE-1403-SPB p.208], but that bit only switches the input to katakana [EMU:c1403h-kana]. Laue says the
+  Japanese characters are not displayed on his machine, only printed [S:LAUE-1403-SH p.32]; an export PC-1403H does
+  display them, and its glass has the カナ mark [HW:2026-12-24 PC-1403H]. How to switch it on and type:
+  [PC-140x-Keyboard.md](PC-140x-Keyboard.md#katakana-input-pc-1403--pc-1403h).
 - PC-1401: the ROM writes 603C (STAT, b3), 603D (CAL/HYP/SHIFT) and 607C (E, M, ( ), angle) when it redraws the CAL
   display [ROM:pc1401/bas-1401.rom@89D5] [ROM:pc1401/bas-1401.rom@8A12]; BUSY is bit 0 of 603D
   [ROM:pc1401/bas-1401.rom@A1C7]. The manuals list the symbols per model [S:OM-1401-EN p.27] [S:OM-1403-EN p.27-28].
