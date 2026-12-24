@@ -65,6 +65,9 @@ internal ROM equals the version 5 image; the banks are a different build (`roms/
 `romsum` on Christian Becker's PC-1360 with ROM version 5 (serial 17000362) gave all nine parts `OK` (`IN 8FC9BF75`, `00 AFE1D3D6` … `07 BA7384B6`): the
 version 5 images of PockEmul and MAME are the ROM of a real machine [HW:2026-12-16 PC-1360].
 
+`romsum` on Patrick Zumstein's PC-1475 (serial 7701720Y) gave all nine parts `OK` (`IN 400986AE`, `00 27EEEC1A` … `07 20C771FD`): the PC-1475
+images of PockEmul (`roms/pc1475/`), their only source, are the ROM of a real machine [HW:2026-12-24 PC-1475].
+
 ## PC-1460 checksums and dump
 
 `romsum` (PC-1403-ROM) on Christian Becker's PC-1460 (serial 67009775), banks selected with latch values 00–03 (see
