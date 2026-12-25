@@ -3,7 +3,7 @@
 Summary: What the PC-1475's ROM contains, its double precision, matrix and statistics CALLs, and its bugs with triggers.
 Scope: PC-1475. Memory: [PC-1475-Memory-Map.md](PC-1475-Memory-Map.md). What it shares with the PC-1360: [../PC-1350-1360/](../PC-1350-1360/).
 Sources: ROM:pc1475/*
-Status: ROM-verified; no emulator runs this machine, nothing was tried on a real one. Column *Seen*: **run** = the ROM's routine run by itself on a small CPU core (file card: with a model of the card), **code** = read only
+Status: ROM-verified; nothing here was tried on a real machine. Calc-U-1600 runs the ROM: there the file card in slot 2 gives `DSKF 3` = 58624 with 64 KB and 28160 with 32 KB. Column *Seen*: **run** = the ROM's routine run by itself on a small CPU core (file card: with a model of the card), **code** = read only
 
 `B2:5462` = bank 2, address 5462. The ROM is the PC-1360's, bank for bank, with the PC-1403's CAL mode and matrices (banks 6 and 7); double precision, the RAM file card and the statistics are new.
 
