@@ -168,6 +168,11 @@ Hex code = what 0E68 returns and 149A stores at FF5E; Dec = Schulze's `PEEK` val
 The positions without a key still have table entries (16, 14, 18, 19), so the ROM was laid out for keys this panel
 lacks (unverified). The layout file lists 76 keys plus `brk`, matching the matrix.
 
+The PC-1460 has this matrix and one of those keys: LOCK, in front of Q, at matrix code 1A (IA6 × IA7), table entry 16. It switches
+FF8B b0 and SHIFT together [ROM:pc1460/extrom00.bin@50E8]: SHIFT stays lit for every key until LOCK is pressed again, while the SHIFT
+key's goes off with the next key [EMU:c1460-lock]. That this place in the matrix is the LOCK key follows from the entry and the
+ROM, not from a measurement.
+
 ## PC-1401 / PC-1402 matrix
 
 No schematic is in the catalog. The matrix below is reconstructed from the scan routine (strobe and sense of each code)
