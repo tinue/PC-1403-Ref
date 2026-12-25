@@ -59,10 +59,10 @@ are in `roms/README.md`.
 A PC-1403H (serial 87004083) was dumped on 2026-11-28 through the CE-126P (`CSAVE M` of each part, copied to RAM
 with `MVWP`): the internal ROM and all four banks are byte-identical to the PC-1403 set [HW:2026-11-28 PC-1403H].
 
-A PC-1360 with ROM version 2 (Christian Becker's, serial 67048577) was dumped on 2026-12-15 to a CE-140F (PC-1403-ROM `dumper/pc1360/`, parts 1-9): its
+A PC-1360 with ROM version 2 (a user's, serial 67048577) was dumped on 2026-12-15 to a CE-140F (PC-1403-ROM `dumper/pc1360/`, parts 1-9): its
 internal ROM equals the version 5 image; the banks are a different build (`roms/pc1360v2/`) [HW:2026-12-15 PC-1360].
 
-`romsum` on Christian Becker's PC-1360 with ROM version 5 (serial 17000362) gave all nine parts `OK` (`IN 8FC9BF75`, `00 AFE1D3D6` … `07 BA7384B6`): the
+`romsum` on a user's PC-1360 with ROM version 5 (serial 17000362) gave all nine parts `OK` (`IN 8FC9BF75`, `00 AFE1D3D6` … `07 BA7384B6`): the
 version 5 images of PockEmul and MAME are the ROM of a real machine [HW:2026-12-16 PC-1360].
 
 `romsum` on Patrick Zumstein's PC-1475 (serial 7701720Y) gave all nine parts `OK` (`IN 400986AE`, `00 27EEEC1A` … `07 20C771FD`): the PC-1475
@@ -70,7 +70,7 @@ images of PockEmul (`roms/pc1475/`), their only source, are the ROM of a real ma
 
 ## PC-1460 checksums and dump
 
-`romsum` (PC-1403-ROM) on Christian Becker's PC-1460 (serial 67009775), banks selected with latch values 00–03 (see
+`romsum` (PC-1403-ROM) on a user's PC-1460 (serial 67009775), banks selected with latch values 00–03 (see
 [../PC-14x5-1475/PC-14x5-1475-Machine-Overview.md](../PC-14x5-1475/PC-14x5-1475-Machine-Overview.md#bank-switching)).
 CRC-32 as MAME lists it; `IN` gave the same value in two runs [HW:2026-12-05 PC-1460]:
 
