@@ -16,7 +16,7 @@ The ROM is a PC-1401 (CAL mode, statistics, 16 characters) with the PC-1403's ad
 
 | Case | What the ROM does | Source |
 |---|---|---|
-| RAM base | the first signature 10 11 12 13 14 15 at 5800, 5000, 4000 or 2000; base+06–2F is a copy of 5F00–5F29, the program starts at base+30 | [ROM:pc1450/bas-1450.rom@991D] |
+| RAM base (all RAM is on the card) | the first signature 10 11 12 13 14 15 at 5800, 5000, 4000 or 2000; base+06–2F is a copy of 5F00–5F29, the program starts at base+30 | [ROM:pc1450/bas-1450.rom@991D] |
 | RESET alone | ALL RESET; a program locked with `PASS "w";` stays | [ROM:pc1450/bas-1450.rom@98E0] |
 | RESET with a key held | nothing is checked or cleared; BRK counts as a key | [ROM:pc1450/bas-1450.rom@9913] |
 | card last used in a PC-1350 | the program stays, the variables go: the PC-1350 writes 42H to the cell (5F1E here) where the PC-1450 writes 43H | [ROM:pc1450/bas-1450.rom@9A05] [ROM:pc1350/bas-1350.rom@86AD] |
@@ -59,5 +59,4 @@ Not here: the PC-1401's LEN, CHR$ kana, CUR, READ label and LLIST BRK bugs (from
 |---|---|
 | `10 AB$="ABCDEFGHIJKLM"`, `20 PRINT USING "&&&&&&&&&&";AB$,"X"`, RUN | `ABCDEFGH` without the X |
 | `HSN 0.0009` | 9.000001041E-04 (correct 9.000001215E-04) |
-| without a card: `PEEK &5800` … `PEEK &5805` | 16, 17, 18, 19, 20, 21 |
 | `1234+`, SIN key, `5+`, SIN key | `34+SIN 5+SIN _` (correct `1234+SIN 5+SIN _`) |

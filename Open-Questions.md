@@ -305,10 +305,6 @@ The PC-1360 service manual prints C0 as E800–FFFF and E000–FFFF, but its dra
 The ROM has eight banks (128 KB), the dump four; bank 0B calls 0C and 0E [ROM:pc1425/b3-1425.bin@4128]. Their contents are known only from the calls ([PC-14x5-1475/PC-1425-ROM.md](PC-14x5-1475/PC-1425-ROM.md)).
 *Test:* HW: write 0C–0F to 3C00 from ML, dump 4000–7FFF.
 
-### PC-1450: is 6000–6FFF RAM fitted?
-Saretz: system area 5C30–5FFF, LCD 7000–70BF, 6000–6FFF a "4 KB RAM option" [S:SARETZ-1350-SPB-B p.169]. The ROM uses 5F01 and probes 5800/5000/4000/2000 [ROM:pc1450/bas-1450.rom@991D]. Which machines have RAM at 6000?
-*Test:* HW: PC-1450 without card, POKE/PEEK 6000 and 6800.
-
 ### PC-1350 MLRM internal inconsistencies
 Blink character 6F35 (grid) vs 6F36 (table); blink cursor high byte 788E vs 788C (also given as cursor Y); CURRENT TOP low/high 38/39 vs 39/38; RAM2 decode row shows A11 = 0 [S:SHARP-1350-MLRM p.145] [S:SHARP-1350-MLRM p.147-150] [S:SHARP-1350-MLRM p.188].
 *Test:* HW/EMU: PEEK 6F35/6F36 and 788C–788E while the cursor blinks.

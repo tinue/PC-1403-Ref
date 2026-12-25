@@ -2,14 +2,14 @@
 
 Summary: Model differences, chips and banking of the PC-1425, 1450, 1460, 1475 and 1280.
 Scope: PC-1425, PC-1450 (= EL-5520), PC-1460, PC-1475, PC-1280, PC-1285. Memory maps: [PC-1475-Memory-Map.md](PC-1475-Memory-Map.md) (with PC-1450 and PC-1425 tables). The PC-1460's ROM: [PC-1460-ROM.md](PC-1460-ROM.md). The PC-1403, whose design the PC-1425/1460 share, is in [../PC-140x/](../PC-140x/); the PC-1360, whose gate-array design the PC-1475/1280 share, is in [../PC-1350-1360/](../PC-1350-1360/).
-Sources: SM-1475, SM-1285, SCHULZE-1403-SPB, SARETZ-1350-SPB-B, PC-1460-OPERATION-MANUAL-EN, CE-2H64M-MANUAL, ROM:pc1425, ROM:pc1450, ROM:pc1475, report-pc140x, HW:2026-12-05 PC-1460
-Status: cited. PC-1475/1280/1285 hardware from Sharp service manuals; PC-1425/1450 hardware from Saretz and the ROM dumps only (no service manual in the catalog).
+Sources: SM-1475, SM-1285, SCHULZE-1403-SPB, SARETZ-1350-SPB-B, PC-1460-OPERATION-MANUAL-EN, CE-2H64M-MANUAL, ROM:pc1425, ROM:pc1450, ROM:pc1475, report-pc140x, HW:2026-12-05 PC-1460, HT-DEKO-PC-1450, HW:2026-12-25 PC-1450
+Status: cited. PC-1475/1280/1285 hardware from Sharp service manuals; PC-1425/1450 hardware from Saretz and the ROM dumps, the start without a card seen on a real PC-1450 (no service manual in the catalog).
 
 These machines fall into three hardware designs:
 
 | Design | Models | Like | Key traits | Source |
 |---|---|---|---|---|
-| A: PC-1350-style decoder | PC-1450 (EL-5520) | PC-1350 | 8 KB CPU ROM + 32 KB ROM at 8000–FFFF, full-size card slot at 2000–5FFF, system RAM 5C00–5FFF, LCD RAM 7000, key strobe 7E00 | [S:SARETZ-1350-SPB-B p.169] [ROM:pc1450/cpu-1450.rom@058F] |
+| A: PC-1350-style decoder | PC-1450 (EL-5520) | PC-1350 | 8 KB CPU ROM + 32 KB ROM at 8000–FFFF, full-size card slot at 2000–5FFF, system RAM 5C00–5FFF (on the card), LCD RAM 7000, key strobe 7E00 | [S:SARETZ-1350-SPB-B p.169] [ROM:pc1450/cpu-1450.rom@058F] |
 | B: PC-1403-style gate array | PC-1425, PC-1460 | PC-1403 | 8 KB CPU ROM + 16 KB banks at 4000–7FFF (latch 3C00), LCD RAM 3000, ports 3A00/3E00, RAM (card) at the top of 8000–FFFF | [S:SCHULZE-1403-SPB p.273] [S:SARETZ-1350-SPB-B p.175] [S:SARETZ-1350-SPB-B p.181] |
 | C: PC-1360-style gate array | PC-1475, PC-1280, PC-1285 | PC-1360 | 8 KB CPU ROM + 8 × 16 KB banks (register 3400), LCD RAM 2800/2A00, gate-array registers 2E00–3FFF, two half-size card slots at 8000–FFFF | [S:SM-1475 p.2] [S:SM-1285 p.2] |
 
@@ -21,13 +21,15 @@ manual's map names "PC-1470U/75" and "PC-1280/1285" as the two settings of one g
 | Model | CPU mask | Clock | ROM (int + ext) | RAM | Display | Notes | Source |
 |---|---|---|---|---|---|---|---|
 | PC-1425 | SC61860A31, as PC-1403 (the CPU ROM is the same) | 768 kHz (unverified) | 8 K + 8 × 16 K, SC6976T (dump: 4 banks) | card only, 2–32 KB full- or half-size; CE-212M supplied | 24 characters | statistics functions; 2-byte tokens | [S:SARETZ-1350-SPB-B p.172-173] [S:SARETZ-1350-SPB-B p.182] [R:report-pc140x] |
-| PC-1450 (EL-5520) | unknown | 768 kHz [R:report-pc140x] | 8 K + 32 K | full-size card (CE-201M …) in 2000–5FFF; system RAM at 5C00–5FFF | 16 characters | | [S:SARETZ-1350-SPB-B p.169] [S:SARETZ-1350-SPB-B p.172] [R:report-pc140x] |
+| PC-1450 (EL-5520) | unknown | 768 kHz [R:report-pc140x] | 8 K + 32 K | no internal RAM, needs a card (CE-201M …) in 2000–5FFF; system RAM at 5C00–5FFF, on the card | 16 characters | | [HW:2026-12-25 PC-1450] [S:HT-DEKO-PC-1450] [S:SARETZ-1350-SPB-B p.169] [S:SARETZ-1350-SPB-B p.172] [R:report-pc140x] |
 | PC-1460 | SC61860A29 (low-resolution scan) | — | "72 K bytes" (8 K + 64 K) | card only; 6878 bytes with CE-212M; CE-212M supplied | 24 characters | matrix operations, 15-pin SIO | [S:PC-1460-OPERATION-MANUAL-EN p.275-276] [S:SCHULZE-1403-SPB p.279] |
 | PC-1475 | SC61860A38 | 768 kHz | 8 K + 128 K (LH5310X8, 8 × 16 K) | no internal RAM; 2 half-size slots; program/data area 6558 bytes | 24 × 2 characters (5 × 7) | double-precision BASIC, database functions | [S:SM-1475 p.1] [S:SM-1475 p.4] [S:SM-1475 p.15] |
 | PC-1280 | (as PC-1285) | — | — | internal 8 KB RAM + card | 2 lines | gate-array bit 2E00 D0 = 1 | [S:SM-1285 p.1-2] |
 | PC-1285 | SC61860A38 | 768 kHz | 8 K + LH5310X9 (8 × 16 K) | card only (no internal RAM, no backup cell) | 2 lines | "application only" version of the PC-1280 | [S:SM-1285 p.1-3] [S:SM-1285 p.15] |
 
 - The PC-1475 has no internal RAM and does not run without a card [S:SM-1475 p.1].
+- The PC-1450 has no internal RAM either: all of it, the system area included, is on the card. Without a card it shows
+  only `*` at the right of the display, like the PC-1460 without one, and does nothing [HW:2026-12-25 PC-1450] [S:HT-DEKO-PC-1450].
 - Saretz writes that the PC-1425 uses the whole 128 KB of its SC6976T in 8 banks, where the PC-1403 uses half
   [S:SARETZ-1350-SPB-B p.172]. The ROM confirms it: it calls banks 0C and 0E, which the dump lacks
   [ROM:pc1425/b3-1425.bin@4128].
@@ -96,7 +98,9 @@ Card list and compatibility: [../Shared/Peripherals.md](../Shared/Peripherals.md
 - PC-1425: one slot for full-size (CE-201M/202M/203M) or half-size (CE-210M … CE-2H32M) cards; Becker & Partner sold
   2 × 16 KB and 2 × 32 KB switchable cards [S:SARETZ-1350-SPB-B p.173-174].
 - PC-1460: CE-201M/202M/203M and CE-210M/211M/212M/2H16M [S:PC-1460-OPERATION-MANUAL-EN p.276].
-- PC-1450: full-size cards in 2000–5FFF (8 KB card from 4000, 16 KB from 2000) [S:SARETZ-1350-SPB-B p.169].
+- PC-1450: full-size or half-size cards [S:HT-DEKO-PC-1450] [S:POCKET-FREE-FR-CE-212M-E] in 2000–5FFF (8 KB card from 4000, 16 KB from 2000) [S:SARETZ-1350-SPB-B p.169].
+  A 32 KB card works, but only 16 KB of it are used: `MEM` gives 15358 [HW:2026-12-25 PC-1450] [S:HT-DEKO-PC-1450], which is
+  2030–5C2F less 2 bytes.
 
 ## Connectors
 

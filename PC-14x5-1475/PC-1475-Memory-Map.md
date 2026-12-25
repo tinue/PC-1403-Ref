@@ -2,7 +2,7 @@
 
 Summary: Memory map of the PC-1475 with PC-1280/1285, PC-1450 and PC-1425 tables.
 Scope: PC-1475 (main part), PC-1280/PC-1285 differences; PC-1450 (EL-5520) and PC-1425 as separate tables at the end. PC-1460: same map as the PC-1403, see [../PC-140x/PC-1403-Memory-Map.md](../PC-140x/PC-1403-Memory-Map.md). Hardware: [PC-14x5-1475-Machine-Overview.md](PC-14x5-1475-Machine-Overview.md).
-Sources: SM-1475, SM-1285, SM-1360, SARETZ-1350-SPB-B, SCHULZE-1403-SPB, ROM:pc1475/cpu-1475.rom, ROM:pc1475/b0-1475.rom … b7-1475.rom, ROM:pc1450/cpu-1450.rom, ROM:pc1450/bas-1450.rom, ROM:pc1425/cpu-1425.bin, ROM:pc1425/b0-1425.bin … b3-1425.bin, report-pc140x
+Sources: SM-1475, SM-1285, SM-1360, SARETZ-1350-SPB-B, SCHULZE-1403-SPB, ROM:pc1475/cpu-1475.rom, ROM:pc1475/b0-1475.rom … b7-1475.rom, ROM:pc1450/cpu-1450.rom, ROM:pc1450/bas-1450.rom, ROM:pc1425/cpu-1425.bin, ROM:pc1425/b0-1425.bin … b3-1425.bin, report-pc140x, HT-DEKO-PC-1450, HW:2026-12-25 PC-1450
 Status: cited; PC-1475 register map from the service manual, bank switching and register writes ROM-verified; PC-1475 system-RAM names assumed from the PC-1360 (same addresses used by the ROM); PC-1450/1425 from Saretz plus ROM spot checks.
 
 ## PC-1475 64 KB map
@@ -151,7 +151,8 @@ the PC-1285 manual) [S:SM-1475 p.2] [S:SM-1285 p.2]; its meaning is not clear.
 
 ## PC-1450 (EL-5520)
 
-Saretz's memory map (decimal in the book) [S:SARETZ-1350-SPB-B p.169], with ROM checks:
+Saretz's memory map (decimal in the book) [S:SARETZ-1350-SPB-B p.169], with ROM checks. The machine has no RAM of its own: everything in 2000–5FFF,
+the system RAM included, is on the card, and without one it does not work [HW:2026-12-25 PC-1450] [S:HT-DEKO-PC-1450].
 
 | From | To | Use | Source |
 |---|---|---|---|
@@ -160,7 +161,7 @@ Saretz's memory map (decimal in the book) [S:SARETZ-1350-SPB-B p.169], with ROM 
 | 4000 | 5C2F | first 8 KB RAM, or 5000–5C2F with a 4 KB extension (program area) | [S:SARETZ-1350-SPB-B p.169] |
 | 5C30 | 5CFF | fixed variables | [S:SARETZ-1350-SPB-B p.169] |
 | 5D00 | 5FFF | system RAM 1 (FOR stack 5E06, string buffer 5E60–5EAF, input buffer 5EB0–5EFF, pointers 5F01…) | [S:SARETZ-1350-SPB-B p.144-145] [S:SARETZ-1350-SPB-B p.169] |
-| 6000 | 6FFF | "4 KB RAM option for machine code (internal)" | [S:SARETZ-1350-SPB-B p.169] |
+| 6000 | 6FFF | "4 KB RAM option for machine code (internal)"; an option, not fitted in the bare machine | [S:SARETZ-1350-SPB-B p.169] |
 | 7000 | 70BF | system RAM 2: LCD driver RAM (cleared by the CPU ROM) | [S:SARETZ-1350-SPB-B p.169] [ROM:pc1450/cpu-1450.rom@004B] |
 | 70C0 | 7FFF | unused / images | [S:SARETZ-1350-SPB-B p.169] |
 | 7E00 | | key strobe (write) | [ROM:pc1450/cpu-1450.rom@058F] |
@@ -176,7 +177,7 @@ Saretz's memory map (decimal in the book) [S:SARETZ-1350-SPB-B p.169], with ROM 
   like the PC-1403's status bytes 303C/303D/307C [ROM:pc1450/cpu-1450.rom@0ACD]. Status bits, start-up, signature of the card:
   [PC-1450-ROM.md](PC-1450-ROM.md).
 - The research notes give "6000–6FFF RAM" and "LCD 7000–708F" [R:report-pc140x]; the ROM and Saretz put the system
-  RAM at 5C30–5FFF and the driver RAM at 7000–70BF (see open questions).
+  RAM at 5C30–5FFF and the driver RAM at 7000–70BF. All RAM is on the card, so none is fitted at 6000 [S:HT-DEKO-PC-1450].
 
 ## PC-1425
 

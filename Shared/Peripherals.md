@@ -91,6 +91,10 @@ Disks written by the PC-1360 and by the PC-1460/1403/1425 are partly incompatibl
 | CE-2H32M | 32 KB | 42 × 54 mm | as CE-2H16M | [S:SM-1360 p.2] [S:POCKET-FREE-FR-CE-2H32M-E] |
 | CE-2H64M | 64 KB | 42 × 54 × 2.8 mm, CR1616 backup (≈5 years in the computer, ≈12 months out) | the manual's table lists PC-1280 and PC-1475 (memory / RAM-file use; table poorly legible) | [S:CE-2H64M-MANUAL p.1] |
 
+A small card in a full-size slot (PC-1425, 1450, 1460) needs no adapter: a loose plastic guard plate fills the rest of the slot. Its label:
+"Insert this guard plate when using the CE-212M or equivalent size RAM card" [HW:2026-12-24 PC-1460]. The plate also fits the PC-1350 and
+PC-2500; whether small cards work there is not documented (unverified).
+
 The PC-1360 takes up to two small cards; their addresses depend on the sizes combined (table in the service manual)
 [S:SM-1360 p.3]. Circuit diagrams of the CE-201M and CE-202M are in the PC-1350 machine-language manual
 [S:SHARP-1350-MLRM p.191, p.193]. For the PC-1403, Schulze lists internal 32 KB / 2 × 32 KB expansions

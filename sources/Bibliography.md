@@ -246,6 +246,12 @@ Text: `good` = searchable cache, `partial` = some pages unreadable, `none` = loo
 | `YAGSHI-ISA` | yagshi sc61860op | eng | 1 | good | `SC61860/PC-140x/web/yagshi_sc61860op.html` |
 | `YT2FSG-AS61860-POCKET-ASM` | yt2fsg AS61860 pocket asm | eng | 1 | good | `SC61860/PC-140x/web/yt2fsg_AS61860_pocket_asm.html` |
 
+## PC-14x5-1475
+
+| ID | Title | Lang | Pages | Text | Path |
+|---|---|---|---|---|---|
+| `HT-DEKO-PC-1450` | SHARP PC-1450 no tsukaikata, ht-deko.com (read 2026-12-25) | jpn | 1 | none | `` |
+
 ## external
 
 | ID | Title | Lang | Pages | Text | Path |

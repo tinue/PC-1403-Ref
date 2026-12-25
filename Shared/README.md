@@ -20,6 +20,6 @@ Interfaces and file formats common to the SC61860 machines.
 | [BASIC-Program-Format.md](BASIC-Program-Format.md) | all | ROM-verified | 13 | How a tokenised BASIC program is stored in RAM and on tape, and the token tables. |
 | [CE-126P.md](CE-126P.md) | all | cited | 14 | The CE-126P thermal printer and cassette interface: hardware, recorder hookup, what the host sends, and the printer's own 256-code character set with 5×7 bitmaps and Unicode code points. |
 | [Japanese-Mode.md](Japanese-Mode.md) | all | cited | 5 | Which SC61860 machines have katakana in their ROM, and the POKEs that switch on the display and the typing of it on an export machine. |
-| [Peripherals.md](Peripherals.md) | all | cited | 7 | Printers, cassette interfaces, disk drive and RAM cards of the SC61860 family. |
+| [Peripherals.md](Peripherals.md) | all | cited | 8 | Printers, cassette interfaces, disk drive and RAM cards of the SC61860 family. |
 | [Tape-Format.md](Tape-Format.md) | all | cited | 26 | Cassette encoding, headers, checksums and file types of CSAVE, CSAVE M and PRINT#. |
 <!-- files:end -->

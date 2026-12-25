@@ -626,6 +626,16 @@ HRAST-1403-NOTES:
   pages: 30
   text: good
   method: pdftotext+tesseract
+HT-DEKO-PC-1450:
+  path: ''
+  title: "SHARP PC-1450 no tsukaikata, ht-deko.com (read 2026-12-25)"
+  folder: PC-14x5-1475
+  kind: web
+  lang: jpn
+  origin: "https://ht-deko.com/pc1450/"
+  pages: 1
+  text: none
+  method: none
 JAPANESE-DIGIHORI-BLOG-POKECOMGO-PC1360:
   path: SC61860/PC-1350-1360/web/japanese/digihori_blog_pokecomgo_pc1360.html
   title: digihori blog pokecomgo pc1360
