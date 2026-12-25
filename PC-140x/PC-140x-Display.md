@@ -140,8 +140,13 @@ Same offsets on both generations: PC-1403 303C/303D/307C, PC-1401 603C/603D/607C
   PC-1401's bits [EMU:c1421-headless]. The ROM uses the other bits as: 603C b0 RAD, b1 G, b2 DE (`DEGREE` 06, `RADIAN`
   01, `GRAD` 03) [ROM:pc1421/bas-1421.rom@DAE4]; 603D b3 BGN (also the mode itself), b4 STAT, b5 FIN
   [ROM:pc1421/bas-1421.rom@8A25], b6 PRINT [ROM:pc1421/bas-1421.rom@CA67]; 607C b2 BAL, b3 INT, b4 PRN, b5 the sum
-  sign before INT or PRN [ROM:pc1421/bas-1421.rom@8A25]. Which segment of its glass each bit lights needs a photo of its
-  display.
+  sign before INT or PRN [ROM:pc1421/bas-1421.rom@8A25]. A loan worked out in FIN mode sets them one after the other as the
+  manual describes the signs [EMU:c1421-loan].
+- PC-1421 glass: the top row holds BUSY, DEF, SHIFT, BGN, then after a gap Σ, PRN, INT, BAL, M (inverted) and E; below the
+  characters are bars over the printed PRINT, over FIN and STAT (both of CAL) and over RUN and PRO (both of BASIC); CAL and
+  BASIC are printed inverted and have no segment, nor has the angle unit (603C b0-b2)
+  [S:EL-5510-PC-1421-INSTRUCTION-MANUAL-EN p.22]. BUSY, DEF, SHIFT, M and E lie where the PC-1401's do. That each named bit
+  lights the sign of its name is taken from the ROM and the manual, not seen on a machine.
 
 ### Wiring an emulator to the faceplate layouts (`<model>-layout.json`)
 
@@ -181,7 +186,7 @@ section). The PC-1403's glass is the PC-1403H's.
 Measured on close-up photos of the glass, each tied to the dot grid seen in it, and on full photos of both machines
 [HW:2026-12-06 PC-1401] [HW:2026-12-05 PC-1401] [HW:2026-12-05 PC-1402]. Unit: p, the horizontal dot pitch. x from the
 left edge of the first cell's first dot, y down from the top edge of the dots' top row. The PC-1402's glass is the
-PC-1401's. The PC-1421 has the same dot grid; its indicators and captions differ (not measured).
+PC-1401's. The PC-1421 has the same dot grid; its indicators and captions differ (status symbols, above).
 
 | Item | Geometry |
 |---|---|
