@@ -50,4 +50,6 @@ Note on the PC-1260/61 clock: 768 kHz per the schematic and the parts lists [S:S
 
 - PC-1246, 1247, 1248, Tandy PC-8 and PC-1405G use the **4-bit SC61720** [R:report-cpu]. The NAS holds some of their
   manuals (PC-125x-126x folder) for completeness only.
-- PC-1404G: 768 kHz, 24 K ROM, 2 K RAM [R:report-pc140x]; CPU not confirmed.
+- PC-1404G: 768 kHz, 24 K ROM, 2 K RAM [S:RSWARTZ-PC-1404G-1405G]. It does have an SC61860, mask A09: the chip and a 768K
+  resonator can be read on the board photo at <http://retropc.net/ohishi/museum/pc1404g.htm>. Listed here only because no ROM
+  dump exists.
