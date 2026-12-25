@@ -91,8 +91,8 @@ Card list and compatibility: [../Shared/Peripherals.md](../Shared/Peripherals.md
 
 - PC-1475/1280/1285: CE-210M, 211M, 212M, 2H16M, 2H32M in two half-size slots, mapped exactly as on the PC-1360
   (table in [../PC-1350-1360/PC-1360-Memory-Map.md](../PC-1350-1360/PC-1360-Memory-Map.md#ram-cards-8000-ffff))
-  [S:SM-1475 p.2-3]. The CE-2H64M (64 KB) leaflet lists the PC-1280 and PC-1475 [S:CE-2H64M-MANUAL p.1]; the slot
-  address register 3600 (card A15/A16) is the likely way to reach it (unverified).
+  [S:SM-1475 p.2-3]. The CE-2H64M (64 KB) leaflet lists the PC-1280 and PC-1475 [S:CE-2H64M-MANUAL p.1]; the
+  ROM reaches it through register 3600, as the RAM file card in slot 2 ([PC-1475-Memory-Map.md](PC-1475-Memory-Map.md)).
 - PC-1425: one slot for full-size (CE-201M/202M/203M) or half-size (CE-210M … CE-2H32M) cards; Becker & Partner sold
   2 × 16 KB and 2 × 32 KB switchable cards [S:SARETZ-1350-SPB-B p.173-174].
 - PC-1460: CE-201M/202M/203M and CE-210M/211M/212M/2H16M [S:PC-1460-OPERATION-MANUAL-EN p.276].

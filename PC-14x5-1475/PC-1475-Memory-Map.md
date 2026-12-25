@@ -64,16 +64,68 @@ The far-call routine at 138F has the same shape as the PC-1360's: target bank in
   ([../PC-1350-1360/PC-1360-Memory-Map.md](../PC-1350-1360/PC-1360-Memory-Map.md#ram-cards-8000-ffff))
   [S:SM-1475 p.3] [S:SM-1360 p.4]. The PC-1475 manual prints bank C0 for "2 KB + 32 KB" as F800–FFFF and for
   "4 KB + 32 KB" as F000–FFFF [S:SM-1475 p.3].
-- 3600 drives card address lines A15/A16 beyond the 32 KB window [S:SM-1475 p.5]; how the ROM uses it with the
-  CE-2H64M is not traced (unverified).
+- 3600 drives card address lines A15/A16 beyond the 32 KB window [S:SM-1475 p.5]. The ROM uses it for the RAM file
+  card (`F:`) only, always the card in slot 2: bank C1 (port F bit 2 := 1), 3C00 := 04, 3600 := page 0–3 of 32 KB;
+  back with 3600 := 00 [ROM:pc1475/b4-1475.rom@7E0B] [ROM:pc1475/b5-1475.rom@7F32].
+- As BASIC memory a card counts for the 32 KB at 8000–FFFF of page 0; the size is measured with 3600 = 00, so a
+  CE-2H64M gives 32 KB there [ROM:pc1475/b3-1475.rom@4F82].
+- Size of a file card: marks are written at the ends of 128, 64, 32 … 2 KB from the top down and read back. A smaller
+  card answers there with its own last byte, so it repeats: byte = (page × 8000 + address − 8000) mod size
+  [ROM:pc1475/b4-1475.rom@7D47]. The table of layouts has rows up to 128 KB [ROM:pc1475/b4-1475.rom@7CC2].
+- Room for files: 64 KB: 128 directory entries, 229 clusters of 256 bytes, `DSKF 3` = 58624; 32 KB: 110 clusters,
+  28160 [ROM:pc1475/b4-1475.rom@7CC2].
 
 ## PC-1475 display RAM
 
 Two drivers, 24 × 2 characters of 5 × 7 dots [S:SM-1475 p.1]. The ROM clears 2800–283B, 2840–287B, 2A00–2A3B and
-2A40–2A7B: four 60-byte rows of LCD columns [ROM:pc1475/b3-1475.rom@5323] [ROM:pc1475/b7-1475.rom@6904]. Bytes just
-after these runs (283C, 283D, 287C, 287D, 2A3C, 2A7C, 2ABB–2ABF) are read and written all over the ROM and are
-presumably status-symbol and system bytes, as on the PC-1360 [ROM:pc1475/cpu-1475.rom@11AA]
-[ROM:pc1475/cpu-1475.rom@1522]. Which run belongs to which line and column order are not yet traced.
+2A40–2A7B: four 60-byte rows of LCD columns [ROM:pc1475/b3-1475.rom@5323] [ROM:pc1475/b7-1475.rom@6904].
+
+| Row | Columns 0–11 | Columns 12–23 | Source |
+|---|---|---|---|
+| upper | 2800–283B | 2A00–2A3B | [ROM:pc1475/cpu-1475.rom@174E] |
+| lower | 2840–287B | 2A40–2A7B | [ROM:pc1475/cpu-1475.rom@174E] |
+
+Five bytes per character, the leftmost column first, bit 0 the top dot [ROM:pc1475/cpu-1475.rom@174E].
+
+Status marks:
+
+| Byte | b0 | b1 | b2 | b3 | b4 | b5 | b6 | Source |
+|---|---|---|---|---|---|---|---|---|
+| 283C | battery | ( ) | HYP | RSV | PRO | RUN | CAL | [ROM:pc1475/b6-1475.rom@5987] [ROM:pc1475/b3-1475.rom@5EE6] |
+| 283D | BUSY | DEF | SHIFT | DBL | | | | [ROM:pc1475/b0-1475.rom@46A3] [ROM:pc1475/b0-1475.rom@7DF8] |
+| 287C | E | M | RAD | G | MATRIX | STAT | PRINT | [ROM:pc1475/b6-1475.rom@595A] [ROM:pc1475/b0-1475.rom@467B] |
+| 287D | kana | small kana | SML | DE | | flag, no mark: error message shown | | [ROM:pc1475/b6-1475.rom@5982] |
+
+Angle: DEG = 287C b3 and 287D b3, RAD = 287C b2, GRAD = 287C b2 and b3 [ROM:pc1475/b0-1475.rom@467B].
+
+Low battery: the key wait and the start read 3000; b0 or b1 = 1 means too low [ROM:pc1475/cpu-1475.rom@1BC4] [ROM:pc1475/b3-1475.rom@5EBC].
+
+## PC-1475 key matrix
+
+Lines as in the ROM's key tables [ROM:pc1475/b0-1475.rom@434D] [ROM:pc1475/b6-1475.rom@58F1], from IA8 on the left to the lowest line on the right; two
+names: BASIC / CAL mode. Scan and codes: [ROM:pc1475/cpu-1475.rom@1B27].
+
+| Drive | Keys, IA8 first |
+|---|---|
+| IA1 | N, H, Y, ↓, FSE, STAT / x↔y, C·CE |
+| IA2 | M, J, U, ↑, RCP, ) |
+| IA3 | SPC, K, I, ←, ( |
+| IA4 | ENTER, L, O, → |
+| IA5 | BASIC, `,`, P |
+| IA6 | CAL, none |
+| IA7 | OFF (joins IA7 and IA8, code 1B) |
+
+| Strobe | IA8 | IA7 | IA6 | IA5 | IA4 | IA3 | IA2 | IA1 |
+|---|---|---|---|---|---|---|---|---|
+| KS1 | none | none | none | DEL / x→M | / | 9 | 8 | 7 |
+| KS2 | SML | DEF | SHIFT | BS / RM | * | 6 | 5 | 4 |
+| KS3 | Z | A | Q | INS / M+ | - | 3 | 2 | 1 |
+| KS4 | X | S | W | = | + | . | +/- | 0 |
+| KS5 | C | D | E | kana | TAN | COS | SIN | HYP |
+| KS6 | V | F | R | kana | LOG | LN | DEG | HEX |
+| KS7 | B | G | T | kana | SQU | √ | ^ | EXP |
+
+KS8 × IA8 is the model jumper: closed (IA8 low) = Japanese model, open = export model [ROM:pc1475/b1-1475.rom@462C].
 
 ## PC-1475 system area (top of the card)
 
